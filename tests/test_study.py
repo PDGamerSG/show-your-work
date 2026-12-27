@@ -1,0 +1,139 @@
+import json
+from dataclasses import replace
+from datetime import date, timedelta
+
+import numpy as np
+import pytest
+
+from showwork import cli, export, report, study
+from showwork.engine import run
+from showwork.evidence import Evidence
+from showwork.rules import load_rules
+from showwork.types import CURRENCIES, FACTORS, Market, Votes
+
+RULES = load_rules()
+START = date(2012, 1, 2)
+
+
+@pytest.fixture(scope="module")
+def small_study():
+    """Sixty made-up days with a steady rise in the euro and random votes elsewhere."""
+    rng = np.random.default_rng(5)
+    dates = tuple(START + timedelta(days=i) for i in range(60))
+    moves = rng.normal(0, 0.004, (60, len(CURRENCIES)))
+    price = np.exp(np.cumsum(moves, axis=0))
+    blank = np.zeros_like(price)
+    market = Market(dates, price, blank + 1, np.ones(60), *[blank] * 6)
+    vote = rng.integers(-1, 2, (60, len(CURRENCIES), len(FACTORS))).astype(np.int8)
+    votes = Votes(vote, vote.astype(float))
+    result = run(market, votes, RULES, dates[0], dates[-1], keep_decisions=True)
+    factors = [
+        {"factor": f, "name": f.title(), "removal_lift": 0.001, "removal_low": -0.01,
+         "removal_high": 0.01, "fair_share": 0.0, "fakes_beaten": 5, "fakes": 9, "p_holm": 1.0,
+         "verdict": "Can't tell"}
+        for f in FACTORS
+    ]  # fmt: skip
+    curve = [1000.0 * day for day in range(60)]
+    lineup = [
+        {"factor": f, "dates": [d.isoformat() for d in dates], "curves": [curve] * 6,
+         "real_index": 2, "all_fakes": [0.1]}
+        for f in FACTORS
+    ]  # fmt: skip
+    evidence = Evidence(factors, lineup, {}, -0.001, 0.001, 0.5)
+    checks = [{"multiple": k, "total_return": 0.01 - k / 100} for k in range(4)]
+    return study.Study(
+        "development", dates[0], dates[-1], market, votes, result, result, result, result,
+        checks, -0.001, 0.001, evidence,
+    )  # fmt: skip
+
+
+def test_page_files_agree_with_the_replay(small_study, tmp_path):
+    export.export_period(small_study, RULES, tmp_path)
+    folder = tmp_path / "development"
+    facts = json.loads((folder / "summary.json").read_text())
+    equity = small_study.result.equity
+    assert facts["total_return"] == pytest.approx(equity[-1] / equity[0] - 1)
+    trades = json.loads((folder / "trades.json").read_text())
+    assert sum(t["net_pnl"] for t in trades) == pytest.approx(equity[-1] - equity[0], abs=1)
+    months = json.loads((folder / "months.json").read_text())
+    linked = np.prod([1 + m["return"] for m in months])
+    assert linked == pytest.approx(equity[-1] / equity[0], abs=1e-4)
+
+
+def test_every_day_lists_nine_decisions_and_the_last_ones_hide_the_future(small_study):
+    years = export.days(small_study, RULES)
+    days = years["2012"]
+    assert all(len(day["currencies"]) == len(CURRENCIES) for day in days.values())
+    dates = [d.isoformat() for d in small_study.result.dates]
+    assert days[dates[-export.AHEAD - 1]]["currencies"][0]["next_20"] is not None
+    assert days[dates[-export.AHEAD]]["currencies"][0]["next_20"] is None
+
+
+def test_next_move_is_the_price_twenty_fixings_later(small_study):
+    price = small_study.market.price
+    first = export.days(small_study, RULES)["2012"][START.isoformat()]["currencies"][3]
+    assert first["next_20"] == pytest.approx(price[20, 3] / price[0, 3] - 1, abs=1e-4)
+
+
+def test_financing_matches_the_exposure_held_each_night(small_study):
+    # Both rates are 1%, so all interest in the ledger is the markup.
+    paid = -small_study.result.carry_pnl.sum()
+    assert paid > 0
+    assert export.financing(small_study, RULES) == pytest.approx(paid)
+
+
+def test_claims_follow_the_numbers(small_study):
+    passed = {claim["id"]: claim["passed"] for claim in export.claims(small_study, RULES)}
+    assert passed[1] is False  # the likely range reaches below zero
+    assert passed[2] is False
+    assert passed[5] is False  # -1% at twice the cost
+
+
+def test_an_oversized_order_is_reported(small_study):
+    decisions = list(small_study.result.decisions)
+    i = next(i for i, d in enumerate(decisions) if d.order == "open")
+    decisions[i] = replace(decisions[i], stress_loss=0.03)
+    broken = replace(small_study.result, decisions=tuple(decisions))
+    study.check_limits(small_study.result, RULES)
+    with pytest.raises(study.LimitBroken, match=decisions[i].currency):
+        study.check_limits(broken, RULES)
+
+
+def test_report_states_a_loss_as_a_loss(small_study, tmp_path):
+    loser = replace(small_study.result, equity=np.linspace(1_000_000, 900_000, 60))
+    text = report.write_report(replace(small_study, result=loser), RULES, tmp_path).read_text()
+    assert "The system lost 10.0% in total" in text
+
+
+def test_dollars_puts_the_sign_first():
+    assert [report.dollars(v) for v in (-1500, 20, None)] == ["-$1,500", "$20", "none"]
+
+
+def test_final_days_stay_closed_before_the_final_test(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(cli, "check", lambda root: None)
+    monkeypatch.setattr(cli, "RECEIPT", tmp_path / "none.json")
+    monkeypatch.setattr("sys.argv", ["showwork", "explain", "2020-03-18", "AUD"])
+    with pytest.raises(SystemExit, match="stay closed"):
+        cli.main()
+
+
+def test_final_test_does_not_run_twice_without_a_reason(monkeypatch, tmp_path):
+    receipt = tmp_path / "receipt.json"
+    receipt.write_text("{}")
+    monkeypatch.setattr(cli, "check", lambda root: None)
+    monkeypatch.setattr(cli, "RECEIPT", receipt)
+    monkeypatch.setattr(cli, "full_run", lambda *args: pytest.fail("It ran."))
+    monkeypatch.setattr("sys.argv", ["showwork", "final"])
+    with pytest.raises(SystemExit, match="already run"):
+        cli.main()
+
+
+def test_lineup_curves_are_shares_of_the_starting_balance(small_study):
+    entry = export.lineup(small_study)[0]
+    assert entry["curves"][0][-1] == pytest.approx(0.059)  # $59,000 on $1,000,000
+
+
+def test_balance_curves_start_on_the_first_day(small_study):
+    curves = export.equity(small_study)
+    assert curves["dates"][0] == START.isoformat()
+    assert curves["system"][0] == 1_000_000

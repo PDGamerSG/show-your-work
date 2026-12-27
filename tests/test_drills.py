@@ -44,7 +44,7 @@ def test_numbers_in_the_reports():
     assert "2012-01-11" in knight["with_control"]
     assert "$50.00" in knight["with_control"]
     assert "$90,000.00" in swapped["without_control"]
-    assert "-36%" in swapped["with_control"]
+    assert "0.80 is 1.25 upside down" in swapped["with_control"]
     assert "25%" in missing["without_control"]
     assert "refused" in missing["with_control"]
     assert "25% to 15%" in edited["without_control"]

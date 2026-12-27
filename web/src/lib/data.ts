@@ -1,5 +1,6 @@
 import type {
   Days,
+  Dollar,
   Drill,
   Envelope,
   Equity,
@@ -138,6 +139,11 @@ export const load = {
       listOf(has("factor", "name", "verdict"))
     ),
   lineup: (p: Period) => once<Lineup[]>(`${p}/lineup.json`, listOf(isLineup)),
+  dollar: (p: Period) =>
+    once<Dollar>(
+      `${p}/dollar.json`,
+      has("share", "random_share", "by_count", "all_jump_loss")
+    ),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),
   year: (p: Period, year: string) =>
     once<Year>(`${p}/days/${year}.json`, isObject),

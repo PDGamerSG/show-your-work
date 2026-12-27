@@ -21,6 +21,8 @@ One fixing a day, from the European Central Bank. The order below is the whole d
 
 Reference rates are not prices anyone can trade at. This is a daily-fixing simulation.
 
+**Impossible quotes.** The loader stops with an error if a quote moves by more than its currency's stress jump and then proves wrong: the next quote is back within a quarter of the jump, or the quote is about 1 divided by the one before (this second test needs a move of twice the jump). A large move that stays, or is only half undone, is a real shock and passes. The check never changes or skips a price, so it cannot change a trade.
+
 ## The five factors
 
 `S` is dollars for one unit of the currency. Votes are +1 buy, -1 sell, 0 no view. A missing or stale input gives 0.
@@ -111,6 +113,7 @@ src/showwork/factors.py  Market -> Votes
 src/showwork/risk.py     size, stop, limits, drawdown ladder
 src/showwork/engine.py   Market + Votes + rules -> Result
 src/showwork/audit.py    second set of books
+src/showwork/concentration.py  how much of the book is one bet on the dollar
 src/showwork/explain.py  Decision -> plain sentence, and what would have changed it
 src/showwork/evidence.py removal, fakes, fair share, bootstrap
 src/showwork/envelope.py what the final result will mean, fixed in advance
@@ -171,3 +174,8 @@ showwork web                refresh the page's index
 - The raw files reach December 2026 and have been in this repository from the start. The lock shows the order of events. It cannot prove that nobody looked.
 - The commit history was rewritten once, early on 28 December, to remove co-author lines from messages. No file changed.
 - Interest uses central-bank policy rates, not market forward prices.
+- **The positions are mostly one bet: the dollar.** In the development years it explains 82% of the daily swings in price profit. With buy or sell picked by a coin it would be about 62%, because every trade has the dollar on one side. More open positions raise the share. The basket we measure with includes the currencies we hold, so part of the share is built in. No rule limits this bet, and adding one would change trades.
+- "2% in a jump" covers one fixing. A stop seen at one fixing is filled at the next, so a fall over two fixings can cost more. The pound fell 11.3% from 23 to 27 June 2016, against our 8% jump. A full-size position would have lost 2.8%. Our worst trade lost 0.74%.
+- The 2% is for each trade, not for the whole account. If every open position had met its own jump at once, the loss would have reached 11.2%.
+- Exposure limits apply to new orders. Price moves can carry open positions past them: net dollar exposure reached 78% against a limit of 75%.
+- The quote check only stops what cannot be real. A wrong quote smaller than the stress jump, or one that stays wrong by the same amount, still gets through.

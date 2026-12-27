@@ -2,6 +2,7 @@ import { useState } from "react"
 import { MotionConfig } from "motion/react"
 import { Classrooms } from "@/components/classrooms"
 import { OneDay } from "@/components/day"
+import { Dollar } from "@/components/dollar"
 import { Drills } from "@/components/drills"
 import { Factors } from "@/components/factors"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
@@ -101,6 +102,7 @@ function Book({ index }: { index: Index }) {
         <Lineup period={period} />
         <OneDay period={period} />
         <Results period={period} />
+        <Dollar period={period} />
         <Factors period={period} />
         <Drills />
         <Classrooms />

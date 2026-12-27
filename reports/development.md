@@ -78,6 +78,26 @@ Next step is a label, written after the development result: Advance needs "Bette
 | 2 times | -12.6% |
 | 3 times | -12.9% |
 
+## One bet or many?
+
+**82% of the daily swings in price profit were one bet: the dollar** (likely range 78% to 84%). With buy or sell picked by a coin for each trade, at the same sizes and dates, the middle result is 62% (95% of tries fall between 54% and 72%). None of 999 tries came out as high as ours. Swings are squared daily profits (variance).
+
+The bet is measured with a basket of all nine currencies in equal parts. The basket includes the currencies we hold, so part of the share is built in. That is why the coin result is beside it.
+
+| Open positions | Days | Usual share that is the dollar bet |
+| --- | --- | --- |
+| 1 | 446 | 55% |
+| 2 | 640 | 67% |
+| 3 | 602 | 72% |
+| 4 | 467 | 85% |
+| 5 | 408 | 93% |
+| 6 | 137 | 93% |
+| 7 | 14 | 84% |
+
+This table is the middle forecast on the days with that many positions, made from past prices only.
+
+Positions were held on 88% of days. If every open position had met its own stress jump at the same fixing, the most the account could have lost was 11.2%, on 2012-08-28. That is an extreme case, because buys and sells would all have to lose together. No limit in the rules covers it. The limits on exposure apply to new orders, so price moves can carry open positions past 75%.
+
 ## Profit by year
 
 | Year | From prices | From interest | Costs | Return | Largest fall | Trades closed |

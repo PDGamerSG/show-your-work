@@ -383,6 +383,26 @@ function makePeriod(period, start, end, growth, featured) {
   write(`${period}/months.json`, months)
   write(`${period}/factors.json`, factors)
   write(`${period}/lineup.json`, lineup)
+  write(`${period}/dollar.json`, {
+    share: EMPTY ? null : 0.7,
+    low: EMPTY ? null : 0.65,
+    high: EMPTY ? null : 0.75,
+    random_share: EMPTY ? null : 0.6,
+    random_low: EMPTY ? null : 0.5,
+    random_high: EMPTY ? null : 0.68,
+    random_tries: 999,
+    random_as_high: EMPTY ? null : 12,
+    by_count: EMPTY
+      ? []
+      : Array.from({ length: 9 }, (_, i) => ({
+          positions: i + 1,
+          days: 400 - 40 * i,
+          share: round(0.55 + 0.05 * i),
+        })),
+    days_held: EMPTY ? 0 : 0.8,
+    all_jump_loss: EMPTY ? 0 : 0.09,
+    all_jump_date: EMPTY ? null : days[100],
+  })
   write(`${period}/days.json`, { dates: days, featured })
   for (const [year, data] of Object.entries(years))
     write(`${period}/days/${year}.json`, data)

@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from showwork import metrics
+from showwork.concentration import dollar_facts
 from showwork.drills import run_drills
 from showwork.envelope import reading
 from showwork.explain import nearest_flip, reading_text, sentence
@@ -257,6 +258,7 @@ def export_period(study: Study, rules: dict, folder: Path = WEB_DATA) -> list[Pa
         "factors.json": study.evidence.factors,
         "envelope.json": study.envelope,
         "lineup.json": lineup(study),
+        "dollar.json": dollar_facts(study.market, study.result, rules),
         "trades.json": trades(study),
         "days.json": {
             "dates": [day for year in sorted(by_year) for day in by_year[year]],

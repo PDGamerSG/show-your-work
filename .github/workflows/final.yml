@@ -1,0 +1,25 @@
+# The one final test. Started by hand, on GitHub's machine, so the log and its time are GitHub's.
+name: final test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run showwork final
+      - run: uv run showwork verify --period final
+      - run: cat final_receipt.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-test
+          path: |
+            final_receipt.json
+            reports/final.md
+            web/public/data/final

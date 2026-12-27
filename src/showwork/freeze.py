@@ -5,7 +5,6 @@ them can also replace them. They cannot prove when the test ran or that nobody
 saw the data earlier.
 """
 
-import fcntl
 import json
 import subprocess
 from collections.abc import Iterable
@@ -101,31 +100,28 @@ def record_final(root: Path, outputs: Iterable[Path], *, reason: str = "") -> di
     """Append a run to final_receipt.json. Keep the old hashes and every reason."""
     frozen = check(root)
     path = root / "final_receipt.json"
-    # Lock a stable file while reading and replacing the receipt.
-    with (root / "freeze.json").open("rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        receipt = {"runs": []}
-        if path.exists():
-            if not reason.strip():
-                raise FileExistsError("final_receipt.json exists. Give a written reason to rerun.")
-            receipt = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
-                raise ValueError("Invalid final_receipt.json. Cannot append the run.")
-        hashes = {}
-        for output in outputs:
-            file = (root / output).resolve()
-            name = str(file.relative_to(root.resolve()))
-            hashes[name] = fingerprint(file)
-        if not hashes:
-            raise ValueError("List at least one output file for the final receipt.")
-        receipt["runs"].append(
-            {
-                "time": datetime.now(UTC).isoformat(),
-                "commit": frozen["commit"],
-                "freeze_sha256": fingerprint(root / "freeze.json"),
-                "outputs": hashes,
-                "reason": reason.strip(),
-            }
-        )
-        _write(path, receipt)
-        return receipt
+    receipt = {"runs": []}
+    if path.exists():
+        if not reason.strip():
+            raise FileExistsError("final_receipt.json exists. Give a written reason to rerun.")
+        receipt = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
+            raise ValueError("Invalid final_receipt.json. Cannot append the run.")
+    hashes = {}
+    for output in outputs:
+        file = (root / output).resolve()
+        name = str(file.relative_to(root.resolve()))
+        hashes[name] = fingerprint(file)
+    if not hashes:
+        raise ValueError("List at least one output file for the final receipt.")
+    receipt["runs"].append(
+        {
+            "time": datetime.now(UTC).isoformat(),
+            "commit": frozen["commit"],
+            "freeze_sha256": fingerprint(root / "freeze.json"),
+            "outputs": hashes,
+            "reason": reason.strip(),
+        }
+    )
+    _write(path, receipt)
+    return receipt

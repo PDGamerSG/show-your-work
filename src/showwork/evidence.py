@@ -259,23 +259,23 @@ def verdict(p_holm, real, fake_median):
 _QUESTIONS = {
     "trend": (
         "Has it been rising?",
-        "Buy when at least two of the three price changes are up. Sell when at least two are down.",
+        "News and money move through markets slowly, so a move often carries on for months.",
     ),
     "carry": (
         "Does it pay more interest than the dollar?",
-        "Buy when the interest gap is high enough. Sell when it is low enough.",
+        "Holders earn the interest gap, and are paid for the risk of a sudden fall.",
     ),
     "value": (
         "Is it cheap after inflation?",
-        "Buy when it looks cheap against its five-year average. Sell when it looks dear.",
+        "When one country's prices look far too low, trade slowly pulls its currency back up.",
     ),
     "storm": (
         "Is the market panicking?",
-        "When daily moves are unusually large, vote against Carry.",
+        "In a panic, people rush out of high-interest currencies and back into safe ones.",
     ),
     "crowd": (
         "Is a crowded bet breaking up?",
-        "When traders start leaving an extreme bet, follow them out.",
+        "When everyone holds the same bet and some start to leave, the rest must sell to follow.",
     ),
 }
 

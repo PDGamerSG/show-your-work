@@ -11,7 +11,7 @@ from showwork.evidence import Evidence
 from showwork.freeze import NotFrozen
 from showwork.review import review_money
 from showwork.rules import load_rules, with_changes
-from showwork.types import CURRENCIES, FACTORS, Market, Votes
+from showwork.types import CURRENCIES, FACTORS, Gate, Market, Votes
 
 RULES = load_rules()
 START = date(2012, 1, 2)
@@ -111,6 +111,84 @@ def test_an_oversized_order_is_reported(small_study):
     study.check_limits(small_study.result, RULES)
     with pytest.raises(study.LimitBroken, match=decisions[i].currency):
         study.check_limits(broken, RULES)
+
+
+def rough_ride(seed, size=0.03):
+    """Random votes on wild prices with large positions, so every pause has a chance to start."""
+    rng = np.random.default_rng(seed)
+    dates = tuple(START + timedelta(days=i) for i in range(400))
+    price = np.exp(np.cumsum(rng.normal(0, size, (400, len(CURRENCIES))), axis=0))
+    blank = np.zeros_like(price)
+    market = Market(dates, price, blank, np.zeros(400), *[blank] * 6)
+    vote = rng.integers(-1, 2, (400, len(CURRENCIES), len(FACTORS))).astype(np.int8)
+    rules = with_changes(RULES, **{"sizing.planned_loss": 0.05, "sizing.stress_loss": 0.05})
+    votes = Votes(vote, vote.astype(float))
+    return run(market, votes, rules, dates[0], dates[-1], keep_decisions=True), rules
+
+
+def test_pauses_found_from_balances_match_the_engine_on_rough_rides():
+    seen = {name: 0 for name in ("daily", "monthly", "drawdown", "retired")}
+    for seed in range(40):
+        result, rules = rough_ride(seed)
+        study.check_limits(result, rules)
+        for name, days in study.find_pauses(result, rules).items():
+            seen[name] += bool(days)
+        # The engine names the pause when it refuses an order. Those days must be ours too.
+        pauses = study.find_pauses(result, rules)
+        for gate, name in (
+            (Gate.DAILY_LOSS, "daily"),
+            (Gate.MONTHLY_LOSS, "monthly"),
+            (Gate.DRAWDOWN_PAUSE, "drawdown"),
+            (Gate.RETIRED, "retired"),
+        ):
+            assert {d.day for d in result.decisions if d.gate == gate} <= pauses[name]
+    assert min(seen.values()) > 5  # each kind of pause really happened
+
+
+def with_balances(result, falls):
+    """The same decisions beside made-up balances: a list of (row, share of the start)."""
+    equity = np.full(len(result.dates), 1_000_000.0)
+    for row, share in falls:
+        equity[row:] = 1_000_000 * share
+    return replace(result, equity=equity)
+
+
+@pytest.mark.parametrize(
+    ("falls", "name"),
+    [([(1, 0.98)], "daily"), ([(1, 0.99), (2, 0.98), (3, 0.97), (4, 0.96), (5, 0.95)], "monthly")],
+)
+def test_an_opening_in_a_pause_is_reported(small_study, falls, name):
+    quiet = with_balances(small_study.result, falls)
+    paused = min(study.find_pauses(quiet, RULES)[name])
+    decisions = [replace(d, order="none") for d in quiet.decisions]
+    study.check_limits(replace(quiet, decisions=tuple(decisions)), RULES)
+    i = next(i for i, d in enumerate(decisions) if d.day == paused)
+    decisions[i] = replace(
+        decisions[i], order="open", gate=Gate.OK, planned_loss=0, stress_loss=0, weight=0.1
+    )
+    with pytest.raises(study.LimitBroken, match=f"opened in a {name} pause"):
+        study.check_limits(replace(quiet, decisions=tuple(decisions)), RULES)
+
+
+def test_a_drawdown_pause_of_the_wrong_length_is_reported():
+    result, rules = next(
+        ride for ride in map(rough_ride, range(40)) if (ride[0].size_factor == 0).any()
+    )
+    size = result.size_factor.copy()
+    size[np.argmax(size == 0)] = 1.0  # the pause now starts a day late
+    with pytest.raises(study.LimitBroken, match="wrong day"):
+        study.check_limits(replace(result, size_factor=size), rules)
+
+
+def test_claim_three_names_the_limits_that_never_acted(small_study):
+    counts = study.count_limits(small_study.result, RULES)
+    assert counts["stops"] == sum(t.exit_reason == "stop" for t in small_study.result.trades)
+    nothing = export.limits_detail(dict.fromkeys(counts, 0))
+    assert "In this period" not in nothing
+    assert "not tested here: the stop, the wait after a stop" in nothing
+    everything = export.limits_detail(dict.fromkeys(counts, 1))
+    assert "Never needed" not in everything
+    assert "the daily loss limit was reached on 1 day and refused 1 order," in everything
 
 
 def test_report_states_a_loss_as_a_loss(small_study, tmp_path):

@@ -18,7 +18,7 @@ from showwork.explain import nearest_flip, reading_text, sentence
 from showwork.freeze import final_is_done
 from showwork.review import financing_markup
 from showwork.rules import ROOT, fingerprint
-from showwork.study import Study, total_return
+from showwork.study import Study, count_limits, total_return
 from showwork.types import CURRENCIES, FACTORS
 
 WEB_DATA = ROOT / "web/public/data"
@@ -104,6 +104,61 @@ def financing(study: Study, rules: dict) -> float:
     return financing_markup(study.result, rules)
 
 
+def times(count: int, one: str) -> str:
+    return f"{count:,} {one}" if count == 1 else f"{count:,} {one}s"
+
+
+def limits_detail(c: dict[str, int]) -> str:
+    """Say which limits acted in this period, and which ones it never tested."""
+    limits = [  # how often it acted, its name, what it did
+        (c["stops"], "the stop", f"closed {times(c['stops'], 'position')}"),
+        (
+            c["refused_after_stop"],
+            "the wait after a stop",
+            f"refused {times(c['refused_after_stop'], 'order')}",
+        ),
+        (
+            c["cut_to_fit"] + c["refused_no_room"],
+            "the exposure limits",
+            f"cut {times(c['cut_to_fit'], 'order')} and refused {c['refused_no_room']:,}",
+        ),
+        (
+            c["half_size_days"],
+            "the half-size rule",
+            f"was on for {times(c['half_size_days'], 'day')}",
+        ),
+        (
+            c["daily_days"],
+            "the daily loss limit",
+            f"was reached on {times(c['daily_days'], 'day')} "
+            f"and refused {times(c['refused_daily'], 'order')}",
+        ),
+        (
+            c["monthly_days"],
+            "the monthly loss limit",
+            f"was on for {times(c['monthly_days'], 'day')} "
+            f"and refused {times(c['refused_monthly'], 'order')}",
+        ),
+        (
+            c["drawdown_days"],
+            "the pause after a large fall",
+            f"lasted {times(c['drawdown_days'], 'day')}",
+        ),
+        (c["retired_days"], "the overall loss limit", "stopped trading for good"),
+    ]
+    acted = [f"{name} {did}" for count, name, did in limits if count]
+    never = [name for count, name, _ in limits if not count]
+    detail = (
+        "No order broke a limit, nothing was opened during a pause, "
+        "and both sets of books agree every day."
+    )
+    if acted:
+        detail += f" In this period {', '.join(acted)}."
+    if never:
+        detail += f" Never needed, so not tested here: {', '.join(never)}."
+    return detail
+
+
 def claims(study: Study, rules: dict) -> list[dict]:
     """The five claims in docs/PREREGISTRATION.md, in the same order."""
     facts = summary(study, rules)
@@ -129,7 +184,7 @@ def claims(study: Study, rules: dict) -> list[dict]:
             "id": 3,
             "claim": "Risk limits work",
             "passed": True,  # run_study stops with an error if a limit breaks or the books disagree
-            "detail": "No order broke a limit, and both sets of books agree every day.",
+            "detail": limits_detail(count_limits(study.result, rules)),
         },
         {
             "id": 4,

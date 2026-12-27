@@ -1,0 +1,33 @@
+{
+  "commit": "b6b0b7de5b4787a50b4ce8d9b977fb7de888f767",
+  "files": {
+    "data/manifest.json": "bea7509fb46a8a592676046b5b65ebb6d2bfeec34c49365f888da3e065ea27e3",
+    "docs/PREREGISTRATION.md": "1768f279e2a3f887911c64b88ba3d6e1189e7815572a7f0a3a41281c6e8feb88",
+    "rules.toml": "6046d65faf821db1938c6fbc3b3b642ae681728664bf0433395dec7455ffa4d5",
+    "src/showwork/__init__.py": "400e0e78ed283fc8667ad0fae9d338e08ee16abc07dff4dcaab26c3e48ec611b",
+    "src/showwork/audit.py": "6d532a9a208f22875751c213b2986a050e57a47a2de9e02847663cdf8de1235a",
+    "src/showwork/classroom.py": "7e0c48beb6c0d815bf82f6f49ba687966c121ac4ac6b279d9158adcd6e8d80bf",
+    "src/showwork/cli.py": "62910daa5f89e1e65bc3a9744049f2c00fc7827c3c0e61c01fe2d0b86283fb7f",
+    "src/showwork/concentration.py": "9f9ad3da2471a95c52a0ef279afa1be82a225f52aaac4cb9a739bda38c0da881",
+    "src/showwork/data.py": "579e7f97729c958c4fd96f45b94641fc742cd33e5feaa74ddbf093c452f4aa1e",
+    "src/showwork/drills.py": "3ec900627f9817d0d78d9037729947f502b6dd462cad3a1c46fceb76a054f3b6",
+    "src/showwork/engine.py": "387627cdb7fb3eb9e124dda758c7fbb33fbc6a710e5cfc80412cb3fc426b36cf",
+    "src/showwork/envelope.py": "768487af997d5bd0ccba239556ba15966e4d24192c0d2fba45751d202a559a9b",
+    "src/showwork/evidence.py": "f5c7bd0c9de27cf3f989f7c69a02f81cbd7c1c94f75dfda6a9d63d5d0a8f734e",
+    "src/showwork/explain.py": "96ad2732d3635261a372fcd40ab64107456cf99721b504a69460a576165a34d3",
+    "src/showwork/export.py": "1e4cf450cc66a8aed3781218c4ea6d11d3b4be213a81716662e4f73fa29299ba",
+    "src/showwork/factors.py": "b7050de085d6ccf79fa1a594d51830596fc977ef38817270c810523b02857bfb",
+    "src/showwork/freeze.py": "113e15f0de7f04a57f010485f6d1e50534ffe59c8623b8605e43b3ddf38fe5ca",
+    "src/showwork/metrics.py": "1baa4b45fa4dc44eba456f4264bb779b4cc87c248a43523427bd0f94a6b006cd",
+    "src/showwork/report.py": "210e3a67db418b65b28d0bbbebd67f05d8b71cac3afdaed5a7c61880e21058d5",
+    "src/showwork/review.py": "1e78163e709c69b5d87bc9fe693ce97e95f4bd2e93209faada0fbfee38ad02ee",
+    "src/showwork/risk.py": "1a87c1c30dc146809fd98218185469c2320a545c3e9d67e1416f7715b6ab5599",
+    "src/showwork/rules.py": "2cafe68d9ef359a16ba7f3eeffbe9e680952a8bef42aeb81b124c0d42c44811b",
+    "src/showwork/story.py": "24d09d3d0108d363790fd90b58c2e58c0d70a18356d72a13a7ade9173eb450b4",
+    "src/showwork/study.py": "d909ad8eddfe36b0f36520c8cc16fdca7af9f3330199f345ae0847d6a50f9686",
+    "src/showwork/types.py": "ac1ceeb65aafc0c3433a1a0ab1783eda51e95aaabfaf6c4ba096396e4697af43",
+    "src/showwork/verify.py": "0199e0222b09c698b1f521ddf4cfa53defe7d9edfdcd33c443b05b1612bb03ef",
+    "uv.lock": "4cc9cd96283f58d055d40bcaccfcbfd65c55736a385525281d8059d14a479de7"
+  },
+  "time": "2026-12-27T19:23:10.683926+00:00"
+}

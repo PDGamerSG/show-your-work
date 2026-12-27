@@ -100,6 +100,7 @@ class Trade:
     net_pnl: float
     planned_loss: float  # dollars at risk at the stop when opened
     exit_reason: str  # "votes", "stop", "drawdown", "retired" or "end of test"
+    halvings: tuple[date, ...] = ()  # fill dates, so the second book can rebuild units
 
 
 @dataclass(frozen=True)
@@ -115,6 +116,7 @@ class Result:
     size_factor: np.ndarray  # drawdown ladder: 1, 0.5 or 0
     trades: tuple[Trade, ...]
     decisions: tuple[Decision, ...] = field(default=(), repr=False)
+    cost_multiple: float = 1.0
 
     @property
     def returns(self) -> np.ndarray:

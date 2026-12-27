@@ -4,6 +4,7 @@ import json
 from dataclasses import replace
 from datetime import date
 from hashlib import sha256
+from itertools import pairwise
 
 import numpy as np
 
@@ -60,7 +61,7 @@ def _knight(rules):
 
 
 def _jump(prices, limit):
-    for previous, current in zip(prices, prices[1:], strict=False):
+    for previous, current in pairwise(prices):
         change = current / previous - 1
         if abs(change) > limit:
             return change
@@ -99,11 +100,11 @@ def _missing_price(rules):
     return {
         "id": "missing_price",
         "title": "A price goes missing",
-        "story": "The FIA's 2024 guidance calls for checks on the age of a price "
-        "and how it compares with earlier prices.",
+        "story": "The Futures Industry Association recommends checking the age of a price "
+        "and comparing it with earlier prices.",
         "injected": "The euro has no price at the first decision.",
-        "without_control": f"Reusing yesterday's price orders {unchecked.decisions[0].weight:.0%} "
-        "of the account.",
+        "without_control": "Using yesterday's price, the system orders euros worth "
+        f"{unchecked.decisions[0].weight:.0%} of the account.",
         "with_control": (
             "The first order is refused. A fresh price arrives the next day."
             if gate == Gate.MISSING_PRICE
@@ -188,8 +189,9 @@ def _swiss(rules):
         "injected": "In this invented example, the Swiss franc rises 17% in one day "
         "against a short position.",
         "without_control": f"The larger position loses ${-large.net_pnl:,.2f} after costs.",
-        "with_control": f"The price loss is ${-small.price_pnl:,.2f}. Fees and financing add "
-        f"${charges:,.2f}.",
+        "with_control": f"The price loss is ${-small.price_pnl:,.2f} "
+        f"({-small.price_pnl / checked.equity[0]:.1%} of the account). "
+        f"Fees and financing add ${charges:,.2f}.",
         "caught_by": "Size the position for a jump before opening it",
         "passed": bool(
             small.exit_reason == large.exit_reason == "stop"

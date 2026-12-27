@@ -366,3 +366,47 @@ def test_no_account_limits_keeps_stops_cooling_and_exposure_limits():
     assert decision(result, 2, 2).order == Order.OPEN
     assert decision(result, 2, 8).gate == Gate.NO_ROOM
     assert result.gross[3] == pytest.approx(0.75)
+
+
+def test_invalid_votes_and_bad_inputs_fail_clearly():
+    market, votes = example(3)
+    votes.vote[0, 0, 2] = 2
+    with pytest.raises(ValueError, match="Each vote"):
+        replay(market, votes)
+    assert not replay(market, votes, factors=("trend",)).trades
+    with pytest.raises(ValueError, match="Cost multiple"):
+        replay(market, votes, cost_multiple=-1)
+    with pytest.raises(ValueError, match="No fixings"):
+        run(market, votes, RULES, market.dates[-1], market.dates[0])
+    with pytest.raises(ValueError, match="increasing order"):
+        prepare(replace(market, dates=market.dates[::-1]), RULES)
+
+
+def test_a_refused_reversal_still_closes_the_old_position():
+    market, votes = loss_path(0.94)
+    votes.vote[2, 1, :2] = -1
+    result = replay(market, votes, cost_multiple=0)
+    assert decision(result, 2, 1).order == Order.CLOSE
+    assert decision(result, 2, 1).gate == Gate.DAILY_LOSS
+    yen = [t for t in result.trades if t.currency == "JPY"]
+    assert len(yen) == 1 and yen[0].closed == market.dates[3]
+
+
+def test_higher_costs_on_random_fixed_fills_never_help():
+    rng = np.random.default_rng(32)
+    for _ in range(30):
+        market, votes = example(5)
+        votes.vote[0, :, :2] = rng.choice([-1, 1], size=(9, 1))
+        market.price[1:] = rng.uniform(0.95, 1.05, size=(4, 9))
+        base = replay(market, votes, account_limits=False)
+        higher = replay(market, votes, account_limits=False, cost_multiple=2)
+        assert base.trades
+        for a, b in zip(base.trades, higher.trades, strict=True):
+            assert (a.currency, a.opened, a.closed, a.units) == (
+                b.currency,
+                b.opened,
+                b.closed,
+                b.units,
+            )
+            assert b.net_pnl == pytest.approx(a.net_pnl - a.costs)
+        assert higher.equity[-1] < base.equity[-1]

@@ -4,6 +4,7 @@ from bisect import bisect_left, bisect_right
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import date
+from itertools import pairwise
 from math import isfinite
 
 import numpy as np
@@ -14,7 +15,7 @@ from .types import CURRENCIES, FACTORS, Action, Decision, Gate, Market, Order, R
 STARTING_EQUITY = 1_000_000.0
 
 
-def volatility(price: np.ndarray, half_lives: list[int]) -> np.ndarray:
+def volatility(price: np.ndarray, half_lives: list[float]) -> np.ndarray:
     """Start each series at its first squared log return. Skip gaps in the quotes."""
     logs = np.log(np.where(price > 0, price, np.nan))
     squared = np.diff(logs, axis=0) ** 2
@@ -54,7 +55,7 @@ def prepare(market: Market, rules: dict) -> Prepared:
     """Prepare once for many sets of votes on the same read-only market."""
     sizing, costs = rules["sizing"], rules["costs"]
     dates = market.dates
-    if any(a >= b for a, b in zip(dates, dates[1:], strict=False)):
+    if any(a >= b for a, b in pairwise(dates)):
         raise ValueError("Fixing dates must be in increasing order")
     shape = (len(dates), len(CURRENCIES))
     if (
@@ -75,7 +76,7 @@ def prepare(market: Market, rules: dict) -> Prepared:
     fee[: bisect_right(dates, costs["early_until"])] *= costs["early_multiplier"]
 
     # Interest and financing for the next interval use only today's published rates.
-    days = np.array([(b - a).days for a, b in zip(dates, dates[1:], strict=False)])
+    days = np.array([(b - a).days for a, b in pairwise(dates)])
     notional_days = price[:-1] * days[:, None] / 36_500
     gap = market.rate[:-1] - market.usd_rate[:-1, None]
     markup = costs["financing_markup_pct"]
@@ -136,35 +137,22 @@ class _Book:
         self.halve = False
         self.openings: dict[int, float] = {}
 
-    def _close(self, t, j, reason):
+    def _close(self, t, j, reason, closed):
         position = self.held.pop(j)
         fee = abs(position.units) * self.data.fee[t][j] * self.cost_multiple
         position.costs += fee
-        day = self.data.market.dates[t]
-        self.trades.append(position.close(CURRENCIES[j], day, self.data.price[t][j], reason))
+        closed.append((j, position, reason))
         if reason == "stop":
             self.cool_until[j] = t + self.rules["limits"]["cooloff_days"]
         return fee
 
-    def settle(self, t, previous_equity, last):
+    def _fill_orders(self, t, previous_equity, last):
         data = self.data
         day = data.market.dates[t]
-        price_pnl = carry_pnl = costs = 0.0
-        # The interval ending here belongs to yesterday's units, including today's exits.
-        for j, position in self.held.items():
-            units = position.units
-            change = units * data.change[t - 1][j]
-            carry = data.long_carry if units > 0 else data.short_carry
-            interest = abs(units) * carry[t - 1][j]
-            if not isfinite(change) or not isfinite(interest):
-                raise ValueError(f"Missing price or rate for open {CURRENCIES[j]} on {day}")
-            position.price_pnl += change
-            position.carry_pnl += interest
-            price_pnl += change
-            carry_pnl += interest
-
+        costs = 0.0
+        closed = []
         for j, reason in self.exits.items():
-            costs += self._close(t, j, reason)
+            costs += self._close(t, j, reason, closed)
         if self.halve:
             for j, position in self.held.items():
                 position.units *= 0.5
@@ -183,7 +171,29 @@ class _Book:
             costs += fee
         if last:
             for j in list(self.held):
-                costs += self._close(t, j, "end of test")
+                costs += self._close(t, j, "end of test", closed)
+        return costs, closed
+
+    def settle(self, t, previous_equity, last):
+        data = self.data
+        day = data.market.dates[t]
+        # Today's fills do not earn the price change or interest on the way here.
+        overnight = [(j, p, p.units) for j, p in self.held.items()]
+        costs, closed = self._fill_orders(t, previous_equity, last)
+        price_pnl = carry_pnl = 0.0
+        for j, position, units in overnight:
+            change = units * data.change[t - 1][j]
+            carry = data.long_carry if units > 0 else data.short_carry
+            interest = abs(units) * carry[t - 1][j]
+            if not isfinite(change) or not isfinite(interest):
+                raise ValueError(f"Missing price or rate for open {CURRENCIES[j]} on {day}")
+            position.price_pnl += change
+            position.carry_pnl += interest
+            price_pnl += change
+            carry_pnl += interest
+
+        for j, position, reason in closed:
+            self.trades.append(position.close(CURRENCIES[j], day, data.price[t][j], reason))
         return price_pnl, carry_pnl, costs
 
     def plan_exits(self, t, net, equity, gate):
@@ -279,6 +289,24 @@ class _Book:
             )
 
 
+def _selected_votes(market, votes, factors, first, stop):
+    if votes.vote.shape != (len(market.dates), len(CURRENCIES), len(FACTORS)):
+        raise ValueError("Expected one vote per fixing, currency and factor")
+    selected = set(factors)
+    if selected.difference(FACTORS):
+        raise ValueError("Unknown factor in replay")
+    active = votes.vote[first:stop]
+    if len(selected) != len(FACTORS):
+        active = np.where([name in selected for name in FACTORS], active, 0)
+    if not np.all((active == -1) | (active == 0) | (active == 1)):
+        raise ValueError("Each vote must be -1, 0 or 1")
+    return active
+
+
+def _same_month(a, b):
+    return a.month == b.month and a.year == b.year
+
+
 def run(
     market: Market,
     votes: Votes,
@@ -304,13 +332,7 @@ def run(
     if data.market is not market or data.sizing != rules["sizing"] or data.costs != rules["costs"]:
         raise ValueError("Prepare this market again with the current sizing and cost rules")
 
-    if votes.vote.shape != (len(market.dates), len(CURRENCIES), len(FACTORS)):
-        raise ValueError("Expected one vote per fixing, currency and factor")
-    active = votes.vote[first:stop]
-    if set(factors) != set(FACTORS):
-        if set(factors) - set(FACTORS):
-            raise ValueError("Unknown factor in replay")
-        active = active * np.array([name in factors for name in FACTORS])
+    active = _selected_votes(market, votes, factors, first, stop - 1)
     nets = active.sum(axis=2, dtype=np.int16).tolist()
 
     book = _Book(data, rules, cost_multiple)
@@ -335,12 +357,12 @@ def run(
         old_factor = ladder.factor
         if account_limits:
             gate = ladder.step(t, current, limits)
-            if i == 0 or day.month != dates[i - 1].month:
+            if i == 0 or not _same_month(day, dates[i - 1]):
                 month_start, monthly_pause = previous, False
             if current <= month_start * (1 - limits["monthly_loss"]):
                 monthly_pause = True
             if gate == Gate.OK and not last:
-                if monthly_pause and day.month == dates[i + 1].month:
+                if monthly_pause and _same_month(day, dates[i + 1]):
                     gate = Gate.MONTHLY_LOSS
                 elif current <= previous * (1 - limits["daily_loss"]):
                     gate = Gate.DAILY_LOSS

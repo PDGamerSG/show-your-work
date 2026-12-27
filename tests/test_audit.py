@@ -105,3 +105,12 @@ def test_random_replays_balance_and_all_accepted_entries_fit(seed):
             assert order.stress_loss <= 0.02 + 1e-12
             assert gross <= limits["gross"] + 1e-12
             assert abs(net) <= limits["net_dollar"] + 1e-12
+
+
+def test_fee_removed_from_the_trade_record_alone():
+    market, votes = example(4)
+    votes.vote[:2, 0, :2] = 1
+    result = replay(market, votes)
+    changed = replace(result.trades[0], costs=50)
+    with pytest.raises(BooksDoNotBalance, match=r"2012-01-04 the trade fee total differs by \$50"):
+        check_books(market, replace(result, trades=(changed,)), RULES)

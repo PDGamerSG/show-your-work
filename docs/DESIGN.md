@@ -119,6 +119,7 @@ src/showwork/evidence.py removal, fakes, fair share, bootstrap
 src/showwork/envelope.py what the final result will mean, fixed in advance
 src/showwork/freeze.py   freeze file and final-test lock
 src/showwork/drills.py   famous failures, replayed on purpose
+src/showwork/classroom.py the fake test on made-up school data
 src/showwork/metrics.py  returns, drawdowns, months
 src/showwork/study.py    one whole period, from data to evidence
 src/showwork/report.py   the written report
@@ -148,6 +149,7 @@ evidence.study(market, votes, rules, start, end) -> Evidence
 showwork backtest           2005 to 2016: report, factor evidence and page data
 showwork explain 2008-10-08 AUD
 showwork drills             famous failures, control off and on
+showwork classroom          the same test on three made-up school programmes
 showwork freeze             lock rules, data and code
 showwork final              the one final test
 showwork web                refresh the page's index

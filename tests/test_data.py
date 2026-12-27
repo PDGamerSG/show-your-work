@@ -1,3 +1,4 @@
+import csv
 import json
 from datetime import date
 
@@ -5,6 +6,7 @@ import numpy as np
 import pytest
 
 from showwork.data import CPI, DEPOSIT, POLICY, POSITIONS, PRICES, _rows, load_market
+from showwork.factors import cast_votes
 from showwork.rules import ROOT, fingerprint, load_rules, with_changes
 from showwork.types import CURRENCIES
 
@@ -161,3 +163,53 @@ def test_crowd_counts_reports_not_missing_weeks_and_includes_ties(sample):
     assert market.crowd_history[1, EUR] == 2 / 3
     assert market.crowd_change[1, EUR] == -0.25
     assert market.crowd_age[4, EUR] == 3
+
+
+def test_poisoning_all_unpublished_inputs_preserves_earlier_votes(sample):
+    rules = with_changes(
+        load_rules(),
+        **{
+            "trend.lookbacks": [1, 2, 3],
+            "value.window": 3,
+            "storm.short_window": 1,
+            "storm.long_window": 3,
+            "crowd.history_weeks": 2,
+            "crowd.leaving_weeks": 1,
+        },
+    )
+    original = load_market(rules, folder=sample)
+    before = cast_votes(original, rules)
+    stop = original.dates.index(date(2010, 5, 28)) + 1
+
+    # The 28th's rates, January's CPI and an already measured position are still private.
+    first_unseen = {
+        PRICES: ("Date", "2010-05-31"),
+        POLICY: ("date", "2010-05-28"),
+        DEPOSIT: ("date", "2010-05-28"),
+        CPI: ("month", "2010-01"),
+        POSITIONS: ("first_usable_ecb_fixing", "2010-06-01"),
+    }
+    for name, (key, cutoff) in first_unseen.items():
+        path = sample / "raw" / name
+        with path.open() as file:
+            rows = list(csv.DictReader(file))
+        for row in rows:
+            if row[key] >= cutoff:
+                for i, column in enumerate(row):
+                    if column not in (key, "report_date", "currency"):
+                        row[column] = str(10 ** (i + 3))
+        with path.open("w", newline="") as file:
+            writer = csv.DictWriter(file, fieldnames=rows[0])
+            writer.writeheader()
+            writer.writerows(rows)
+    write_manifest(sample)
+
+    poisoned = load_market(rules, folder=sample)
+    after = cast_votes(poisoned, rules)
+    for field in ("price", "rate", "usd_rate", "real_rate", "crowd"):
+        old, new = getattr(original, field), getattr(poisoned, field)
+        np.testing.assert_array_equal(old[:stop], new[:stop])
+        assert not np.array_equal(old[stop:], new[stop:], equal_nan=True)
+    np.testing.assert_array_equal(before.vote[:stop], after.vote[:stop])
+    np.testing.assert_array_equal(before.reading[:stop], after.reading[:stop])
+    assert np.any(before.vote[stop:] != after.vote[stop:])

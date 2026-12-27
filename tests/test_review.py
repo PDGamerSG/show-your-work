@@ -142,6 +142,18 @@ def test_answer_is_right_for_every_mix_of_signs(price, interest, charges, start)
     assert ("interest cost" in answer) == (interest < 0)
 
 
+def test_factors_answer_names_the_best_and_the_worst():
+    def answer(*nets):
+        return review.factors_answer(
+            [{"name": n, "net": v} for n, v in zip(("Trend", "Carry"), nets, strict=True)]
+        )
+
+    assert answer(5000, -7000) == "Trend made the most, $5,000. Carry lost the most, $7,000."
+    assert answer(-1, -7000) == "No factor made money. Carry lost the most, $7,000."
+    assert answer(2, 1) == "Trend made the most, $2. No factor lost money."
+    assert answer(0, 0) == "No factor made money. No factor lost money."
+
+
 # --- The whole system against its fakes
 
 

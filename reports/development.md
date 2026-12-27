@@ -84,6 +84,8 @@ Looked at after the development result, not promised in advance. The same is tru
 
 ### The same split for each factor
 
+Storm made the most, $58,277. Carry lost the most, $70,648.
+
 | Factor | Price moves | Interest before financing | Trading costs | Financing markup | Net result |
 | --- | --- | --- | --- | --- | --- |
 | Trend | $26,031 | $1,322 | -$40,826 | -$5,456 | -$18,929 |
@@ -93,7 +95,7 @@ Looked at after the development result, not promised in advance. The same is tru
 | Crowd | -$15,561 | $1,204 | -$3,494 | -$3,878 | -$21,729 |
 | All five | -$40,290 | $47,222 | -$59,035 | -$22,833 | -$74,936 |
 
-These are fair shares: every mix of the five factors is tried, and each line is split between them. Fair shares run without the account limits. So they add up to -$74,936, not to the result above, which is -$72,958.
+These are fair shares: every mix of the five factors is tried, and each line is split between them. Fair shares run without the account limits and add up to -$74,936. The result above includes the limits and is -$72,958.
 
 ### The whole system against its fakes
 

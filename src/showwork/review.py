@@ -115,7 +115,19 @@ def factor_bridges(replays: dict, rules: dict) -> dict:
         {"factor": name, "name": name.title(), **{line: shares[line][name] for line in LINES}}
         for name in FACTORS
     ]
-    return {"rows": rows, "total": bridges[frozenset(FACTORS)]}
+    return {"answer": factors_answer(rows), "rows": rows, "total": bridges[frozenset(FACTORS)]}
+
+
+def factors_answer(rows: list[dict]) -> str:
+    best = max(rows, key=lambda row: row["net"])
+    worst = min(rows, key=lambda row: row["net"])
+    made = f"{best['name']} made the most, {unsigned(best['net'])}."
+    lost = f"{worst['name']} lost the most, {unsigned(worst['net'])}."
+    if round(best["net"]) <= 0:
+        made = "No factor made money."
+    if round(worst["net"]) >= 0:
+        lost = "No factor lost money."
+    return f"{made} {lost}"
 
 
 # --- The whole system against its fakes

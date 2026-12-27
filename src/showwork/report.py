@@ -276,13 +276,14 @@ def money_sections(money: dict) -> list[str]:
         ),
         f"{money['label']} The same is true of the next four parts.",
         "### The same split for each factor",
+        factors["answer"],
         table(
             ["Factor", *MONEY_COLUMNS.values()],
             [[row["name"], *(dollars(row[key]) for key in MONEY_COLUMNS)] for row in split],
         ),
         "These are fair shares: every mix of the five factors is tried, and each line is split "
-        "between them. Fair shares run without the account limits. So they add up to "
-        f"{dollars(factors['total']['net'])}, not to the result above, which is "
+        "between them. Fair shares run without the account limits and add up to "
+        f"{dollars(factors['total']['net'])}. The result above includes the limits and is "
         f"{dollars(money['bridge']['net'])}.",
         "### The whole system against its fakes",
         f"{system['answer']} The net result of the middle fake was "

@@ -19,7 +19,7 @@ uv run showwork drills
 uv run showwork classroom
 ```
 
-`backtest` takes about 20 seconds and writes [the development report](reports/development.md). To see the page, you also need Node 22:
+`backtest` takes about 25 seconds and writes [the development report](reports/development.md). To see the page, you also need Node 22:
 
 ```bash
 cd web && npm ci && npm run dev

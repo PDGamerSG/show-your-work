@@ -13,6 +13,15 @@ You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). No account, 
 ```bash
 uv sync
 uv run pytest
+uv run showwork backtest
+uv run showwork explain 2008-10-08 AUD
+uv run showwork drills
+```
+
+`backtest` takes about 20 seconds and writes [the development report](reports/development.md). To see the page, you also need Node 22:
+
+```bash
+cd web && npm ci && npm run dev
 ```
 
 ## Read next

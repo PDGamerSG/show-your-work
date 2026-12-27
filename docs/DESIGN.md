@@ -112,7 +112,10 @@ src/showwork/explain.py  Decision -> plain sentence, and what would have changed
 src/showwork/evidence.py removal, fakes, fair share, bootstrap
 src/showwork/freeze.py   freeze file and final-test lock
 src/showwork/drills.py   famous failures, replayed on purpose
-src/showwork/report.py   numbers -> report and web data
+src/showwork/metrics.py  returns, drawdowns, months
+src/showwork/study.py    one whole period, from data to evidence
+src/showwork/report.py   the written report
+src/showwork/export.py   the files the page reads
 src/showwork/cli.py      showwork <command>
 web/                     the exercise-book page, reads web/public/data/*.json
 ```
@@ -135,13 +138,12 @@ evidence.study(market, votes, rules, start, end) -> Evidence
 ## Commands
 
 ```text
-showwork backtest           development period, with the report
-showwork explain 2008-10-08 JPY
-showwork evidence           removal, fakes, fair share
-showwork drills             famous failures
+showwork backtest           2005 to 2016: report, factor evidence and page data
+showwork explain 2008-10-08 AUD
+showwork drills             famous failures, control off and on
 showwork freeze             lock rules, data and code
 showwork final              the one final test
-showwork web                write the data the page reads
+showwork web                refresh the page's index
 ```
 
 ## Left out on purpose

@@ -1,0 +1,182 @@
+"""Writes the backtest report as a plain document."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from showwork import metrics
+from showwork.export import claims, summary
+from showwork.rules import ROOT
+from showwork.study import Study, total_return
+
+REPORTS = ROOT / "reports"
+
+
+def percent(value: float | None, digits: int = 1) -> str:
+    return "none" if value is None else f"{value:+.{digits}%}"
+
+
+def share(value: float | None) -> str:
+    return "none" if value is None else f"{value:.0%}"
+
+
+def dollars(value: float | None) -> str:
+    if value is None:
+        return "none"
+    return f"-${-value:,.0f}" if value < 0 else f"${value:,.0f}"
+
+
+def table(headings: list[str], rows: list[list[object]]) -> str:
+    lines = [headings, ["---"] * len(headings), *rows]
+    return "\n".join("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines)
+
+
+def headline(facts: dict) -> str:
+    result = facts["total_return"]
+    verb = "made" if result > 0 else "lost"
+    return (
+        f"The system {verb} {abs(result):.1%} in total, after costs, on top of cash interest "
+        f"it would have earned anyway. Its largest fall was {-facts['largest_drawdown']:.1%}."
+    )
+
+
+def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
+    facts = summary(study, rules)
+    result = study.result
+    limits = rules["limits"]
+    months = metrics.monthly_returns(result.dates, result.equity)
+    title = "Final test" if study.period == "final" else "Development period"
+    parts = [
+        f"# {title}: {study.start} to {study.end}",
+        headline(facts),
+        "Written by `showwork`. Returns are above cash, from a starting balance of $1,000,000.",
+        "## Claims made before looking",
+        table(
+            ["#", "Claim", "Result", "Detail"],
+            [
+                [c["id"], c["claim"], "Pass" if c["passed"] else "Fail", c["detail"]]
+                for c in claims(study, rules)
+            ],
+        ),
+        "## Results against our targets and limits",
+        table(
+            ["Measure", "Result", "Target or limit"],
+            [
+                ["Yearly return", percent(facts["yearly_return"]), "above zero"],
+                [
+                    "Months that reached the target",
+                    share(facts["months_hit"] / facts["months"]),
+                    f"{rules['target']['monthly']:.2%} in at least half of them",
+                ],
+                [
+                    "Largest fall",
+                    percent(facts["largest_drawdown"]),
+                    f"pause at {limits['flat_drawdown']:.0%}, "
+                    f"stop at {limits['retire_drawdown']:.0%}",
+                ],
+                [
+                    "Worst loss on one trade",
+                    f"{facts['worst_trade_loss']:.2%} of the balance",
+                    f"planned {facts['planned_trade_loss']:.1%}, "
+                    f"in a jump {facts['stress_trade_loss']:.0%}",
+                ],
+                ["Win rate", share(facts["win_rate"]), "no target"],
+                ["Trades", facts["trades"], "no target"],
+                [
+                    "Average win and loss",
+                    f"{dollars(facts['average_win'])} and {dollars(facts['average_loss'])}",
+                    "no target",
+                ],
+                ["Yearly swing (volatility)", f"{facts['yearly_volatility']:.1%}", "no target"],
+                ["Sharpe ratio", f"{facts['sharpe']:.2f}", "no target"],
+                ["Trading costs", dollars(facts["costs"]), "included"],
+                ["Financing", dollars(facts["financing"]), "included"],
+            ],
+        ),
+        "## Compared with simple choices",
+        table(
+            ["Choice", "Total return"],
+            [
+                ["This system", percent(total_return(result))],
+                ["Cash", percent(0.0)],
+                ["Hold all nine currencies, no skill", percent(total_return(study.hold_all))],
+                ["Carry alone", percent(total_return(study.carry_only))],
+                ["Trend alone", percent(total_return(study.trend_only))],
+            ],
+        ),
+        "The simple choices use the same sizes, stops and costs, without the account pauses.",
+        "## Did each factor help?",
+        table(
+            [
+                "Factor",
+                "Gain from having it",
+                "Likely range",
+                "Fair share",
+                "Fakes beaten",
+                "Corrected p",
+                "Verdict",
+            ],
+            [
+                [
+                    f["name"],
+                    percent(f["removal_lift"], 2),
+                    f"{percent(f['removal_low'], 2)} to {percent(f['removal_high'], 2)}",
+                    percent(f["fair_share"], 2),
+                    f"{f['fakes_beaten']} of {f['fakes']}",
+                    f"{f['p_holm']:.3f}",
+                    f["verdict"],
+                ]
+                for f in study.evidence.factors
+            ],
+        ),
+        "Gains are yearly. The gain from having a factor can mislead, because any extra vote "
+        "changes how often two votes agree. The fakes have the same votes on the wrong dates, "
+        "so beating them is the fairer test.",
+        "## If trading cost more",
+        table(
+            ["Costs", "Total return"],
+            [[f"{c['multiple']} times", percent(c["total_return"])] for c in study.cost_check],
+        ),
+        "## Profit by year",
+        table(
+            [
+                "Year",
+                "From prices",
+                "From interest",
+                "Costs",
+                "Return",
+                "Largest fall",
+                "Trades closed",
+            ],
+            [
+                [
+                    y["year"],
+                    dollars(y["price"]),
+                    dollars(y["interest"]),
+                    dollars(-y["costs"]),
+                    percent(y["return"]),
+                    percent(y["largest_drawdown"]),
+                    y["trades_closed"],
+                ]
+                for y in metrics.yearly_table(result.dates, result)
+            ],
+        ),
+        "Interest is after financing.",
+        "## Profit by month",
+        month_grid(months),
+    ]
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{study.period}.md"
+    path.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+    return path
+
+
+def month_grid(months: list[tuple[str, float]]) -> str:
+    names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    found = dict(months)
+    years = sorted({month[:4] for month, _ in months})
+    rows = [
+        [year, *(percent(found.get(f"{year}-{number:02d}")) for number in range(1, 13))]
+        for year in years
+    ]
+    return table(["Year", *names], rows).replace(" none ", "  ")

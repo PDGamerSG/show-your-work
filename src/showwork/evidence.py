@@ -66,10 +66,15 @@ def offsets(rows: int, rules: dict) -> np.ndarray:
     return rng.choice(choices, size=min(count, len(choices)), replace=False)
 
 
-def _play(market, votes, rules, start, end, *, factors=FACTORS, replay=None):
-    if replay is None:
-        from .engine import run as replay
+def _engine(market, rules):
+    """The real engine, with the work that does not depend on votes done once."""
+    from .engine import prepare, run
 
+    return partial(run, prepared=prepare(market, rules))
+
+
+def _play(market, votes, rules, start, end, *, factors=FACTORS, replay=None):
+    replay = replay or _engine(market, rules)
     result = replay(market, votes, rules, start, end, factors=factors, account_limits=False)
     if result.dates != market.dates[_rows(market, start, end)]:
         raise ValueError("Replay dates do not match the study period.")
@@ -141,6 +146,7 @@ def alone(market, votes, rules, start, end, *, replay=None) -> dict[str, float]:
 
 def _fake_batch(jobs, *, market, votes, rules, start, end, replay=None):
     rows = _rows(market, start, end)
+    replay = replay or _engine(market, rules)
     results = []
     for name, index, offset in jobs:
         shifted = shift_votes(votes, FACTORS.index(name), offset, rows)

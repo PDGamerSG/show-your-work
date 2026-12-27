@@ -24,7 +24,7 @@
 ```
 
 ## `equity.json`
-Weekly points, plus the last day.
+The first day, then the last day of each week.
 ```json
 {"dates": ["2005-01-07"], "system": [1000000], "hold_all": [1000000], "carry_only": [1000000], "trend_only": [1000000], "drawdown": [0.0]}
 ```
@@ -47,7 +47,7 @@ Weekly points, plus the last day.
 Lifts are yearly returns. `verdict` is `Better than luck`, `Can't tell` or `No better than luck`.
 
 ## `lineup.json`
-Six cumulative-profit curves per factor: the gain from adding that factor to the other four. One is real, five are fakes chosen by a fixed seed. Order is mixed by the same seed.
+Six cumulative-profit curves per factor, as shares of the starting balance: the gain from adding that factor to the other four. One is real, five are fakes chosen by a fixed seed. Order is mixed by the same seed.
 ```json
 [{"factor": "trend", "dates": ["2005-01-07"], "curves": [[0.0], [0.0], [0.0], [0.0], [0.0], [0.0]],
   "real_index": 3, "all_fakes": [0.0012, -0.0004]}]

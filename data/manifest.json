@@ -1,0 +1,22 @@
+{
+  "bis_cpi_monthly_g10.csv": {
+    "sha256": "f89061aab652313f812e25a5986bda83d2fa9ecf31179f6bb035e21e727ed744",
+    "bytes": 37672
+  },
+  "bis_policy_rates_daily_g10.csv": {
+    "sha256": "5a638fca27c4c67d79a6561c05620a415ba0e983221703111b2e5c57d083fb6c",
+    "bytes": 499403
+  },
+  "cftc_cot_fx_futures_weekly.csv": {
+    "sha256": "16ad0dff153bdd72a2ff32ff8c90f27d710775e61bc7f59e2877a3af316acd8e",
+    "bytes": 866985
+  },
+  "ecb_deposit_facility_daily.csv": {
+    "sha256": "d06d163b872a1fab8822e84b47fb9dcdeb53bd512cb17a2504d8cf91cd495c58",
+    "bytes": 159293
+  },
+  "ecb_eurofxref_hist.csv": {
+    "sha256": "c3d85b602f1cea7238dce70095ab5446903dae1373e4eae31959d931fd12b627",
+    "bytes": 1940471
+  }
+}

@@ -1,0 +1,164 @@
+# Design
+
+**Show Your Work** decides whether to BUY, SELL or STAY OUT of nine currencies against the US dollar, once a day. Five factors vote. A separate risk check can cut or refuse the trade. Every decision is written down with its reason.
+
+Then it asks the question most backtests skip: **would a fake version of this factor have done just as well?** Each factor is replayed 999 times with its timing moved. A factor counts as helpful only if the real one beats its fakes.
+
+## Why currencies
+
+- BUY, SELL and STAY OUT all make natural sense. Nothing needs to be borrowed to sell.
+- Prices, interest rates, consumer prices and trader positions all come from official sources that allow republishing, so anyone can repeat every number offline.
+- Published evidence for currency factors has weakened since 2008. We chose this market for honest testing, not because we expect to beat it.
+
+## Time order
+
+One fixing a day, from the European Central Bank. The order below is the whole defence against looking ahead.
+
+1. At fixing `t`, fill the orders decided at `t-1`, at price `t`, and charge costs.
+2. Book the day's price gain and interest on what was held from `t-1` to `t`.
+3. Read only what was published by fixing `t`. Five factors vote.
+4. The risk check runs. Orders are written down for fixing `t+1`.
+
+Reference rates are not prices anyone can trade at. This is a daily-fixing simulation.
+
+## The five factors
+
+`S` is dollars for one unit of the currency. Votes are +1 buy, -1 sell, 0 no view. A missing or stale input gives 0.
+
+| Factor | Question in plain words | Rule |
+|---|---|---|
+| Trend | Has it been rising? | Sign of `S(t)/S(t-k) - 1` for k = 21, 63, 252. The majority wins. |
+| Carry | Does it pay more interest than the dollar? | Interest gap above +0.50% votes buy, below -0.50% votes sell. |
+| Value | Is it cheap after inflation? | Log real exchange rate minus its five-year average. Below -5% votes buy, above +5% votes sell. |
+| Storm | Is the market panicking? | Average size of daily moves across all nine currencies, 20 days over 252 days. Above 1.5, vote against the carry direction. Otherwise no view. |
+| Crowd | Is a crowded bet breaking up? | Speculators' net position is beyond its 90th (or below its 10th) percentile of three years, and has moved back over four weeks. Vote with the people leaving. SEK and NOK have no report, so no view. |
+
+For Crowd, "extreme" is judged on the position four weeks ago and "leaving" on the change since then.
+
+Crowd is our own rule, on an unusual source: the US regulator's weekly trader-position report. The idea is a crowded room with one door. Being crowded is not the danger. People starting to leave is.
+
+## Decision
+
+- Net votes at +2 or more: BUY. At -2 or less: SELL. Otherwise STAY OUT.
+- An open position closes when its net vote no longer leans its way (0 or against), or at the stop.
+- A position that is still open while the net vote is +1 in its favour is held, so it does not flip in and out.
+- If the vote reaches the opposite side's entry level, close and open the other way at the same fixing.
+
+## Size and risk
+
+Wanted size is the smallest of three, and the one that decides is recorded:
+
+- **Planned loss:** `0.5% / stop distance`, where stop distance is 5 daily standard deviations.
+- **Stress loss:** `2% / stress jump` for that currency.
+- **Position cap:** 30% of equity.
+
+The size is multiplied by the drawdown ladder (1, 0.5 or 0), then cut to fit gross exposure of 150% and net dollar exposure of 75%. If less than a quarter of the wanted size fits, the trade is refused.
+
+Units stay fixed from entry to exit, except when the ladder halves them. The stop is checked once a day at the fixing and filled at the next one, so a jump can lose more than planned. We publish planned, stress and realised loss side by side and never call the planned loss a guarantee.
+
+**Overall limits**
+
+| Trigger | Response |
+|---|---|
+| Down 1.5% in a day | No new positions at the next fixing |
+| Down 4% in a calendar month | No new positions until next month |
+| 6% below the working peak | Halve open positions and new ones |
+| 12% below the working peak | Close everything, wait 20 fixings, reset the working peak, return at half size. Full size after 63 fixings or a 3% gain |
+| 20% below the all-time high | Stop for good |
+
+Exits are never blocked. The working peak starts at the all-time high and is reset only after a 12% pause.
+
+**Target:** +0.33% a month, for reporting only. It never changes a trade.
+
+## Money
+
+- Profit is in dollars because prices are dollars per unit: `units x (S(t) - S(t-1))`.
+- Interest: `units x S(t-1) x (rate - dollar rate) x days / 36500`, using rates known at `t-1` and calendar days, so weekends count.
+- Financing markup: 0.50% a year on the size of every open position.
+- Costs: 2, 3 or 5 basis points one way, doubled to the end of 2009.
+- Results are returns above cash. Interest on idle cash is left out for the system and for every comparison.
+- A second, separate calculation from units and prices must agree with the ledger to one cent every day.
+
+## Evidence
+
+1. **Removal:** replay without each factor. Easy to misread: an extra vote changes how often two votes agree, so even a random factor can raise profit.
+2. **Fakes:** shift one factor's whole vote table in time by at least 252 fixings, wrapping around, the same shift for all currencies. The fake keeps the factor's habits and loses its timing. 999 shifts.
+3. **Fair share:** Shapley values over all 32 combinations. They add up to the full result.
+4. **Uncertainty:** block bootstrap of daily returns and of each removal difference.
+5. **Five chances to be lucky:** Holm's correction across the five factors.
+
+Factor tests run without the account-level pauses (daily, monthly, drawdown), because one pause would shift every later trade. The headline result includes them.
+
+Verdict words for a factor, from the corrected fake rank `p`:
+**Better than luck** if `p <= 0.05`. **No better than luck** if the real factor is at or below the middle of its fakes. **Can't tell** otherwise.
+
+## Locked final test
+
+Data from 2017 onward stays closed while we build. The loader cuts it off unless a freeze file exists whose fingerprints match the rules, the data and the code. The final test then runs once and writes a receipt. See `docs/PREREGISTRATION.md`.
+
+## Code map
+
+```text
+rules.toml               every number
+data/raw/                official files, unmodified, with sources in data/README.md
+src/showwork/types.py    shared records
+src/showwork/rules.py    loads rules.toml
+src/showwork/data.py     files -> Market (only what was known at each fixing)
+src/showwork/factors.py  Market -> Votes
+src/showwork/risk.py     size, stop, limits, drawdown ladder
+src/showwork/engine.py   Market + Votes + rules -> Result
+src/showwork/audit.py    second set of books
+src/showwork/explain.py  Decision -> plain sentence, and what would have changed it
+src/showwork/evidence.py removal, fakes, fair share, bootstrap
+src/showwork/freeze.py   freeze file and final-test lock
+src/showwork/drills.py   famous failures, replayed on purpose
+src/showwork/report.py   numbers -> report and web data
+src/showwork/cli.py      showwork <command>
+web/                     the exercise-book page, reads web/public/data/*.json
+```
+
+Function signatures the modules agree on:
+
+```python
+data.load_market(rules, *, final=False) -> Market
+factors.cast_votes(market, rules) -> Votes
+engine.run(market, votes, rules, start, end, *, factors=FACTORS, account_limits=True,
+           keep_decisions=False, cost_multiple=1.0) -> Result
+audit.check_books(market, result, rules) -> None          # raises BooksDoNotBalance
+explain.sentence(decision, readings, rules) -> str
+explain.nearest_flip(decision, rules) -> str
+evidence.study(market, votes, rules, start, end) -> Evidence
+```
+
+`engine.run` ignores the vote of any factor not listed in `factors`.
+
+## Commands
+
+```text
+showwork backtest           development period, with the report
+showwork explain 2008-10-08 JPY
+showwork evidence           removal, fakes, fair share
+showwork drills             famous failures
+showwork freeze             lock rules, data and code
+showwork final              the one final test
+showwork web                write the data the page reads
+```
+
+## Left out on purpose
+
+| Left out | Why |
+|---|---|
+| Machine learning and fitted weights | Twelve years is too little data to fit weights we could defend |
+| A chatbot or AI-written reasons | The reason must come from the same numbers that made the decision |
+| Live prices, alerts, broker links | This is research on past data, not advice |
+| Intraday stops | We have one price a day and will not invent the others |
+| US funds and Indian shares | Their price files may not be republished, so judges could not repeat the test |
+| Payday and settlement effects | Interesting, but they need share prices we cannot publish |
+
+## Known weak points
+
+- The final period is unseen by our code. It is not unseen by the world: papers, and the AI tools we used, already know how these years went.
+- The stress jump for the Swiss franc was set knowing what happened in January 2015.
+- Trading costs are judgement calls anchored on published spreads. The report repeats the test at 0, 2 and 3 times cost.
+- Moving a factor in time breaks its link with the other factors as well as with prices. The fake rank is strong evidence, not proof.
+- Interest uses central-bank policy rates, not market forward prices.

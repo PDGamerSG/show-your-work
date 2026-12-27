@@ -329,6 +329,10 @@ function makePeriod(period, start, end, growth, featured) {
     months: months.length,
     months_hit: hits,
     worst_trade_loss: EMPTY ? null : 0.012,
+    worst_loss_against_plan: EMPTY ? null : 2.4,
+    reading: EMPTY
+      ? []
+      : ["We can't tell whether it makes money.", "The target is ruled out."],
     planned_trade_loss: EMPTY ? null : 0.005,
     stress_trade_loss: EMPTY ? null : 0.02,
     cost_check: [0, 1, 2, 3].map((multiple) => ({

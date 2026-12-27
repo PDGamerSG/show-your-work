@@ -5,6 +5,7 @@ import {
   histogram,
   oneYearNote,
   sharedRange,
+  shuffled,
   verdictKind,
 } from "./lineup"
 
@@ -72,5 +73,26 @@ describe("one-year warning", () => {
     expect(oneYearNote(2008, 0.5)).toBeNull()
     expect(oneYearNote(2008, null)).toBeNull()
     expect(oneYearNote()).toBeNull()
+  })
+})
+
+describe("shuffle", () => {
+  const lineup = {
+    factor: "trend" as const,
+    dates: [],
+    curves: [[0], [1], [2], [3], [4], [5]],
+    real_index: 4,
+    all_fakes: [],
+  }
+
+  it("keeps all six curves and still knows the real one", () => {
+    const places = new Set<number>()
+    for (let i = 0; i < 200; i++) {
+      const mixed = shuffled(lineup)
+      expect(mixed.curves[mixed.real_index]).toEqual([4])
+      expect(mixed.curves.flat().sort()).toEqual([0, 1, 2, 3, 4, 5])
+      places.add(mixed.real_index)
+    }
+    expect(places.size).toBe(6)
   })
 })

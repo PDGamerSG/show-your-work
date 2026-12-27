@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { Component, type ReactNode } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -63,5 +63,33 @@ export function Await<T>({
   }
   if (from.status === "error")
     return <Failed error={from.error} retry={from.retry} />
-  return <>{children(from.data)}</>
+  return (
+    <Contained>
+      <Draw>{() => children(from.data)}</Draw>
+    </Contained>
+  )
+}
+
+function Draw({ children }: { children: () => ReactNode }) {
+  return <>{children()}</>
+}
+
+/** If one part cannot be drawn, say so there and leave the rest of the page alone. */
+class Contained extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  state = { error: null }
+
+  static getDerivedStateFromError(error: Error) {
+    return { error }
+  }
+
+  render() {
+    return this.state.error ? (
+      <Failed error={this.state.error} retry={() => location.reload()} />
+    ) : (
+      this.props.children
+    )
+  }
 }

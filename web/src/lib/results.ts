@@ -56,7 +56,7 @@ export const COMPARISONS: Comparison[] = [
   {
     id: "hold_all",
     name: "Hold all nine",
-    about: "Equal amounts, no decisions",
+    about: "Always buying, with our sizes and stops",
   },
   {
     id: "carry_only",
@@ -160,11 +160,10 @@ export function niceTicks(values: Num[], most = 6): number[] {
 }
 
 export function lossNote(s: Summary): string {
-  const { worst_trade_loss: worst, planned_trade_loss: planned } = s
-  if (worst === null || planned === null || planned <= 0)
+  const times = s.worst_loss_against_plan
+  if (times == null || s.trades === 0)
     return "There is no closed trade to compare."
-  const times = worst / planned
   if (times <= 1)
     return "No trade lost more than planned. That can still happen: a price can jump past the stop."
-  return `The worst trade lost ${times.toFixed(1)} times the plan. The stop is checked once a day, so a jump can go past it.`
+  return `The worst miss lost ${times.toFixed(1)} times what that trade had planned. The stop is checked once a day, so a jump can go past it.`
 }

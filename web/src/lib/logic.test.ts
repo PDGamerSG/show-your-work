@@ -20,6 +20,7 @@ const summary = (change: Partial<Summary>) =>
     yearly_return: 0.003,
     mean_daily_low: -0.0001,
     mean_daily_high: 0.0001,
+    worst_loss_against_plan: 2.4,
     worst_trade_loss: 0.012,
     planned_trade_loss: 0.005,
     ...change,
@@ -78,8 +79,10 @@ describe("plain result", () => {
   })
 
   it("compares the worst loss with the plan", () => {
-    expect(lossNote(summary({}))).toContain("2.4 times the plan")
-    expect(lossNote(summary({ worst_trade_loss: null }))).toContain(
+    expect(lossNote(summary({}))).toContain(
+      "2.4 times what that trade had planned"
+    )
+    expect(lossNote(summary({ worst_loss_against_plan: null }))).toContain(
       "no closed trade"
     )
   })

@@ -38,6 +38,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 it("does not give the answer away before a guess", async () => {
@@ -59,6 +60,7 @@ it("does not give the answer away before a guess", async () => {
 })
 
 it("shows the answer, the verdict and the warning after one guess", async () => {
+  vi.spyOn(Math, "random").mockReturnValue(0.999) // keeps the curves in their order
   render(<Lineup period="final" />)
   await userEvent.click(await screen.findByRole("button", { name: /^Curve A/ }))
   await waitFor(() => expect(screen.getByText("Can't tell")).toBeTruthy())
@@ -70,4 +72,20 @@ it("shows the answer, the verdict and the warning after one guess", async () => 
   // The first guess stands.
   await userEvent.click(screen.getByRole("button", { name: /^Curve D/ }))
   expect(screen.getByText(/You picked A/)).toBeTruthy()
+})
+
+it("keeps the page alive when one part has broken data", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.stubGlobal(
+    "fetch",
+    async (url: string) =>
+      new Response(
+        JSON.stringify(
+          url.includes("lineup") ? [{ ...lineup[0], dates: null }] : factors
+        )
+      )
+  )
+  render(<Lineup period="final" />)
+  expect(await screen.findByText("This part could not be loaded")).toBeTruthy()
+  expect(screen.getByRole("heading", { name: /Which one/ })).toBeTruthy()
 })

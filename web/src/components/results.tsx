@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
+import { Envelope } from "@/components/envelope"
 import { PassMark } from "@/components/marks"
 import { Part, Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
@@ -81,6 +82,8 @@ export function Results({ period }: { period: Period }) {
           )
         }
       </Await>
+
+      <Envelope period={period} summary={s} />
 
       <Months from={months} summary={s} />
 
@@ -494,8 +497,9 @@ function Months({
               <p className="max-w-[42rem]">
                 {count(hits)} of {count(months.length)} months (
                 {percent(hits / months.length, 0)}) reached{" "}
-                {signedPercent(target, 2)}. With no skill at all we expected
-                about 44%. The target never changes a trade.
+                {signedPercent(target, 2)}. The target never changes a trade. It
+                was set for bigger swings than this system takes, so it was
+                close to out of reach from the start.
               </p>
               <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-base">
                 {(["hit", "short", "lost"] as const).map((mark) => (

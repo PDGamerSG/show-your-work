@@ -15,6 +15,7 @@ from showwork.evidence import (
     fake_rank,
     fakes,
     holm,
+    lineup_picks,
     offsets,
     removal,
     shift_votes,
@@ -124,7 +125,8 @@ def test_same_ledgers_for_removal_shares_and_fakes(case):
     lifts, daily = fakes(*case, without, replay=tiny_replay, workers=1)
     # Only shift 7 skips the gain. The other six earn the same as the baseline.
     assert sorted(lifts["trend"]) == [-3.9375, 0, 0, 0, 0, 0, 0]
-    for shift, profit in zip(offsets(8, case[2])[:5], daily["trend"], strict=True):
+    shifts = offsets(8, case[2])
+    for shift, profit in zip(shifts[lineup_picks(shifts)], daily["trend"], strict=True):
         expected = [0, 0, -128, 32, 0, 0, 0, 0] if shift == 7 else [0] * 8
         assert profit.tolist() == expected
 
@@ -250,3 +252,11 @@ def test_best_year_can_be_more_than_the_whole_gain():
     dates = [date(2007, 12, 31), date(2008, 1, 2), date(2008, 1, 3), date(2009, 1, 2)]
     assert best_year(dates, np.array([-1.0, 2.0, 4.0, -1.0])) == (2008, 1.5)
     assert best_year(dates, np.array([-1.0, 0.5, 0.0, -1.0])) == (2008, None)
+
+
+def test_drawn_fakes_come_from_five_different_parts_of_the_circle():
+    shifts = offsets(3000, load_rules())
+    chosen = np.sort(shifts[lineup_picks(shifts)])
+    assert len(chosen) == 5
+    edges = np.percentile(shifts, [0, 20, 40, 60, 80, 100])
+    assert np.all((edges[:-1] - 1 <= chosen) & (chosen <= edges[1:] + 1))

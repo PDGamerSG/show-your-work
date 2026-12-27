@@ -1,11 +1,18 @@
 import json
 import subprocess
 from datetime import datetime
-from pathlib import Path
 
 import pytest
 
-from showwork.freeze import FrozenFilesChanged, NotFrozen, check, freeze, record_final
+from showwork.freeze import (
+    FrozenFilesChanged,
+    NotFrozen,
+    check,
+    final_is_done,
+    finish_final,
+    freeze,
+    start_final,
+)
 
 # SHA-256 of the three bytes "abc".
 ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
@@ -93,38 +100,46 @@ def test_raw_file_must_still_match_manifest(project):
         check(project)
 
 
-def test_repeat_run_keeps_original_hashes_and_all_reasons(project):
+def test_a_run_is_noted_before_it_finishes_and_keeps_every_reason(project):
     frozen = freeze(project)
     output = project / "report.txt"
     output.write_bytes(b"abc")
-    path = project / "final_receipt.json"
-    first = record_final(project, [output])
-    assert first["runs"][0]["outputs"] == {"report.txt": ABC}
-    assert first["runs"][0]["commit"] == frozen["commit"]
-    output.write_text("corrected")
+    started = start_final(project)["runs"]
+    assert (started[0]["finished"], started[0]["commit"]) == (None, frozen["commit"])
+    assert not final_is_done(project)
+    # A run that stopped halfway still counts as a start.
     with pytest.raises(FileExistsError, match="reason"):
-        record_final(project, [output])
-    with pytest.raises(FileExistsError, match="reason"):
-        record_final(project, [output], reason="  ")
-    with pytest.raises(FileNotFoundError, match="missing"):
-        record_final(project, [Path("missing")], reason="This one should fail")
-    assert json.loads(path.read_text()) == first
-
-    record_final(project, [Path("report.txt")], reason="Fixed a rounding bug")
-    record_final(project, [output], reason="Corrected the title")
-    runs = json.loads(path.read_text())["runs"]
-    assert runs[0] == first["runs"][0]
-    assert runs[1]["outputs"] != runs[0]["outputs"]
-    assert [r["reason"] for r in runs] == ["", "Fixed a rounding bug", "Corrected the title"]
+        start_final(project, reason="  ")
+    start_final(project, reason="The laptop slept")
+    finish_final(project, [output])
+    assert final_is_done(project)
+    runs = json.loads((project / "final_receipt.json").read_text())["runs"]
+    assert [run["reason"] for run in runs] == ["", "The laptop slept"]
+    assert runs[0]["finished"] is None
+    assert runs[1]["outputs"] == {"report.txt": ABC}
+    with pytest.raises(ValueError, match="waiting"):
+        finish_final(project, [output])
 
 
 def test_receipt_requires_a_valid_freeze_and_outputs(project):
     with pytest.raises(NotFrozen):
-        record_final(project, [])
+        start_final(project)
     freeze(project)
+    start_final(project)
     with pytest.raises(ValueError, match="output"):
-        record_final(project, [])
+        finish_final(project, [])
     (project / "rules.toml").write_text("changed")
     with pytest.raises(FrozenFilesChanged, match="rules.toml"):
-        record_final(project, [Path("rules.toml")])
-    assert not (project / "final_receipt.json").exists()
+        start_final(project, reason="Trying again")
+
+
+def test_editing_the_predictions_after_freezing_is_caught(project):
+    page = project / "docs/PREREGISTRATION.md"
+    page.parent.mkdir()
+    page.write_text("It will lose.")
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "Predict")
+    freeze(project)
+    page.write_text("It will win.")
+    with pytest.raises(FrozenFilesChanged, match="PREREGISTRATION"):
+        check(project)

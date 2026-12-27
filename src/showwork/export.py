@@ -11,7 +11,9 @@ import numpy as np
 
 from showwork import metrics
 from showwork.drills import run_drills
+from showwork.envelope import reading
 from showwork.explain import nearest_flip, reading_text, sentence
+from showwork.freeze import final_is_done
 from showwork.rules import ROOT, fingerprint
 from showwork.study import Study, total_return
 from showwork.types import CURRENCIES, FACTORS
@@ -55,6 +57,8 @@ def summary(study: Study, rules: dict) -> dict:
     months = metrics.monthly_returns(result.dates, result.equity)
     target = rules["target"]["monthly"]
     worst = max((-t.net_pnl / equity_before(study, t) for t in result.trades), default=0.0)
+    over_plan = [-t.net_pnl / t.planned_loss for t in result.trades if t.planned_loss > 0]
+    low, high = study.mean_daily_low * 252, study.mean_daily_high * 252
     return {
         "period": study.period,
         "start": study.start.isoformat(),
@@ -77,6 +81,11 @@ def summary(study: Study, rules: dict) -> dict:
         "target_monthly": target,
         "months": len(months),
         "months_hit": sum(value >= target for _, value in months),
+        "reading": reading(low, high, rules) if result.trades else [],
+        "average_exposure": float(result.gross.mean()),
+        "hold_all_exposure": float(study.hold_all.gross.mean()),
+        "half_size_share": float(np.mean(result.size_factor < 1)),
+        "worst_loss_against_plan": max(over_plan, default=0.0),
         "worst_trade_loss": worst,
         "planned_trade_loss": rules["sizing"]["planned_loss"],
         "stress_trade_loss": rules["sizing"]["stress_loss"],
@@ -246,6 +255,7 @@ def export_period(study: Study, rules: dict, folder: Path = WEB_DATA) -> list[Pa
             for month, value in metrics.monthly_returns(study.result.dates, study.result.equity)
         ],
         "factors.json": study.evidence.factors,
+        "envelope.json": study.envelope,
         "lineup.json": lineup(study),
         "trades.json": trades(study),
         "days.json": {
@@ -267,6 +277,8 @@ def export_period(study: Study, rules: dict, folder: Path = WEB_DATA) -> list[Pa
 
 def export_index(rules: dict, folder: Path = WEB_DATA) -> None:
     periods = [p for p in ("development", "final") if (folder / p / "summary.json").is_file()]
+    if "final" in periods and not final_is_done(ROOT):
+        periods.remove("final")  # left-over sample files must never pass as the final test
     if not periods:
         raise FileNotFoundError("Run a backtest before writing the page's index.")
     commit = subprocess.run(

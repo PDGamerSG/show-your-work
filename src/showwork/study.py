@@ -10,11 +10,11 @@ import numpy as np
 from showwork.audit import check_books
 from showwork.data import load_market
 from showwork.engine import prepare, run
+from showwork.envelope import fans, misreadings
 from showwork.evidence import Evidence, block_bootstrap
 from showwork.evidence import study as test_factors
 from showwork.factors import cast_votes
-from showwork.freeze import check as check_freeze
-from showwork.rules import ROOT, with_changes
+from showwork.rules import with_changes
 from showwork.types import FACTORS, Gate, Market, Result, Votes
 
 COST_MULTIPLES = (0, 1, 2, 3)
@@ -35,10 +35,37 @@ class Study:
     mean_daily_low: float
     mean_daily_high: float
     evidence: Evidence
+    envelope: dict
 
 
 def period_dates(rules: dict, period: str) -> tuple[date, date]:
     return rules["periods"][f"{period}_start"], rules["periods"][f"{period}_end"]
+
+
+def expected_days(rules: dict) -> int:
+    """Roughly how many fixings the final test has. Counted from the calendar, not the data."""
+    start, end = period_dates(rules, "final")
+    return round((end - start).days / 365.25 * 256)
+
+
+def make_envelope(rules: dict, result: Result, period: str, replay_development) -> dict:
+    """Everything here comes from development returns, so it was fixed before the final test."""
+    if period == "development":
+        return {
+            "fans": fans(result.returns, expected_days(rules), rules),
+            "misreadings": misreadings(result.returns, expected_days(rules), rules),
+            "system": None,
+        }
+    past = replay_development().returns
+    days = len(result.dates)
+    drawn = fans(past, days, rules)
+    weeks = [round(year * 252) - 1 for year in drawn["years"]]
+    path = np.cumsum(result.returns)[weeks]
+    return {
+        "fans": drawn,
+        "misreadings": misreadings(past, expected_days(rules), rules),
+        "system": path.round(5).tolist(),
+    }
 
 
 def total_return(result: Result) -> float:
@@ -54,8 +81,6 @@ def always_buy(votes: Votes) -> Votes:
 
 def run_study(rules: dict, period: str, *, workers: int | None = None) -> Study:
     start, end = period_dates(rules, period)
-    if period == "final":
-        check_freeze(ROOT)
     market = load_market(rules, final=period == "final")
     votes = cast_votes(market, rules)
     prepared = prepare(market, rules)
@@ -67,6 +92,11 @@ def run_study(rules: dict, period: str, *, workers: int | None = None) -> Study:
 
     result = replay(votes, keep_decisions=True)
     check_limits(result, rules)
+
+    def replay_development():
+        first, last = period_dates(rules, "development")
+        return run(market, votes, rules, first, last, prepared=prepared)
+
     one_vote = with_changes(rules, **{"decision.enter_votes": 1})
     simple = {"account_limits": False}
     low, high, _ = block_bootstrap(result.returns, rules)
@@ -87,6 +117,7 @@ def run_study(rules: dict, period: str, *, workers: int | None = None) -> Study:
         float(low[0]),
         float(high[0]),
         test_factors(market, votes, rules, start, end, workers=workers),
+        make_envelope(rules, result, period, replay_development),
     )
 
 

@@ -1,6 +1,20 @@
-import type { Num } from "./types"
+import type { Lineup, Num } from "./types"
 
 export const LETTERS = ["A", "B", "C", "D", "E", "F"] as const
+
+/** The six curves in a new order, so the answer cannot be learned by its letter. */
+export function shuffled(lineup: Lineup, random = Math.random): Lineup {
+  const order = lineup.curves.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return {
+    ...lineup,
+    curves: order.map((i) => lineup.curves[i]),
+    real_index: order.indexOf(lineup.real_index),
+  }
+}
 
 /** One scale for all six curves. Always includes zero. */
 export function sharedRange(curves: Num[][]): [number, number] {

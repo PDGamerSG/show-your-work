@@ -1,0 +1,8 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+.vite
+
+# Made-up sample data. Real files come from `showwork web`.
+public/data/

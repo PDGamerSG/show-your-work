@@ -1,0 +1,81 @@
+# Data the page reads
+
+`showwork web` writes these files to `web/public/data/`. Money is in dollars from a starting balance of 1,000,000. Shares are fractions (0.01 is 1%). Dates are `YYYY-MM-DD`. Every number comes from the same replay as the report. `period` is `development` or `final`; each period has its own folder: `web/public/data/<period>/`.
+
+## `web/public/data/index.json`
+```json
+{"periods": ["development", "final"], "default": "final", "commit": "abc1234",
+ "rules_sha256": "...", "data_sha256": "..."}
+```
+
+## `summary.json`
+```json
+{"period": "development", "start": "2005-01-03", "end": "2016-12-30", "fixings": 3073,
+ "start_balance": 1000000, "end_balance": 1034000,
+ "total_return": 0.034, "yearly_return": 0.003, "yearly_volatility": 0.05, "sharpe": 0.06,
+ "mean_daily_low": -0.0001, "mean_daily_high": 0.0001,
+ "largest_drawdown": -0.11, "drawdown_from": "2008-07-15", "drawdown_to": "2010-06-07",
+ "trades": 410, "wins": 190, "win_rate": 0.463, "average_win": 5200, "average_loss": -4100,
+ "costs": 41000, "financing": 12000,
+ "target_monthly": 0.0033, "months": 144, "months_hit": 60,
+ "worst_trade_loss": 0.012, "planned_trade_loss": 0.005, "stress_trade_loss": 0.02,
+ "cost_check": [{"multiple": 0, "total_return": 0.08}, {"multiple": 1, "total_return": 0.034}, {"multiple": 2, "total_return": -0.01}, {"multiple": 3, "total_return": -0.05}],
+ "claims": [{"id": 1, "claim": "The system makes money after costs", "passed": false, "detail": "..."}]}
+```
+
+## `equity.json`
+Weekly points, plus the last day.
+```json
+{"dates": ["2005-01-07"], "system": [1000000], "hold_all": [1000000], "carry_only": [1000000], "trend_only": [1000000], "drawdown": [0.0]}
+```
+`hold_all` is an equal, unskilled long position in all nine currencies. `carry_only` and `trend_only` use one factor with one vote enough to trade.
+
+## `months.json`
+```json
+[{"month": "2005-01", "return": 0.004, "hit": true}]
+```
+
+## `factors.json`
+```json
+[{"factor": "trend", "name": "Trend", "question": "Has it been rising?", "reason": "...",
+  "removal_lift": 0.004, "removal_low": -0.006, "removal_high": 0.015, "removal_p_holm": 0.61,
+  "fair_share": 0.003, "alone": 0.001,
+  "fakes_beaten": 871, "fakes": 999, "p_raw": 0.129, "p_holm": 0.52,
+  "fake_median": 0.001, "fake_p95": 0.008,
+  "votes_cast": 0.98, "verdict": "Can't tell"}]
+```
+Lifts are yearly returns. `verdict` is `Better than luck`, `Can't tell` or `No better than luck`.
+
+## `lineup.json`
+Six cumulative-profit curves per factor: the gain from adding that factor to the other four. One is real, five are fakes chosen by a fixed seed. Order is mixed by the same seed.
+```json
+[{"factor": "trend", "dates": ["2005-01-07"], "curves": [[0.0], [0.0], [0.0], [0.0], [0.0], [0.0]],
+  "real_index": 3, "all_fakes": [0.0012, -0.0004]}]
+```
+`all_fakes` holds the 999 fake lifts for the histogram.
+
+## `days.json`
+A small index: `{"dates": ["2008-10-08"], "featured": [{"date": "2015-01-15", "currency": "CHF", "title": "The day the Swiss franc jumped", "note": "..."}]}`
+
+## `days/<year>.json`
+```json
+{"2008-10-08": {"equity": 1010000, "size_factor": 1.0, "currencies": [
+  {"currency": "JPY", "votes": [1, -1, 0, 1, 0],
+   "readings": ["Up over 2 of 3 periods", "Pays 1.00% less than the dollar", "2% cheap", "Moves are 2.4 times normal", "No extreme crowd"],
+   "net_votes": 1, "action": "STAY OUT", "order": "none", "gate": "OK", "size_limit": "",
+   "weight": 0.0, "planned_loss": 0.0, "stress_loss": 0.0,
+   "sentence": "STAY OUT of the yen. ...", "flip": "One more buy vote would have made this a BUY.",
+   "next_20": 0.031}]}}
+```
+`next_20` is the currency's move over the following 20 fixings, shown only after a click. It is `null` near the end.
+
+## `trades.json`
+```json
+[{"currency": "JPY", "side": "BUY", "opened": "2008-09-15", "closed": "2009-01-12", "net_pnl": 4200, "return_on_equity": 0.0042, "planned_loss": 0.005, "days": 119, "exit_reason": "votes"}]
+```
+
+## `drills.json` (shared by both periods, in `web/public/data/`)
+```json
+[{"id": "knight", "title": "The same order sent twice", "story": "Knight Capital, 2012: ...",
+  "injected": "...", "without_control": "...", "with_control": "...", "caught_by": "...", "passed": true}]
+```

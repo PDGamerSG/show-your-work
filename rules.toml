@@ -1,0 +1,93 @@
+# Every number the system uses. Nothing is tuned: values come from the papers and
+# judgement calls recorded in docs/PREREGISTRATION.md.
+# This file is hashed. The final test refuses to run if it changes after freezing.
+
+[periods]
+warmup_start = 1999-01-04
+development_start = 2005-01-03
+development_end = 2016-12-30
+final_start = 2017-01-02
+final_end = 2026-12-24
+
+[trend]                      # Hurst, Ooi and Pedersen: 1, 3 and 12 months
+lookbacks = [21, 63, 252]    # fixings
+
+[carry]
+min_gap_pct = 0.50           # interest gap that counts as a reason, percent a year
+
+[value]                      # Asness, Moskowitz and Pedersen: five-year anchor
+window = 1260                # fixings, about five years
+min_gap = 0.05               # five percent cheap or dear
+cpi_lag_months = 4           # January's prices are used from the end of May
+
+[storm]                      # Menkhoff, Sarno, Schmeling and Schrimpf: global currency volatility
+short_window = 20
+long_window = 252
+ratio = 1.5
+
+[crowd]                      # our own factor, on official trader-position reports
+history_weeks = 156
+extreme_pct = 0.90           # crowd is extreme beyond the 90th or below the 10th percentile
+leaving_weeks = 4            # and has started to leave over four weeks
+
+[decision]
+enter_votes = 2              # BUY at +2 net votes, SELL at -2
+exit_votes = 0               # close when the net vote no longer leans our way
+max_stale_days = 14          # older inputs lose their vote
+
+[sizing]
+planned_loss = 0.005         # of equity, at the stop
+stress_loss = 0.02           # of equity, in a price jump
+position_cap = 0.30
+stop_sigmas = 5.0            # daily standard deviations
+vol_half_lives = [20, 60]    # the higher estimate is used
+
+[sizing.stress_gap]          # one-fixing jump each currency is sized to survive
+EUR = 0.08
+JPY = 0.08
+GBP = 0.08
+CHF = 0.17
+AUD = 0.08
+NZD = 0.10
+CAD = 0.08
+SEK = 0.10
+NOK = 0.10
+
+[limits]
+gross = 1.50
+net_dollar = 0.75
+min_room = 0.25              # refuse if limits leave less than a quarter of the wanted size
+cooloff_days = 10            # fixings without re-entry after a stop
+daily_loss = 0.015           # no new positions at the next fixing
+monthly_loss = 0.04          # no new positions until next month
+halve_drawdown = 0.06
+flat_drawdown = 0.12
+flat_days = 20
+recover_days = 63
+retire_drawdown = 0.20       # overall loss limit, from the all-time high
+
+[target]
+monthly = 0.0033
+
+[costs]                      # one way, basis points of traded value
+early_multiplier = 2.0       # wider markets before the date below
+early_until = 2009-12-31
+financing_markup_pct = 0.50  # percent a year on every open position
+
+[costs.one_way_bp]
+EUR = 2.0
+JPY = 2.0
+GBP = 2.0
+CHF = 2.0
+CAD = 2.0
+AUD = 3.0
+NZD = 3.0
+SEK = 5.0
+NOK = 5.0
+
+[evidence]
+seed = 20261227
+fakes = 999
+min_shift = 252              # a fake is moved by at least about a year
+bootstrap_draws = 9999
+bootstrap_block = 10

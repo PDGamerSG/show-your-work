@@ -1,0 +1,14 @@
+# The organiser's brief is theirs, so it stays out of the repository
+Dumroo-Hackathon-*.pdf
+.worktrees/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+dist/
+.env
+.env.*
+.DS_Store
+/tmp/

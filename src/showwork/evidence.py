@@ -302,7 +302,7 @@ _QUESTIONS = {
     ),
     "storm": (
         "Is the market panicking?",
-        "In a panic, people rush out of high-interest currencies and back into safe ones.",
+        "High-interest currencies can crash in a panic, so Storm cancels Carry's vote then.",
     ),
     "crowd": (
         "Is a crowded bet breaking up?",

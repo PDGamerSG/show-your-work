@@ -27,6 +27,8 @@ cd web && npm ci && npm run dev
 ## Read next
 
 - [Design](docs/DESIGN.md): how it works and what we left out
+- [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
 - [Data and sources](data/README.md)
+- [What we read, and what we did with it](docs/research/README.md)
 - [AI log](docs/AI_LOG.md)

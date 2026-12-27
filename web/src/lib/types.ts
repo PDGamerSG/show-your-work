@@ -1,0 +1,141 @@
+// The shapes in docs/WEB_DATA.md. A number the exporter could not compute is null.
+export type Num = number | null
+
+export type Period = "development" | "final"
+export type FactorId = "trend" | "carry" | "value" | "storm" | "crowd"
+export type Action = "BUY" | "SELL" | "STAY OUT"
+
+export interface Index {
+  periods: Period[]
+  default: Period
+  commit: string
+  rules_sha256: string
+  data_sha256: string
+  /** Only in the made-up data from scripts/sample-data.mjs. */
+  sample?: boolean
+}
+
+export interface Claim {
+  id: number
+  claim: string
+  passed: boolean | null
+  detail: string
+}
+
+export interface Summary {
+  period: Period
+  start: string
+  end: string
+  fixings: number
+  start_balance: number
+  end_balance: number
+  total_return: Num
+  yearly_return: Num
+  yearly_volatility: Num
+  sharpe: Num
+  mean_daily_low: Num
+  mean_daily_high: Num
+  largest_drawdown: Num
+  drawdown_from: string | null
+  drawdown_to: string | null
+  trades: number
+  wins: number
+  win_rate: Num
+  average_win: Num
+  average_loss: Num
+  costs: Num
+  financing: Num
+  target_monthly: number
+  months: number
+  months_hit: number
+  worst_trade_loss: Num
+  planned_trade_loss: Num
+  stress_trade_loss: Num
+  cost_check: { multiple: number; total_return: Num }[]
+  claims: Claim[]
+}
+
+export interface Equity {
+  dates: string[]
+  system: Num[]
+  hold_all: Num[]
+  carry_only: Num[]
+  trend_only: Num[]
+  drawdown: Num[]
+}
+
+export interface Month {
+  month: string
+  return: Num
+  hit: boolean
+}
+
+export interface Factor {
+  factor: FactorId
+  name: string
+  question: string
+  reason: string
+  removal_lift: Num
+  removal_low: Num
+  removal_high: Num
+  removal_p_holm: Num
+  fair_share: Num
+  alone: Num
+  fakes_beaten: Num
+  fakes: number
+  p_raw: Num
+  p_holm: Num
+  fake_median: Num
+  fake_p95: Num
+  votes_cast: Num
+  verdict: string
+}
+
+export interface Lineup {
+  factor: FactorId
+  dates: string[]
+  curves: Num[][]
+  real_index: number
+  all_fakes: Num[]
+}
+
+export interface Days {
+  dates: string[]
+  featured: { date: string; currency: string; title: string; note: string }[]
+}
+
+export interface DayDecision {
+  currency: string
+  votes: number[]
+  readings: string[]
+  net_votes: number
+  action: Action
+  order: string
+  gate: string
+  size_limit: string
+  weight: Num
+  planned_loss: Num
+  stress_loss: Num
+  sentence: string
+  flip: string
+  next_20: Num
+}
+
+export interface Day {
+  equity: Num
+  size_factor: Num
+  currencies: DayDecision[]
+}
+
+export type Year = Record<string, Day>
+
+export interface Drill {
+  id: string
+  title: string
+  story: string
+  injected: string
+  without_control: string
+  with_control: string
+  caught_by: string
+  passed: boolean
+}

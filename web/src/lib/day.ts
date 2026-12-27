@@ -1,0 +1,123 @@
+import type { Action, DayDecision } from "./types"
+
+export const FACTORS = [
+  { id: "trend", name: "Trend", question: "Has it been rising?" },
+  {
+    id: "carry",
+    name: "Carry",
+    question: "Does it pay more interest than the dollar?",
+  },
+  { id: "value", name: "Value", question: "Is it cheap after inflation?" },
+  { id: "storm", name: "Storm", question: "Is the market panicking?" },
+  { id: "crowd", name: "Crowd", question: "Is a crowded bet breaking up?" },
+] as const
+
+/** From [decision] in rules.toml. */
+export const ENTER_VOTES = 2
+
+export const CURRENCY_NAMES: Record<string, string> = {
+  EUR: "Euro",
+  JPY: "Japanese yen",
+  GBP: "British pound",
+  CHF: "Swiss franc",
+  AUD: "Australian dollar",
+  NZD: "New Zealand dollar",
+  CAD: "Canadian dollar",
+  SEK: "Swedish krona",
+  NOK: "Norwegian krone",
+}
+
+export const ACTIONS: Action[] = ["BUY", "SELL", "STAY OUT"]
+
+/** The fixing on or just before `day`. Before the first fixing, the first one. */
+export function nearestFixing(dates: string[], day: string): string | null {
+  if (dates.length === 0) return null
+  let low = 0
+  let high = dates.length - 1
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2)
+    if (dates[mid] <= day) low = mid
+    else high = mid - 1
+  }
+  return dates[low]
+}
+
+/** Splits "STAY OUT of the yen. Two say buy..." into the answer and its reason. */
+export function splitSentence(sentence: string): {
+  answer: string
+  reason: string
+} {
+  const cut = sentence.search(/[.!?]\s/)
+  if (cut === -1) return { answer: sentence, reason: "" }
+  return {
+    answer: sentence.slice(0, cut + 1),
+    reason: sentence.slice(cut + 1).trim(),
+  }
+}
+
+export function voteWord(vote: number): "Buy" | "Sell" | "No view" {
+  return vote > 0 ? "Buy" : vote < 0 ? "Sell" : "No view"
+}
+
+const GATES: Record<string, string> = {
+  OK: "Nothing was blocked.",
+  MISSING_PRICE: "Refused: there was no price that day.",
+  RETIRED: "Refused: the system had already stopped for good after a 20% fall.",
+  DRAWDOWN_PAUSE: "Refused: trading was paused after a 12% fall.",
+  MONTHLY_LOSS:
+    "Refused: down 4% that month, so no new positions until the next one.",
+  DAILY_LOSS:
+    "Refused: down 1.5% in a day, so no new positions at the next fixing.",
+  COOLING_OFF: "Refused: this currency was stopped out a few days earlier.",
+  NO_ROOM: "Refused: other positions had used up the room.",
+  CUT_TO_FIT: "Cut down: the full size did not fit beside the other positions.",
+  STOP_LOSS: "Closed: the price reached the stop.",
+}
+
+export function gateText(gate: string): string {
+  return GATES[gate] ?? `Risk rule: ${gate}.`
+}
+
+const ORDERS: Record<string, string> = {
+  open: "Open a position at the next fixing",
+  close: "Close the position at the next fixing",
+  hold: "Keep the position it already has",
+  resize: "Change the size at the next fixing",
+  none: "No order",
+}
+
+export function orderText(order: string): string {
+  return ORDERS[order] ?? order
+}
+
+/** What the price did, and whether that suited the decision. Never calls a decision good or bad. */
+export function outcome(decision: DayDecision): {
+  headline: string
+  note: string
+} {
+  const name = CURRENCY_NAMES[decision.currency] ?? decision.currency
+  const move = decision.next_20
+  if (move === null || !Number.isFinite(move)) {
+    return {
+      headline: "Not known.",
+      note: "This day is too close to the end of the data.",
+    }
+  }
+  const flat = Math.abs(move) < 0.0005
+  const headline = flat
+    ? `The ${name} hardly moved.`
+    : `The ${name} ${move > 0 ? "rose" : "fell"}.`
+  let note = "The system had no position to gain or lose from it."
+  if (decision.action !== "STAY OUT") {
+    const suited = (decision.action === "BUY") === move > 0
+    note = flat
+      ? "That made little difference to this decision."
+      : suited
+        ? "That move suited the decision."
+        : "That move went against the decision."
+  }
+  return {
+    headline,
+    note: `${note} One result cannot show whether a decision was sensible.`,
+  }
+}

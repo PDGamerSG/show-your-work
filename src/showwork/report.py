@@ -24,7 +24,8 @@ def share(value: float | None) -> str:
 def dollars(value: float | None) -> str:
     if value is None:
         return "none"
-    return f"-${-value:,.0f}" if value < 0 else f"${value:,.0f}"
+    whole = round(value)  # first, so a few cents never print as "-$0"
+    return f"-${-whole:,}" if whole < 0 else f"${whole:,}"
 
 
 def table(headings: list[str], rows: list[list[object]]) -> str:
@@ -211,6 +212,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
         'Next step is a label, written after the development result: Advance needs "Better than '
         'luck" and a fair share above zero. Retire needs "No better than luck" and a fair share '
         "of zero or less. Everything else is Watch. It never changes a trade.",
+        *money_sections(study.money),
         "## If trading cost more",
         table(
             ["Costs", "Total return"],
@@ -250,6 +252,78 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
     path = folder / f"{study.period}.md"
     path.write_text("\n\n".join(parts) + "\n", encoding="utf-8")
     return path
+
+
+MONEY_COLUMNS = {
+    "price": "Price moves",
+    "interest": "Interest before financing",
+    "costs": "Trading costs",
+    "markup": "Financing markup",
+    "net": "Net result",
+}
+
+
+def money_sections(money: dict) -> list[str]:
+    """Where the money went, and whether the safety rules helped."""
+    factors, system, storms = money["factors"], money["system"], money["storms"]
+    split = [*factors["rows"], {"name": "All five", **factors["total"]}]
+    return [
+        "## Where did the money go?",
+        money["answer"],
+        table(
+            ["Line", "Amount"],
+            [[name, dollars(money["bridge"][key])] for key, name in MONEY_COLUMNS.items()],
+        ),
+        f"{money['label']} The same is true of the next four parts.",
+        "### The same split for each factor",
+        table(
+            ["Factor", *MONEY_COLUMNS.values()],
+            [[row["name"], *(dollars(row[key]) for key in MONEY_COLUMNS)] for row in split],
+        ),
+        "These are fair shares: every mix of the five factors is tried, and each line is split "
+        "between them. Fair shares run without the account limits. So they add up to "
+        f"{dollars(factors['total']['net'])}, not to the result above, which is "
+        f"{dollars(money['bridge']['net'])}.",
+        "### The whole system against its fakes",
+        f"{system['answer']} The net result of the middle fake was "
+        f"{dollars(system['middle_fake'])}. The real one was {dollars(system['real_net'])}. "
+        "Both are without the account limits.",
+        "### Did the safety rules help?",
+        money["rules"]["answer"],
+        table(
+            ["Rule", "With it", "Without it", "Likely effect", "What it did", "Verdict"],
+            [
+                [
+                    row["name"],
+                    percent(row["return_with"]),
+                    percent(row["return_without"]),
+                    f"{percent(row['effect_low'])} to {percent(row['effect_high'])}",
+                    row["what_it_did"],
+                    row["word"],
+                ]
+                for row in money["rules"]["rows"]
+            ],
+        ),
+        "Each row replays the whole period with one rule off. The likely effect is the 95% range "
+        "for the return with the rule minus the return without it. The verdict is never used if "
+        "the rule never acted, helped if the whole range is above zero, hurt if it is all below "
+        "zero, and can't tell otherwise. The rules affect each other, so the rows do not add up. "
+        "No rule was changed because of this table.",
+        "### Storm, one storm at a time",
+        storms["answer"],
+        table(
+            ["From", "To", "Stormy days", "Gain"],
+            [
+                *([e["from"], e["to"], e["days"], dollars(e["gain"])] for e in storms["episodes"]),
+                ["Days outside the storms", "", "", dollars(storms["between"])],
+                ["Total", "", "", dollars(storms["total"])],
+            ],
+        ),
+        "The gain is the result with Storm's votes minus the result without them, without the "
+        "account limits. It is not Storm's fair share, which also gives credit to the factors "
+        "that voted with it. A vote fills one fixing later, so each storm is counted until two "
+        "fixings after its last stormy day.",
+    ]
 
 
 def month_grid(months: list[tuple[str, float]]) -> str:

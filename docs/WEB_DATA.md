@@ -97,6 +97,27 @@ A small index: `{"dates": ["2008-10-08"], "featured": [{"date": "2015-01-15", "c
 [{"currency": "JPY", "side": "BUY", "opened": "2008-09-15", "closed": "2009-01-12", "net_pnl": 4200, "return_on_equity": 0.0042, "planned_loss": 0.005, "days": 119, "exit_reason": "votes"}]
 ```
 
+## `money.json`
+Where the money went, and whether the safety rules helped. All of it was added after the development result was known. `src/showwork/review.py` writes the sentences too, so the page and the report always say the same thing.
+```json
+{"label": "Looked at after the development result, not promised in advance.",
+ "answer": "The trades lost $10,232 before charges. ...",
+ "bridge": {"price": -46650.26, "interest": 36417.93, "costs": -46042.20, "markup": -16683.12, "net": -72957.65},
+ "factors": {"rows": [{"factor": "trend", "name": "Trend", "price": 26031.30, "interest": 1322.44, "costs": -40826.35, "markup": -5456.38, "net": -18929.00}],
+             "total": {"price": -40289.94, "interest": 47221.72, "costs": -59035.23, "markup": -22832.93, "net": -74936.38}},
+ "system": {"label": "...", "answer": "...", "beaten": 476, "fakes": 999, "real_net": -74936.38, "middle_fake": -68715.81},
+ "rules": {"answer": "No rule clearly helped or hurt.",
+           "rows": [{"rule": "stop", "name": "The stop", "what_it_does": "...", "what_it_did": "Closed 35 trades.", "times_used": 35,
+                     "return_with": -0.073, "return_without": -0.049, "effect_low": -0.082, "effect_high": 0.034, "word": "can't tell"}]},
+ "storms": {"answer": "...", "total": 92691.53, "between": 3806.73,
+            "episodes": [{"from": "2008-09-22", "to": "2008-11-27", "days": 49, "gain": 75928.74}]}}
+```
+- **Signs.** Money that came in is above zero and money paid out is below zero, so `price + interest + costs + markup = net` to the cent. `interest` is before the financing markup.
+- **Factors.** Fair shares of each line. They come from replays without the account limits, so the rows add up to `total`, not to `bridge`.
+- **System.** All five votes are moved together, by the same shifts as the factor fakes, without the account limits. `beaten` counts fakes with a lower net result.
+- **Rules.** `stop`, `drawdown` (the 6% halving and the 12% pause) and `daily_monthly`. Each is switched off alone in a full replay. The 20% stop for good stays on. `effect_low` and `effect_high` are the 95% range, by block bootstrap, for `return_with - return_without`. `word` is `never used` if `times_used` is 0, `helped` if `effect_low` is above 0, `hurt` if `effect_high` is below 0, and `can't tell` otherwise.
+- **Storms.** One entry for each unbroken run of days on which Storm voted. `gain` is the result with Storm minus the result without it, in dollars, without the account limits. It is counted from the fixing after the first stormy day to two fixings after the last, because a vote fills one fixing later and earns one after that. The gains and `between` add up to `total`. The list is empty when there were no storms.
+
 ## `drills.json` (shared by both periods, in `web/public/data/`)
 ```json
 [{"id": "knight", "title": "The same order sent twice", "story": "Knight Capital, 2012: ...",

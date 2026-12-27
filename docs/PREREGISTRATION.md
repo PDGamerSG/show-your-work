@@ -44,6 +44,7 @@ All of these were made on 28 December 2026, before opening the final period.
 3. **One lucky year.** We now show how much of each gain came from its best year, because most of Storm's came from late 2008. It is information only and does not change a verdict.
 4. **The 44% figure was wrong.** We wrote that a system with no skill would reach the target in about 44% of months. That assumed swings of about 8% a year. This system swings by less than 3%, so the right figure is roughly 25% to 34%. For the same reason claim 4 was close to impossible from the start. The claim stays as written.
 5. **How we will read the final test** was added, below.
+6. **Where the money went.** The report and the page now split the result into prices, interest, costs and financing, test all five votes together against 999 shifts, replay with each safety rule off, and list Storm's gain storm by storm. These were chosen after seeing the development result. They are information only: no claim, verdict or setting depends on them.
 
 ## How we will read the final test
 

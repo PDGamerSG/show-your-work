@@ -68,6 +68,80 @@ The simple choices use the same size rules, stops and costs, without the account
 Gains are yearly. The gain from having a factor can mislead, because any extra vote changes how often two votes agree. The fakes have the same votes on the wrong dates, so beating them is the fairer test. A gain that comes mostly from one year is one event, not a habit. Over 100% means the other years lost money together.
 
 Next step is a label, written after the development result: Advance needs "Better than luck" and a fair share above zero. Retire needs "No better than luck" and a fair share of zero or less. Everything else is Watch. It never changes a trade.
+## Where did the money go?
+
+The trades lost $10,232 before charges. Charges took $62,725, so $72,958 was lost in all. Price moves lost $46,650 and interest brought in $36,418.
+
+| Line | Amount |
+| --- | --- |
+| Price moves | -$46,650 |
+| Interest before financing | $36,418 |
+| Trading costs | -$46,042 |
+| Financing markup | -$16,683 |
+| Net result | -$72,958 |
+
+Looked at after the development result, not promised in advance. The same is true of the next four parts.
+
+### The same split for each factor
+
+| Factor | Price moves | Interest before financing | Trading costs | Financing markup | Net result |
+| --- | --- | --- | --- | --- | --- |
+| Trend | $26,031 | $1,322 | -$40,826 | -$5,456 | -$18,929 |
+| Carry | -$114,394 | $57,155 | -$6,803 | -$6,606 | -$70,648 |
+| Value | -$1,049 | -$9,311 | -$5,699 | -$5,849 | -$21,907 |
+| Storm | $64,683 | -$3,149 | -$2,213 | -$1,044 | $58,277 |
+| Crowd | -$15,561 | $1,204 | -$3,494 | -$3,878 | -$21,729 |
+| All five | -$40,290 | $47,222 | -$59,035 | -$22,833 | -$74,936 |
+
+These are fair shares: every mix of the five factors is tried, and each line is split between them. Fair shares run without the account limits. So they add up to -$74,936, not to the result above, which is -$72,958.
+
+### The whole system against its fakes
+
+We moved all five votes to the wrong dates, 999 times. The real dates beat 476 of them. At least half did as well or better, so we see no sign that the timing helped. The net result of the middle fake was -$68,716. The real one was -$74,936. Both are without the account limits.
+
+### Did the safety rules help?
+
+No rule clearly helped or hurt.
+
+| Rule | With it | Without it | Likely effect | What it did | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| The stop | -7.3% | -4.9% | -8.2% to +3.4% | Closed 35 trades. | can't tell |
+| The drawdown rule | -7.3% | -7.5% | -9.7% to +9.5% | Halved 24 open positions and opened 251 at half size. It never had to pause. | can't tell |
+| The daily and monthly limits | -7.3% | -7.3% | +0.0% to +0.0% | It never had to act. | never used |
+
+Each row replays the whole period with one rule off. The likely effect is the 95% range for the return with the rule minus the return without it. The verdict is never used if the rule never acted, helped if the whole range is above zero, hurt if it is all below zero, and can't tell otherwise. The rules affect each other, so the rows do not add up. No rule was changed because of this table.
+
+### Storm, one storm at a time
+
+Over 21 storms, Storm's votes left the system $92,692 better off. The best storm, which began on 22 September 2008, made $75,929.
+
+| From | To | Stormy days | Gain |
+| --- | --- | --- | --- |
+| 2007-08-16 | 2007-09-11 | 19 | $1,169 |
+| 2007-11-12 | 2007-11-16 | 5 | $774 |
+| 2008-09-22 | 2008-11-27 | 49 | $75,929 |
+| 2008-12-01 | 2008-12-01 | 1 | $1,567 |
+| 2008-12-19 | 2009-01-20 | 20 | $1,763 |
+| 2009-01-26 | 2009-01-27 | 2 | $2,994 |
+| 2009-01-29 | 2009-02-03 | 4 | -$53 |
+| 2010-06-01 | 2010-06-01 | 1 | -$1,511 |
+| 2013-06-24 | 2013-07-08 | 11 | -$330 |
+| 2013-07-16 | 2013-07-17 | 2 | -$183 |
+| 2014-10-20 | 2014-10-20 | 1 | $0 |
+| 2014-10-31 | 2014-11-05 | 4 | $0 |
+| 2015-01-05 | 2015-01-08 | 4 | $0 |
+| 2015-01-12 | 2015-01-12 | 1 | $0 |
+| 2015-01-15 | 2015-02-19 | 26 | $1,408 |
+| 2015-03-20 | 2015-04-13 | 15 | $1,364 |
+| 2015-04-16 | 2015-04-20 | 3 | -$190 |
+| 2015-05-04 | 2015-05-08 | 5 | $859 |
+| 2015-05-12 | 2015-05-15 | 4 | -$2,409 |
+| 2015-05-20 | 2015-05-21 | 2 | $559 |
+| 2015-05-25 | 2015-05-27 | 3 | $5,176 |
+| Days outside the storms |  |  | $3,807 |
+| Total |  |  | $92,692 |
+
+The gain is the result with Storm's votes minus the result without them, without the account limits. It is not Storm's fair share, which also gives credit to the factors that voted with it. A vote fills one fixing later, so each storm is counted until two fixings after its last stormy day.
 
 ## If trading cost more
 

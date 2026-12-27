@@ -16,6 +16,7 @@ from showwork.drills import run_drills
 from showwork.envelope import reading
 from showwork.explain import nearest_flip, reading_text, sentence
 from showwork.freeze import final_is_done
+from showwork.review import financing_markup
 from showwork.rules import ROOT, fingerprint
 from showwork.study import Study, total_return
 from showwork.types import CURRENCIES, FACTORS
@@ -100,11 +101,7 @@ def equity_before(study: Study, trade) -> float:
 
 
 def financing(study: Study, rules: dict) -> float:
-    """The markup alone, rebuilt from the exposure held into each fixing."""
-    result = study.result
-    days = np.diff([day.toordinal() for day in result.dates])
-    held = result.gross[:-1] * result.equity[:-1]
-    return float((held * days).sum() * rules["costs"]["financing_markup_pct"] / 36_500)
+    return financing_markup(study.result, rules)
 
 
 def claims(study: Study, rules: dict) -> list[dict]:
@@ -261,6 +258,7 @@ def export_period(study: Study, rules: dict, folder: Path = WEB_DATA) -> list[Pa
         "lineup.json": lineup(study),
         "dollar.json": dollar_facts(study.market, study.result, rules),
         "trades.json": trades(study),
+        "money.json": study.money,
         "days.json": {
             "dates": [day for year in sorted(by_year) for day in by_year[year]],
             "featured": [

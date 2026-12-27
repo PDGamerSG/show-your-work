@@ -8,7 +8,9 @@ from showwork.explain import nearest_flip, reading_text, sentence
 from showwork.rules import load_rules, with_changes
 from showwork.types import FACTORS, Action, Decision, Gate, Order
 
-VOTE_SETS = list(product((-1, 0, 1), repeat=5))
+CARRY, STORM = FACTORS.index("carry"), FACTORS.index("storm")
+# Storm can only oppose Carry or have no view.
+VOTE_SETS = [v for v in product((-1, 0, 1), repeat=5) if v[STORM] in (0, -v[CARRY])]
 
 
 def decision(votes, action, order, gate=Gate.OK):
@@ -32,15 +34,43 @@ def test_readings_describe_the_numbers():
     assert reading_text("trend", -3, -1) == "Down over 3 of 3 periods"
     assert reading_text("carry", -1, -1) == "Pays 1.00% less than the dollar"
     assert reading_text("carry", 0.25, 0) == "Pays 0.25% more than the dollar"
-    assert reading_text("value", -0.08, 1) == "8.00% below its five-year average after inflation"
+    assert reading_text("value", -0.08, 1) == "7.69% below its five-year average after inflation"
     assert reading_text("storm", 2.4, 1) == "Moves are 2.40 times normal"
     assert reading_text("crowd", 0.95, -1) == (
-        "Four reports ago, the net position ranked at 95% and has since fallen"
+        "Four reports ago, the net position ranked at 95.0% and has since fallen"
     )
     for factor in FACTORS:
         assert reading_text(factor, np.nan, 0) == "No current reading"
     with pytest.raises(ValueError, match="unknown"):
         reading_text("unknown", 1, 1)
+
+
+def test_a_storm_reading_never_rounds_onto_the_line():
+    assert reading_text("storm", 1.5004, 1) == "Moves are 1.5004 times normal"
+    assert reading_text("storm", 1.4996, 0) == "Moves are 1.4996 times normal"
+
+
+@pytest.mark.parametrize(
+    ("order", "gate", "reason"),
+    [
+        (Order.CLOSE, Gate.OK, "The vote no longer backs the open position, so we close it."),
+        (Order.CLOSE, Gate.STOP_LOSS, "The price hit the stop, so we must close."),
+        (
+            Order.CLOSE,
+            Gate.NO_ROOM,
+            "so we close it. The exposure limits leave too little room for this trade.",
+        ),
+        (
+            Order.CLOSE,
+            Gate.DRAWDOWN_PAUSE,
+            "The loss from the peak has paused trading. We must close the open position.",
+        ),
+        (Order.OPEN, Gate.OK, "That reaches the net two we need to open a position."),
+    ],
+)
+def test_the_reason_says_what_happens_to_the_position(order, gate, reason):
+    d = decision((1, 1, 0, 0, 0), Action.STAY_OUT, order, gate)
+    assert sentence(d, [], load_rules()).endswith(reason)
 
 
 def test_reason_uses_the_vote_count_and_entry_rule():
@@ -52,15 +82,19 @@ def test_reason_uses_the_vote_count_and_entry_rule():
     )
     changed = with_changes(rules, **{"decision.enter_votes": 3})
     assert "net three" in sentence(d, [], changed)
-    assert nearest_flip(d, rules) == "If Carry had no view, the votes would say BUY."
-    assert nearest_flip(d, changed) == "If Carry voted buy, the votes would say BUY."
+    # Dropping Carry alone is no use here. Storm would go quiet with it.
+    assert nearest_flip(d, rules) == "If Crowd voted buy, the votes would say BUY."
+    assert nearest_flip(d, changed) == (
+        "If Value voted buy and Crowd voted buy, the votes would say BUY."
+    )
 
 
 def test_a_single_vote_can_keep_an_existing_position():
     d = decision((1, 0, 0, 0, 0), Action.BUY, Order.RESIZE)
     assert sentence(d, [], load_rules()) == (
         "BUY the yen. One factor says buy, four have no view. "
-        "The vote still backs the open position."
+        "The vote still backs the open position. "
+        "We halve it, because the balance has fallen too far from its best."
     )
     assert nearest_flip(d, load_rules()) == "If Trend had no view, the votes would say STAY OUT."
 
@@ -95,7 +129,7 @@ def test_an_entry_ban_still_allows_keeping_the_old_position():
     d = decision((-1, -1, 0, 0, 0), Action.STAY_OUT, Order.CLOSE, Gate.DAILY_LOSS)
     assert nearest_flip(d, load_rules()) == (
         "The daily loss limit blocks new positions. "
-        "If Trend voted buy and Carry had no view, the votes would say BUY."
+        "If Trend had no view and Carry voted buy, the votes would say BUY."
     )
 
 

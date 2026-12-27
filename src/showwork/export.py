@@ -18,8 +18,9 @@ from showwork.explain import nearest_flip, reading_text, sentence
 from showwork.freeze import final_is_done
 from showwork.review import financing_markup
 from showwork.rules import ROOT, fingerprint
-from showwork.study import Study, total_return
-from showwork.types import CURRENCIES, FACTORS
+from showwork.story import stories
+from showwork.study import Replay, Study, count_limits, total_return
+from showwork.types import CURRENCIES, FACTORS, Result
 
 WEB_DATA = ROOT / "web/public/data"
 AHEAD = 20
@@ -96,12 +97,67 @@ def summary(study: Study, rules: dict) -> dict:
     }
 
 
-def equity_before(study: Study, trade) -> float:
+def equity_before(study: Replay, trade) -> float:
     return float(study.result.equity[study.result.dates.index(trade.opened) - 1])
 
 
 def financing(study: Study, rules: dict) -> float:
     return financing_markup(study.result, rules)
+
+
+def times(count: int, one: str) -> str:
+    return f"{count:,} {one}" if count == 1 else f"{count:,} {one}s"
+
+
+def limits_detail(c: dict[str, int]) -> str:
+    """Say which limits acted in this period, and which ones it never tested."""
+    limits = [  # how often it acted, its name, what it did
+        (c["stops"], "the stop", f"closed {times(c['stops'], 'position')}"),
+        (
+            c["refused_after_stop"],
+            "the wait after a stop",
+            f"refused {times(c['refused_after_stop'], 'order')}",
+        ),
+        (
+            c["cut_to_fit"] + c["refused_no_room"],
+            "the exposure limits",
+            f"cut {times(c['cut_to_fit'], 'order')} and refused {c['refused_no_room']:,}",
+        ),
+        (
+            c["half_size_days"],
+            "the half-size rule",
+            f"was on for {times(c['half_size_days'], 'day')}",
+        ),
+        (
+            c["daily_days"],
+            "the daily loss limit",
+            f"was reached on {times(c['daily_days'], 'day')} "
+            f"and refused {times(c['refused_daily'], 'order')}",
+        ),
+        (
+            c["monthly_days"],
+            "the monthly loss limit",
+            f"was on for {times(c['monthly_days'], 'day')} "
+            f"and refused {times(c['refused_monthly'], 'order')}",
+        ),
+        (
+            c["drawdown_days"],
+            "the pause after a large fall",
+            f"lasted {times(c['drawdown_days'], 'day')}",
+        ),
+        (c["retired_days"], "the overall loss limit", "stopped trading for good"),
+    ]
+    acted = [f"{name} {did}" for count, name, did in limits if count]
+    never = [name for count, name, _ in limits if not count]
+    detail = (
+        "No order broke a limit, nothing was opened during a pause, "
+        "and both sets of books agree every day."
+    )
+    if acted:
+        detail += f" In this period {', '.join(acted)}."
+    if never:
+        detail += f" Never needed, so not tested here: {', '.join(never)}."
+    return detail
 
 
 def claims(study: Study, rules: dict) -> list[dict]:
@@ -129,7 +185,7 @@ def claims(study: Study, rules: dict) -> list[dict]:
             "id": 3,
             "claim": "Risk limits work",
             "passed": True,  # run_study stops with an error if a limit breaks or the books disagree
-            "detail": "No order broke a limit, and both sets of books agree every day.",
+            "detail": limits_detail(count_limits(study.result, rules)),
         },
         {
             "id": 4,
@@ -147,20 +203,39 @@ def claims(study: Study, rules: dict) -> list[dict]:
     ]
 
 
+def balance_rows(result: Result) -> list[int]:
+    """The first day, so that every curve starts there, then the last day of each week."""
+    return sorted({0, *metrics.weekly_rows(result.dates)})
+
+
+def balances(result: Result) -> dict[str, list]:
+    rows = balance_rows(result)
+    return {
+        "dates": [result.dates[row].isoformat() for row in rows],
+        "system": rounded(result.equity[rows], 0),
+        "drawdown": rounded(metrics.drawdown(result.equity)[rows], 5),
+    }
+
+
 def equity(study: Study) -> dict:
-    result = study.result
-    rows = sorted({0, *metrics.weekly_rows(result.dates)})  # every curve starts on the first day
+    rows = balance_rows(study.result)
     curves = {
-        "system": result,
         "hold_all": study.hold_all,
         "carry_only": study.carry_only,
         "trend_only": study.trend_only,
     }
     return {
-        "dates": [result.dates[row].isoformat() for row in rows],
+        **balances(study.result),
         **{name: rounded(curve.equity[rows], 0) for name, curve in curves.items()},
-        "drawdown": rounded(metrics.drawdown(result.equity)[rows], 5),
     }
+
+
+def months(result: Result, rules: dict) -> list[dict]:
+    target = rules["target"]["monthly"]
+    return [
+        {"month": month, "return": round(value, 6), "hit": value >= target}
+        for month, value in metrics.monthly_returns(result.dates, result.equity)
+    ]
 
 
 def lineup(study: Study) -> list[dict]:
@@ -201,7 +276,7 @@ def day_entry(decision, readings, next_move, rules: dict) -> dict:
     }
 
 
-def days(study: Study, rules: dict) -> dict[str, dict]:
+def days(study: Replay, rules: dict) -> dict[str, dict]:
     """Every decision, grouped by year."""
     market, result = study.market, study.result
     first = market.dates.index(result.dates[0])
@@ -226,7 +301,7 @@ def days(study: Study, rules: dict) -> dict[str, dict]:
     return dict(years)
 
 
-def trades(study: Study) -> list[dict]:
+def trades(study: Replay) -> list[dict]:
     return [
         {
             "currency": trade.currency,
@@ -244,21 +319,18 @@ def trades(study: Study) -> list[dict]:
 
 
 def export_period(study: Study, rules: dict, folder: Path = WEB_DATA) -> list[Path]:
-    target = rules["target"]["monthly"]
     by_year = days(study, rules)
     files = {
         "summary.json": {**summary(study, rules), "claims": claims(study, rules)},
         "equity.json": equity(study),
-        "months.json": [
-            {"month": month, "return": round(value, 6), "hit": value >= target}
-            for month, value in metrics.monthly_returns(study.result.dates, study.result.equity)
-        ],
+        "months.json": months(study.result, rules),
         "factors.json": study.evidence.factors,
         "envelope.json": study.envelope,
         "lineup.json": lineup(study),
         "dollar.json": dollar_facts(study.market, study.result, rules),
         "trades.json": trades(study),
         "money.json": study.money,
+        "stories.json": stories(study, rules),
         "days.json": {
             "dates": [day for year in sorted(by_year) for day in by_year[year]],
             "featured": [

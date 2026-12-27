@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  cents,
   count,
   date,
   longDate,
@@ -37,6 +38,8 @@ describe("format", () => {
   it("writes money and counts", () => {
     expect(money(1_034_000)).toBe("$1,034,000")
     expect(money(-4100)).toBe("−$4,100")
+    expect(cents(-22.85)).toBe("−$22.85")
+    expect(cents(1.2)).toBe("$1.20")
     expect(plural(1, "trade")).toBe("1 trade")
     expect(plural(1200, "trade")).toBe("1,200 trades")
   })

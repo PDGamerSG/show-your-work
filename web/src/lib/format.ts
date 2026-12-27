@@ -66,6 +66,13 @@ export function signedMoney(x: Num | undefined): string {
   return `${sign < 0 ? "−" : sign > 0 ? "+" : ""}$${text}`
 }
 
+/** -22.85 -> "−$22.85". For a bill, where every cent counts. */
+export function cents(x: Num | undefined): string {
+  if (!usable(x)) return NONE
+  const { text, sign } = fixed(x, 2)
+  return `${sign < 0 ? "−" : ""}$${text}`
+}
+
 export function count(x: Num | undefined): string {
   return usable(x) ? fixed(x, 0).text : NONE
 }

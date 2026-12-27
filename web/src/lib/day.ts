@@ -1,4 +1,4 @@
-import type { Action, DayDecision } from "./types"
+import type { Action, DayDecision, Story } from "./types"
 
 export const FACTORS = [
   { id: "trend", name: "Trend", question: "Has it been rising?" },
@@ -55,6 +55,17 @@ export function splitSentence(sentence: string): {
   }
 }
 
+/** The story whose trade was being decided or held on that day. */
+export function storyOn(
+  stories: Story[],
+  day: string,
+  currency: string
+): Story | undefined {
+  return stories.find(
+    (s) => s.currency === currency && s.decided <= day && day < s.closed
+  )
+}
+
 export function voteWord(vote: number): "Buy" | "Sell" | "No view" {
   return vote > 0 ? "Buy" : vote < 0 ? "Sell" : "No view"
 }
@@ -71,10 +82,18 @@ const GATES: Record<string, string> = {
   COOLING_OFF: "Refused: this currency was stopped out a few days earlier.",
   NO_ROOM: "Refused: other positions had used up the room.",
   CUT_TO_FIT: "Cut down: the full size did not fit beside the other positions.",
-  STOP_LOSS: "Closed: the price reached the stop.",
+  STOP_LOSS: "Closing: the price reached the stop.",
 }
 
-export function gateText(gate: string): string {
+/** The whole account has a limit too. On its first day it closes what is open. */
+const CLOSING: Record<string, string> = {
+  RETIRED: "Closing: the whole balance had fallen 20%, so the system stops.",
+  DRAWDOWN_PAUSE:
+    "Closing: the whole balance had fallen 12%, so trading pauses.",
+}
+
+export function gateText(gate: string, order = "none"): string {
+  if (order === "close" && CLOSING[gate]) return CLOSING[gate]
   return GATES[gate] ?? `Risk rule: ${gate}.`
 }
 
@@ -82,12 +101,21 @@ const ORDERS: Record<string, string> = {
   open: "Open a position at the next fixing",
   close: "Close the position at the next fixing",
   hold: "Keep the position it already has",
-  resize: "Change the size at the next fixing",
+  resize: "Halve the position at the next fixing",
   none: "No order",
 }
 
 export function orderText(order: string): string {
   return ORDERS[order] ?? order
+}
+
+/** What set the size. A size that was cut was not set by the usual limit. */
+export function sizeText(decision: DayDecision): string {
+  if (decision.gate === "CUT_TO_FIT")
+    return "of the balance, set by the room the other positions left"
+  return decision.size_limit
+    ? `of the balance, set by the ${decision.size_limit}`
+    : "of the balance"
 }
 
 /** What the price did, and whether that suited the decision. Never calls a decision good or bad. */
@@ -107,7 +135,10 @@ export function outcome(decision: DayDecision): {
   const headline = flat
     ? `The ${name} hardly moved.`
     : `The ${name} ${move > 0 ? "rose" : "fell"}.`
-  let note = "The system had no position to gain or lose from it."
+  let note =
+    decision.order === "close"
+      ? "The system was closing its position, so only the first day of that could touch it."
+      : "The system had no position to gain or lose from it."
   if (decision.action !== "STAY OUT") {
     const suited = (decision.action === "BUY") === move > 0
     note = flat

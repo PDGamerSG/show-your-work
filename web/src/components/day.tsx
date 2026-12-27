@@ -27,11 +27,13 @@ import {
   nearestFixing,
   orderText,
   outcome,
+  sizeText,
   splitSentence,
+  storyOn,
   voteWord,
 } from "@/lib/day"
 import { date, longDate, percent, signedPercent } from "@/lib/format"
-import type { Action, DayDecision, Days, Period } from "@/lib/types"
+import type { Action, DayDecision, Days, Period, Story } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 import { cn } from "@/lib/utils"
 
@@ -40,8 +42,16 @@ interface Override {
   reason: string
 }
 
-export function OneDay({ period }: { period: Period }) {
+export function OneDay({
+  period,
+  onFollow,
+}: {
+  period: Period
+  /** Shows one trade in the next section. */
+  onFollow: (storyId: string) => void
+}) {
   const data = useData(`days/${period}`, () => load.days(period))
+  const stories = useData(`stories/${period}`, () => load.stories(period))
   return (
     <Section
       id="day"
@@ -69,7 +79,13 @@ export function OneDay({ period }: { period: Period }) {
               The daily decisions have not been written for this period.
             </Nothing>
           ) : (
-            <Picker key={period} days={days} period={period} />
+            <Picker
+              key={period}
+              days={days}
+              period={period}
+              stories={stories.status === "ready" ? stories.data : []}
+              onFollow={onFollow}
+            />
           )
         }
       </Await>
@@ -77,7 +93,17 @@ export function OneDay({ period }: { period: Period }) {
   )
 }
 
-function Picker({ days, period }: { days: Days; period: Period }) {
+function Picker({
+  days,
+  period,
+  stories,
+  onFollow,
+}: {
+  days: Days
+  period: Period
+  stories: Story[]
+  onFollow: (storyId: string) => void
+}) {
   const start = days.featured[0]
   const [day, setDay] = useState(() =>
     nearestFixing(days.dates, start?.date ?? days.dates.at(-1)!)!
@@ -201,6 +227,7 @@ function Picker({ days, period }: { days: Days; period: Period }) {
               record.currencies.find((c) => c.currency === currency) ??
               record.currencies[0]
             const id = `${day}-${decision.currency}`
+            const story = storyOn(stories, day, decision.currency)
             return (
               <>
                 <p id="currency-label" className="text-base font-bold">
@@ -240,6 +267,7 @@ function Picker({ days, period }: { days: Days; period: Period }) {
                   day={day}
                   note={featured?.note}
                   sizeFactor={record.size_factor}
+                  onFollow={story && (() => onFollow(story.id))}
                   override={overrides[id]}
                   onOverride={(value) =>
                     setOverrides((all) => {
@@ -264,6 +292,7 @@ function Decision({
   day,
   note,
   sizeFactor,
+  onFollow,
   override,
   onOverride,
 }: {
@@ -271,6 +300,7 @@ function Decision({
   day: string
   note: string | undefined
   sizeFactor: number | null
+  onFollow: (() => void) | undefined
   override: Override | undefined
   onOverride: (value: Override | null) => void
 }) {
@@ -306,6 +336,13 @@ function Decision({
           {day}-{decision.currency}
         </span>
       </p>
+      {onFollow && (
+        <p className="mt-4">
+          <a href="#trade" onClick={onFollow}>
+            Follow this trade from start to finish
+          </a>
+        </p>
+      )}
 
       {override && (
         <Mark
@@ -419,18 +456,19 @@ function Risk({
   return (
     <Part title="Risk check">
       <p className="max-w-[42rem]">
-        <strong>{gateText(decision.gate)}</strong> {orderText(decision.order)}.
+        <strong>{gateText(decision.gate, decision.order)}</strong>{" "}
+        {orderText(decision.order)}.
       </p>
       {out ? (
         <p className="mt-1 max-w-[42rem]">
-          No money was put at risk, so the planned loss and the stress loss are
-          both zero.
+          {decision.order === "close"
+            ? "The position stays open until then, so it can still gain or lose. After that, nothing is at risk."
+            : "No money was put at risk, so the planned loss and the stress loss are both zero."}
         </p>
       ) : (
         <dl className="mt-4 grid max-w-3xl gap-x-8 gap-y-5 sm:grid-cols-3">
           <Fact name="Size" value={percent(Math.abs(decision.weight ?? 0))}>
-            of the balance
-            {decision.size_limit && `, set by the ${decision.size_limit}`}
+            {sizeText(decision)}
           </Fact>
           <Fact name="Planned loss" value={percent(decision.planned_loss, 2)}>
             of the balance, if the stop works

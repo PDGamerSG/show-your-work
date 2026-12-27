@@ -15,6 +15,7 @@ uv sync
 uv run pytest
 uv run showwork backtest
 uv run showwork explain 2008-10-08 AUD
+uv run showwork verify
 uv run showwork drills
 uv run showwork classroom
 ```

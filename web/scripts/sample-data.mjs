@@ -301,6 +301,49 @@ function makeMoney(total) {
   }
 }
 
+/** One made-up trade. The words say so, and the bill still adds up. */
+function makeStory(days) {
+  const at = days.slice(200, 240)
+  const prices = walk(at.length, 0.04, 0.004).map((x) => round(1.3 + x))
+  return {
+    picked: "A made-up trade",
+    why_picked: "Made-up numbers, to build the page.",
+    id: `${at[20]}-EUR`,
+    title: "We bought the euro and made $1,000",
+    currency: "EUR",
+    side: "BUY",
+    decided: at[20],
+    opened: at[21],
+    closed: at.at(-1),
+    votes: [1, 1, 0, 0, 0],
+    readings: FACTORS.map(([id], i) => reading(id, i < 2 ? 1 : 0)),
+    steps: [
+      "Why we bought",
+      "The plan, and what could go wrong",
+      "The order",
+      "While we held it",
+      "Why we closed it",
+      "The bill",
+      "Plan and result",
+    ].map((title) => ({ title, text: "Made-up text for this step." })),
+    bill: [
+      { name: "Price change", amount: 1040.5 },
+      { name: "Interest gap between the two currencies", amount: 12.25 },
+      { name: "Daily charge for keeping it open", amount: -8.75 },
+      { name: "Charge on 2 orders", amount: -44 },
+    ],
+    net_pnl: 1000,
+    planned_loss: 5000,
+    lesson: "This trade is made up, so it teaches nothing.",
+    per: 1,
+    entry: prices[21],
+    stop: round(prices[21] - 0.03),
+    exit: prices.at(-1),
+    dates: at,
+    prices,
+  }
+}
+
 function makePeriod(period, start, end, growth, featured) {
   const days = weekdays(start, end)
   const total = EMPTY ? 0 : growth
@@ -509,6 +552,7 @@ function makePeriod(period, start, end, growth, featured) {
   for (const [year, data] of Object.entries(years))
     write(`${period}/days/${year}.json`, data)
   write(`${period}/trades.json`, [])
+  write(`${period}/stories.json`, EMPTY ? [] : [makeStory(days)])
 }
 
 rmSync(OUT, { recursive: true, force: true })

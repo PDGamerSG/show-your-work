@@ -410,3 +410,16 @@ def test_higher_costs_on_random_fixed_fills_never_help():
             )
             assert b.net_pnl == pytest.approx(a.net_pnl - a.costs)
         assert higher.equity[-1] < base.equity[-1]
+
+
+def test_crossing_six_percent_twice_does_not_halve_the_same_position_twice():
+    market, votes = loss_path(0.76)
+    votes.vote[:, 1, :2] = 1
+    market.price[3:, 1] = 1.04
+    votes.vote[:, 4, :2] = 1  # A third position, whose fall causes the second crossing.
+    market.price[4:, 4] = 0.9
+    result = replay(market, votes, cost_multiple=0)
+    assert result.size_factor.tolist()[:5] == [1, 1, 0.5, 1, 0.5]
+    assert decision(result, 4, 1).order == Order.HOLD
+    yen = next(trade for trade in result.trades if trade.currency == "JPY")
+    assert yen.halvings == (market.dates[3],)

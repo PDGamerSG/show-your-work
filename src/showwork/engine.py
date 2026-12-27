@@ -104,6 +104,7 @@ class _Position:
     price_pnl: float = 0.0
     carry_pnl: float = 0.0
     halvings: tuple[date, ...] = ()
+    reduced: bool = False  # already at half size, so never halved again
 
     def close(self, currency, day, price, reason):
         original = abs(self.units) * 2 ** len(self.halvings)
@@ -135,6 +136,7 @@ class _Book:
         self.cool_until = [0] * len(CURRENCIES)
         self.exits: dict[int, str] = {}
         self.halve = False
+        self.reduced = False
         self.openings: dict[int, float] = {}
 
     def _close(self, t, j, reason, closed):
@@ -155,7 +157,10 @@ class _Book:
             costs += self._close(t, j, reason, closed)
         if self.halve:
             for j, position in self.held.items():
+                if position.reduced:
+                    continue
                 position.units *= 0.5
+                position.reduced = True
                 position.halvings += (day,)
                 fee = abs(position.units) * data.fee[t][j] * self.cost_multiple
                 position.costs += fee
@@ -167,7 +172,9 @@ class _Book:
             # Units use the ordered weight, equity and price at decision, not the fill price.
             units = weight * previous_equity / data.price[t - 1][j]
             fee = abs(units) * data.fee[t][j] * self.cost_multiple
-            self.held[j] = _Position(day, price, units, data.distance[t - 1][j], fee)
+            self.held[j] = _Position(
+                day, price, units, data.distance[t - 1][j], fee, reduced=self.reduced
+            )
             costs += fee
         if last:
             for j in list(self.held):
@@ -215,7 +222,7 @@ class _Book:
                 self.exits[j] = "votes"
             else:
                 weight = position.units * prices[j] / equity
-                if self.halve:
+                if self.halve and not position.reduced:
                     weight *= 0.5
                 gross += abs(weight)
                 dollar += weight
@@ -263,8 +270,9 @@ class _Book:
                     gate = Gate.DRAWDOWN_PAUSE
             elif j in self.held:
                 position = self.held[j]
-                order = Order.RESIZE if self.halve else Order.HOLD
-                units = position.units * (0.5 if self.halve else 1)
+                resize = self.halve and not position.reduced
+                order = Order.RESIZE if resize else Order.HOLD
+                units = position.units * (0.5 if resize else 1)
                 weight = units * self.data.price[t][j] / equity
                 planned = abs(units) * position.entry * position.distance / equity
             elif gate == Gate.NO_ROOM:
@@ -370,6 +378,7 @@ def run(
 
         if not last:
             book.halve = old_factor == 1 and ladder.factor == 0.5
+            book.reduced = ladder.factor < 1
             gates = book.decide(t, nets[i], current, ladder.factor, gate)
             if keep_decisions:
                 decisions.extend(book.record(t, active[i].tolist(), current, gates))

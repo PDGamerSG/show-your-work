@@ -5,8 +5,6 @@ from math import isclose, isfinite
 
 from .types import Gate
 
-RECOVERY_GAIN = 0.03  # The restart rule in DESIGN.md.
-
 
 def wanted_size(volatility: float, currency: str, sizing: dict) -> tuple[float, str]:
     distance = volatility * sizing["stop_sigmas"]
@@ -84,7 +82,7 @@ class Ladder:
             return Gate.DRAWDOWN_PAUSE
 
         if self.recovery_end is not None and (
-            t >= self.recovery_end or equity >= self.recovery_base * (1 + RECOVERY_GAIN)
+            t >= self.recovery_end or equity >= self.recovery_base * (1 + limits["recover_gain"])
         ):
             self.recovery_end = None
         below_cut = equity <= self.peak * (1 - limits["halve_drawdown"])

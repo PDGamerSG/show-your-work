@@ -1,4 +1,4 @@
-"""Six small, invented faults. The historical examples come from docs/research/firms.md."""
+"""Six small, invented faults. Stories: docs/research/firms.md and the ECB price file."""
 
 import json
 from dataclasses import replace
@@ -184,8 +184,8 @@ def _swiss(rules):
     return {
         "id": "swiss",
         "title": "A jump through a stop",
-        "story": "During the 2010 US flash crash, more than 20,000 trades were over 60% "
-        "away from earlier prices. Large moves can be real.",
+        "story": "On 15 January 2015, Switzerland stopped holding its currency down. "
+        "The franc rose 16% against the dollar between two daily fixings.",
         "injected": "In this invented example, the Swiss franc rises 17% in one day "
         "against a short position.",
         "without_control": f"The larger position loses ${-large.net_pnl:,.2f} after costs.",

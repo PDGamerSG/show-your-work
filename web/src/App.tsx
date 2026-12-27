@@ -7,6 +7,7 @@ import { Drills } from "@/components/drills"
 import { Factors } from "@/components/factors"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
 import { Lineup } from "@/components/lineup"
+import { Money } from "@/components/money"
 import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -17,6 +18,7 @@ import { useData } from "@/lib/use-data"
 const LINKS = [
   ["day", "One day"],
   ["results", "Results"],
+  ["money", "Money"],
   ["factors", "Factors"],
   ["drills", "Drills"],
   ["classrooms", "Classrooms"],
@@ -102,6 +104,7 @@ function Book({ index }: { index: Index }) {
         <Lineup period={period} />
         <OneDay period={period} />
         <Results period={period} />
+        <Money period={period} />
         <Dollar period={period} />
         <Factors period={period} />
         <Drills />

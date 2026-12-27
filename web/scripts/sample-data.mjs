@@ -200,6 +200,107 @@ function decide(currency, last) {
   }
 }
 
+/** Made-up amounts that add up, like the real file. */
+function makeMoney(total) {
+  const label =
+    "Looked at after the development result, not promised in advance."
+  const line = (price, interest, costs, markup) => ({
+    price,
+    interest,
+    costs,
+    markup,
+    net: price + interest + costs + markup,
+  })
+  const net = Math.round(total * 1e6)
+  const bridge = EMPTY
+    ? line(0, 0, 0, 0)
+    : line(net + 53000 - 30000, 30000, -41000, -12000)
+  const share = Object.fromEntries(
+    Object.entries(bridge).map(([key, value]) => [key, value / 5])
+  )
+  const rule = (id, name, what_it_does, what_it_did, times_used, word) => ({
+    rule: id,
+    name,
+    what_it_does,
+    what_it_did: EMPTY ? "It never had to act." : what_it_did,
+    times_used: EMPTY ? 0 : times_used,
+    return_with: total,
+    return_without: EMPTY || times_used === 0 ? total : total - 0.02,
+    effect_low: EMPTY || times_used === 0 ? 0 : 0.005,
+    effect_high: EMPTY || times_used === 0 ? 0 : 0.035,
+    word: EMPTY ? "never used" : word,
+  })
+  return {
+    label,
+    answer: EMPTY
+      ? "No money moved. The system never traded."
+      : "Made-up answer: charges took $53,000.",
+    bridge,
+    factors: {
+      answer: "Made-up answer: every factor has the same share.",
+      rows: FACTORS.map(([factor, name]) => ({ factor, name, ...share })),
+      total: bridge,
+    },
+    system: {
+      label,
+      answer: EMPTY
+        ? "The system never traded, so there is nothing to compare."
+        : "Made-up answer: the real dates beat 640 of 999 fakes.",
+      beaten: EMPTY ? 0 : 640,
+      fakes: 999,
+      real_net: bridge.net,
+      middle_fake: EMPTY ? 0 : bridge.net - 9000,
+    },
+    rules: {
+      answer: EMPTY
+        ? "No rule ever had to act."
+        : "Made-up answer: one helped.",
+      rows: [
+        rule(
+          "stop",
+          "The stop",
+          "Closes a losing trade.",
+          "Closed 12 trades.",
+          12,
+          "helped"
+        ),
+        rule(
+          "drawdown",
+          "The drawdown rule",
+          "Cuts positions after a fall.",
+          "",
+          0,
+          "never used"
+        ),
+        rule(
+          "daily_monthly",
+          "The daily and monthly limits",
+          "Refuse new trades.",
+          "",
+          0,
+          "never used"
+        ),
+      ],
+    },
+    storms: EMPTY
+      ? {
+          answer: "There were no stormy days, so Storm never voted.",
+          total: 0,
+          between: 0,
+          episodes: [],
+        }
+      : {
+          answer: "Made-up answer: two storms.",
+          total: 8000,
+          between: 1000,
+          episodes: [
+            { from: "2008-09-22", to: "2008-10-22", days: 23, gain: 12000 },
+            { from: "2010-05-06", to: "2010-05-06", days: 1, gain: -5000 },
+          ],
+        },
+  }
+}
+
 function makePeriod(period, start, end, growth, featured) {
   const days = weekdays(start, end)
   const total = EMPTY ? 0 : growth
@@ -403,6 +504,7 @@ function makePeriod(period, start, end, growth, featured) {
     all_jump_loss: EMPTY ? 0 : 0.09,
     all_jump_date: EMPTY ? null : days[100],
   })
+  write(`${period}/money.json`, makeMoney(total))
   write(`${period}/days.json`, { dates: days, featured })
   for (const [year, data] of Object.entries(years))
     write(`${period}/days/${year}.json`, data)

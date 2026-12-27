@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from showwork import cli, export, study
+from showwork import cli, data, export, study
 from showwork.rules import load_rules
 from showwork.verify import differences, expected_files
 

@@ -1,5 +1,7 @@
 """Plain descriptions of the readings, the decision and the nearest change of mind."""
 
+from functools import cache
+from itertools import product
 from math import expm1, isfinite
 
 from showwork.types import FACTORS, Action, Decision, Gate, Order
@@ -106,19 +108,29 @@ def _because(decision, rules):
     return f"We need a net {needed} to open a position."
 
 
-def _changes(votes, target):
-    """Switch opposing votes first. Each can move the total by two."""
-    gap = target - sum(votes)
-    direction = 1 if gap > 0 else -1
-    remaining = abs(gap)
-    changes = []
-    for old in (-direction, 0):
-        for name, vote in zip(FACTORS, votes, strict=True):
-            if vote == old and remaining:
-                step = min(remaining, 2 if old else 1)
-                changes.append((name, vote + direction * step))
-                remaining -= step
-    return changes
+# Storm either has no view or opposes Carry, so some sets of five votes can never happen.
+POSSIBLE_VOTES = [
+    (trend, carry, value, storm, crowd)
+    for trend, carry, value, crowd in product((0, 1, -1), repeat=4)
+    for storm in sorted({0, -carry})
+]
+
+
+@cache
+def _nearest(votes, buy, sell, targets):
+    """The possible vote set that gives a wanted answer with the fewest factors changed."""
+
+    def answer(other):
+        net = sum(other)
+        return Action.BUY if net >= buy else Action.SELL if net <= sell else Action.STAY_OUT
+
+    def distance(other):
+        changed = sum(a != b for a, b in zip(votes, other, strict=True))
+        return changed, abs(sum(votes) - sum(other))
+
+    nearest = min((v for v in POSSIBLE_VOTES if answer(v) in targets), key=distance)
+    changes = [(f, new) for f, old, new in zip(FACTORS, votes, nearest, strict=True) if old != new]
+    return changes, answer(nearest)
 
 
 def _flip(decision, rules, side, prefix=""):
@@ -127,30 +139,27 @@ def _flip(decision, rules, side, prefix=""):
     buy = keep if side == 1 else entry
     sell = -keep if side == -1 else -entry
 
-    if decision.action == Action.BUY:
-        targets = [(buy - 1, Action.STAY_OUT)]
-    elif decision.action == Action.SELL:
-        targets = [(sell + 1, Action.STAY_OUT)]
+    if decision.action != Action.STAY_OUT:
+        targets = (Action.STAY_OUT,)
     elif decision.gate == Gate.OK:
-        targets = [(buy, Action.BUY), (sell, Action.SELL)]
+        targets = (Action.BUY, Action.SELL)
     elif side:
         # An entry ban can still allow the existing position to stay open.
-        targets = [(side * keep, Action.BUY if side > 0 else Action.SELL)]
+        targets = (Action.BUY if side > 0 else Action.SELL,)
     else:
         return "Changing votes alone cannot open a position."
 
-    choices = []
-    for target, action in targets:
-        changes = _changes(decision.votes, target)
-        choices.append((len(changes), abs(target - decision.net_votes), changes, action))
-    _, _, changes, action = min(choices, key=lambda choice: choice[:2])
+    changes, action = _nearest(decision.votes, buy, sell, targets)
     wording = {-1: "voted sell", 0: "had no view", 1: "voted buy"}
     condition = " and ".join(f"{name.title()} {wording[vote]}" for name, vote in changes)
     return f"If {prefix}{condition}, the votes would say {action}."
 
 
 def nearest_flip(decision: Decision, rules: dict) -> str:
-    """Change the fewest factors, then move the net vote as little as possible."""
+    """Change the fewest factors, then move the net vote as little as possible.
+
+    Only votes that the rules can produce are suggested.
+    """
     risk = "" if decision.gate == Gate.OK else RISK[decision.gate] + " "
     if decision.gate in (Gate.MISSING_PRICE, Gate.RETIRED, Gate.DRAWDOWN_PAUSE, Gate.STOP_LOSS):
         return risk + "Changing votes alone cannot change this decision."

@@ -8,7 +8,9 @@ from showwork.explain import nearest_flip, reading_text, sentence
 from showwork.rules import load_rules, with_changes
 from showwork.types import FACTORS, Action, Decision, Gate, Order
 
-VOTE_SETS = list(product((-1, 0, 1), repeat=5))
+CARRY, STORM = FACTORS.index("carry"), FACTORS.index("storm")
+# Storm can only oppose Carry or have no view.
+VOTE_SETS = [v for v in product((-1, 0, 1), repeat=5) if v[STORM] in (0, -v[CARRY])]
 
 
 def decision(votes, action, order, gate=Gate.OK):
@@ -80,8 +82,11 @@ def test_reason_uses_the_vote_count_and_entry_rule():
     )
     changed = with_changes(rules, **{"decision.enter_votes": 3})
     assert "net three" in sentence(d, [], changed)
-    assert nearest_flip(d, rules) == "If Carry had no view, the votes would say BUY."
-    assert nearest_flip(d, changed) == "If Carry voted buy, the votes would say BUY."
+    # Dropping Carry alone is no use here. Storm would go quiet with it.
+    assert nearest_flip(d, rules) == "If Crowd voted buy, the votes would say BUY."
+    assert nearest_flip(d, changed) == (
+        "If Value voted buy and Crowd voted buy, the votes would say BUY."
+    )
 
 
 def test_a_single_vote_can_keep_an_existing_position():
@@ -124,7 +129,7 @@ def test_an_entry_ban_still_allows_keeping_the_old_position():
     d = decision((-1, -1, 0, 0, 0), Action.STAY_OUT, Order.CLOSE, Gate.DAILY_LOSS)
     assert nearest_flip(d, load_rules()) == (
         "The daily loss limit blocks new positions. "
-        "If Trend voted buy and Carry had no view, the votes would say BUY."
+        "If Trend had no view and Carry voted buy, the votes would say BUY."
     )
 
 

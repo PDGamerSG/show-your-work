@@ -81,6 +81,16 @@ export function histogram(fakes: Num[], real: number, target = 36): Bin[] {
   return bins
 }
 
+/** A warning when most of a gain came from one year. One event is not a habit. */
+export function oneYearNote(year?: number, share?: Num): string | null {
+  if (year === undefined || share == null || !Number.isFinite(share))
+    return null
+  if (share <= 0.5) return null
+  return share >= 1
+    ? `All of its gain came from ${year}. The other years together lost money.`
+    : `${Math.round(share * 100)}% of its gain came from ${year} alone. That is closer to one event than a habit.`
+}
+
 export type Verdict = "better" | "unsure" | "worse"
 
 export function verdictKind(verdict: string): Verdict {

@@ -42,9 +42,9 @@ The first day, then the last day of each week.
   "fair_share": 0.003, "alone": 0.001,
   "fakes_beaten": 871, "fakes": 999, "p_raw": 0.129, "p_holm": 0.52,
   "fake_median": 0.001, "fake_p95": 0.008,
-  "votes_cast": 0.98, "verdict": "Can't tell"}]
+  "best_year": 2008, "best_year_share": 0.75, "votes_cast": 0.98, "verdict": "Can't tell"}]
 ```
-Lifts are yearly returns. `verdict` is `Better than luck`, `Can't tell` or `No better than luck`.
+Lifts are yearly returns. `best_year_share` is the part of the gain that came from that one year, or `null` when there was no gain. `verdict` is `Better than luck`, `Can't tell` or `No better than luck`.
 
 ## `lineup.json`
 Six cumulative-profit curves per factor, as shares of the starting balance: the gain from adding that factor to the other four. One is real, five are fakes chosen by a fixed seed. Order is mixed by the same seed.

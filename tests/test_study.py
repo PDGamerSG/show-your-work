@@ -30,6 +30,7 @@ def small_study():
     factors = [
         {"factor": f, "name": f.title(), "removal_lift": 0.001, "removal_low": -0.01,
          "removal_high": 0.01, "fair_share": 0.0, "fakes_beaten": 5, "fakes": 9, "p_holm": 1.0,
+         "best_year": 2012, "best_year_share": None,
          "verdict": "Can't tell"}
         for f in FACTORS
     ]  # fmt: skip

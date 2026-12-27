@@ -323,7 +323,8 @@ function Decision({
           {decision.flip || "Nothing is recorded for this day."}
         </p>
         <p className="mt-1 text-base leading-6 text-muted-foreground">
-          This would change our rule's answer. It would not change the market.
+          The risk check would still have the last word, and the market would
+          not have changed.
         </p>
       </Part>
 

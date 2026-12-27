@@ -1,11 +1,20 @@
 import csv
 import json
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pytest
 
-from showwork.data import CPI, DEPOSIT, POLICY, POSITIONS, PRICES, _rows, load_market
+from showwork.data import (
+    CPI,
+    DEPOSIT,
+    POLICY,
+    POSITIONS,
+    PRICES,
+    _crowd_readings,
+    _rows,
+    load_market,
+)
 from showwork.factors import cast_votes
 from showwork.rules import ROOT, fingerprint, load_rules, with_changes
 from showwork.types import CURRENCIES
@@ -213,3 +222,12 @@ def test_poisoning_all_unpublished_inputs_preserves_earlier_votes(sample):
     np.testing.assert_array_equal(before.vote[:stop], after.vote[:stop])
     np.testing.assert_array_equal(before.reading[:stop], after.reading[:stop])
     assert np.any(before.vote[stop:] != after.vote[stop:])
+
+
+@pytest.mark.parametrize("missing_weeks, known", [(1, True), (2, False)])
+def test_crowd_history_must_be_nearly_unbroken(missing_weeks, known):
+    start = date(2010, 1, 5)
+    weeks = [0, 1, 2 + missing_weeks, 3 + missing_weeks]
+    reports = [(start + timedelta(weeks=w),) * 2 + (w / 10,) for w in weeks]
+    _, (_, rank, _) = _crowd_readings(reports, history=4, leaving=0)[-1]
+    assert np.isfinite(rank) == known

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/table"
 import { load } from "@/lib/data"
 import { count, signedPercent } from "@/lib/format"
-import { verdictKind } from "@/lib/lineup"
+import { oneYearNote, verdictKind } from "@/lib/lineup"
 import type { Factor, Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 
@@ -26,10 +26,18 @@ const beaten = (f: Factor) =>
     : `${count(f.fakes_beaten)} of ${count(f.fakes)}`
 
 function Verdict({ f }: { f: Factor }) {
+  const note = oneYearNote(f.best_year, f.best_year_share)
   return (
-    <span className="flex items-start gap-2 leading-snug font-bold">
-      <VerdictMark kind={verdictKind(f.verdict)} />
-      {f.verdict}
+    <span className="block">
+      <span className="flex items-start gap-2 leading-snug font-bold">
+        <VerdictMark kind={verdictKind(f.verdict)} />
+        {f.verdict}
+      </span>
+      {note && (
+        <span className="mt-1 block text-base leading-snug text-muted-foreground">
+          {note}
+        </span>
+      )}
     </span>
   )
 }

@@ -87,6 +87,8 @@ export interface Factor {
   p_holm: Num
   fake_median: Num
   fake_p95: Num
+  best_year?: number
+  best_year_share?: Num
   votes_cast: Num
   verdict: string
 }

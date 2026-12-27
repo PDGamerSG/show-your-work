@@ -9,6 +9,7 @@ import pytest
 
 from showwork.evidence import (
     alone,
+    best_year,
     block_bootstrap,
     fair_shares,
     fake_rank,
@@ -231,3 +232,21 @@ def test_synthetic_noise_and_a_vote_that_sees_the_future(monkeypatch):
     assert 0 < passed <= 11
     assert 30 <= positive <= 70
     assert best >= 95
+
+
+def test_fake_storms_still_vote_against_carry_on_their_new_day():
+    vote = np.zeros((4, 2, 5), dtype=np.int8)
+    carry, storm = FACTORS.index("carry"), FACTORS.index("storm")
+    vote[:, :, carry] = [[1, 0], [1, -1], [-1, 1], [0, 1]]
+    vote[0, :, storm] = [-1, 0]  # one stormy day, the first
+    votes = Votes(vote, vote.astype(float))
+    shifted = shift_votes(votes, storm, 2, slice(0, 4)).vote[:, :, storm]
+    assert shifted.tolist() == [[0, 0], [0, 0], [1, -1], [0, 0]]
+    unmoved = shift_votes(votes, storm, 0, slice(0, 4)).vote
+    np.testing.assert_array_equal(unmoved, vote)
+
+
+def test_best_year_can_be_more_than_the_whole_gain():
+    dates = [date(2007, 12, 31), date(2008, 1, 2), date(2008, 1, 3), date(2009, 1, 2)]
+    assert best_year(dates, np.array([-1.0, 2.0, 4.0, -1.0])) == (2008, 1.5)
+    assert best_year(dates, np.array([-1.0, 0.5, 0.0, -1.0])) == (2008, None)

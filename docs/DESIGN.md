@@ -62,7 +62,7 @@ Units stay fixed from entry to exit, except when the ladder halves them. The sto
 |---|---|
 | Down 1.5% in a day | No new positions at the next fixing |
 | Down 4% in a calendar month | No new positions until next month |
-| 6% below the working peak | Halve open positions and new ones |
+| 6% below the working peak | Halve each open position once, and open new ones at half size, until the balance recovers above that line |
 | 12% below the working peak | Close everything, wait 20 fixings, reset the working peak, return at half size. Full size after 63 fixings or a 3% gain |
 | 20% below the all-time high | Stop for good |
 

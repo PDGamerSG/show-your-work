@@ -64,6 +64,7 @@ halve_drawdown = 0.06
 flat_drawdown = 0.12
 flat_days = 20
 recover_days = 63
+recover_gain = 0.03          # or this gain, whichever comes first
 retire_drawdown = 0.20       # overall loss limit, from the all-time high
 
 [target]

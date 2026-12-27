@@ -65,5 +65,5 @@ def check_books(market: Market, result: Result, rules: dict) -> None:
             ("equity", result.equity[i] - balance[i]),
             ("fees", result.costs[i] - fees[i]),
         ):
-            if not np.isfinite(difference) or abs(difference) >= 0.01:
-                raise BooksDoNotBalance(f"{day}: {name} differs by ${difference:.2f}")
+            if not np.isfinite(difference) or round(abs(float(difference)), 8) >= 0.01:
+                raise BooksDoNotBalance(f"On {day} the {name} differs by ${abs(difference):,.2f}.")

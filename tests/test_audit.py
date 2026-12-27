@@ -18,7 +18,7 @@ def test_missing_entry_fee_names_first_bad_day_and_amount():
     assert result.costs[1] == 50
     result.costs[1] = 0
     result.equity[1:] += 50
-    with pytest.raises(BooksDoNotBalance, match=r"2012-01-02: equity differs by \$50.00"):
+    with pytest.raises(BooksDoNotBalance, match=r"2012-01-02 the equity differs by \$50.00"):
         check_books(market, result, RULES)
 
 
@@ -28,7 +28,7 @@ def test_audit_catches_bad_day_even_if_final_balance_matches():
     result.equity[1] += 0.009
     check_books(market, result, RULES)
     result.equity[2] -= 0.01
-    with pytest.raises(BooksDoNotBalance, match=r"2012-01-03: equity differs by \$-0.01"):
+    with pytest.raises(BooksDoNotBalance, match=r"2012-01-03 the equity differs by \$0.01"):
         check_books(market, result, RULES)
     result.equity[1] = np.nan
     with pytest.raises(BooksDoNotBalance, match="2012-01-02"):
@@ -49,7 +49,7 @@ def test_halving_is_a_real_fill_and_audit_does_not_use_recorded_profits():
     trades = tuple(replace(t, net_pnl=0, carry_pnl=0, price_pnl=0) for t in result.trades)
     check_books(market, replace(result, trades=trades), RULES)
     lost_cut = tuple(replace(t, halvings=()) for t in result.trades)
-    with pytest.raises(BooksDoNotBalance, match=r"2012-01-30: equity differs by \$-25.00"):
+    with pytest.raises(BooksDoNotBalance, match=r"2012-01-30 the equity differs by \$25.00"):
         check_books(market, replace(result, trades=lost_cut), RULES)
 
 

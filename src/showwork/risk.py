@@ -40,6 +40,9 @@ def entry_gate(price: float, account_gate: Gate, cooling: bool) -> Gate:
 def room(wanted: float, side: int, gross: float, net: float, limits: dict) -> tuple[float, Gate]:
     """Gross and net already include the orders accepted for the next fixing."""
     available = min(limits["gross"] - gross, limits["net_dollar"] - side * net)
+    # Exits can leave the other side over its cap. A new order must fit both sides.
+    if side * net + min(wanted, available) < -limits["net_dollar"]:
+        return 0.0, Gate.NO_ROOM
     minimum = wanted * limits["min_room"]
     if available < minimum and not isclose(available, minimum, rel_tol=1e-12):
         return 0.0, Gate.NO_ROOM

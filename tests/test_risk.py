@@ -51,6 +51,8 @@ def test_room_checks_both_caps_and_accepts_exactly_a_quarter(side):
     assert room(0.20, side, 1, side * 0.70, LIMITS) == (pytest.approx(0.05), Gate.CUT_TO_FIT)
     assert room(0.25, side, 1, side * 0.70, LIMITS) == (0, Gate.NO_ROOM)
     assert room(0.25, side, 1.45, 0, LIMITS) == (0, Gate.NO_ROOM)
+    assert room(0.125, -side, 1, side * 1.0, LIMITS) == (0, Gate.NO_ROOM)
+    assert room(0.25, -side, 1, side * 1.0, LIMITS) == (0.25, Gate.OK)
     assert room(0.25, -side, 1, side * 0.75, LIMITS) == (0.25, Gate.OK)
 
 

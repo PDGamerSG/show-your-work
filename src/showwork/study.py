@@ -14,6 +14,7 @@ from showwork.envelope import fans, misreadings
 from showwork.evidence import Evidence, block_bootstrap
 from showwork.evidence import study as test_factors
 from showwork.factors import cast_votes
+from showwork.review import review_money
 from showwork.rules import with_changes
 from showwork.types import FACTORS, Gate, Market, Result, Votes
 
@@ -36,6 +37,7 @@ class Study:
     mean_daily_high: float
     evidence: Evidence
     envelope: dict
+    money: dict  # what money.json holds, from review.py
 
 
 def period_dates(rules: dict, period: str) -> tuple[date, date]:
@@ -118,6 +120,7 @@ def run_study(rules: dict, period: str, *, workers: int | None = None) -> Study:
         float(high[0]),
         test_factors(market, votes, rules, start, end, workers=workers),
         make_envelope(rules, result, period, replay_development),
+        review_money(market, votes, result, rules, start, end, workers=workers),
     )
 
 

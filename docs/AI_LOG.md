@@ -18,3 +18,4 @@ What AI did, what it got wrong, and what was changed or rejected.
 | 28 Dec, 00:25 | Claude Opus research agent | Checked our own records | Found that a bug fix had changed the result from -2.2% to -7.4% and was not listed. It is now |
 | 28 Dec, 00:25 to 00:40 | Claude Opus builder | Built "One bet or many?" and a price check in the loader | Our own drill had claimed a price check that the real loader never ran. The loader now runs it |
 | 28 Dec, 00:25 to 00:40 | Claude Opus builder | Built the made-up schools example | It chose the useless programme that happens to look good, so the page says it was chosen. Its first version said the test can "rule out luck", which claims too much |
+| 28 Dec, 00:25 to 00:50 | Claude Opus builder | Built "Where did the money go?" and tested each safety rule by switching it off | An earlier research agent had said the stop hurt. With a proper range the answer is "can't tell" |

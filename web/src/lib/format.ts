@@ -59,6 +59,13 @@ export function money(x: Num | undefined): string {
   return `${sign < 0 ? "−" : ""}$${text}`
 }
 
+/** 36418 -> "+$36,418" */
+export function signedMoney(x: Num | undefined): string {
+  if (!usable(x)) return NONE
+  const { text, sign } = fixed(x, 0)
+  return `${sign < 0 ? "−" : sign > 0 ? "+" : ""}$${text}`
+}
+
 export function count(x: Num | undefined): string {
   return usable(x) ? fixed(x, 0).text : NONE
 }

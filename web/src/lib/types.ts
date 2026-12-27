@@ -117,6 +117,61 @@ export interface Envelope {
   system: number[] | null
 }
 
+/** Dollars. Money that came in is above zero, money paid out is below. */
+export interface Bridge {
+  price: number
+  interest: number
+  costs: number
+  markup: number
+  net: number
+}
+
+export interface SafetyRule {
+  rule: string
+  name: string
+  what_it_does: string
+  what_it_did: string
+  times_used: number
+  return_with: Num
+  return_without: Num
+  effect_low: Num
+  effect_high: Num
+  word: string
+}
+
+export interface Storm {
+  from: string
+  to: string
+  days: number
+  gain: number
+}
+
+export interface Money {
+  label: string
+  answer: string
+  bridge: Bridge
+  factors: {
+    answer: string
+    rows: ({ factor: FactorId; name: string } & Bridge)[]
+    total: Bridge
+  }
+  system: {
+    label: string
+    answer: string
+    beaten: number
+    fakes: number
+    real_net: number
+    middle_fake: number
+  }
+  rules: { answer: string; rows: SafetyRule[] }
+  storms: {
+    answer: string
+    total: number
+    between: number
+    episodes: Storm[]
+  }
+}
+
 export interface Lineup {
   factor: FactorId
   dates: string[]

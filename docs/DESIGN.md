@@ -97,6 +97,15 @@ Factor tests run without the account-level pauses (daily, monthly, drawdown), be
 Verdict words for a factor, from the corrected fake rank `p`:
 **Better than luck** if `p <= 0.05`. **No better than luck** if the real factor is at or below the middle of its fakes. **Can't tell** otherwise.
 
+## Where the money went
+
+`review.py` explains a result after the fact. None of it was promised in advance, and none of it changes a trade or a verdict.
+
+- **Money bridge:** price moves, interest before financing, trading costs and the financing markup add up to the net result. Fair shares split each line between the factors.
+- **Whole system against its fakes:** all five votes move in time together, with the same 999 shifts.
+- **Safety rules:** a full replay with one rule off at a time. The word comes from a 95% block bootstrap range of the difference: "helped" if it is all above zero, "hurt" if it is all below zero, "can't tell" otherwise, and "never used" if the rule never acted.
+- **Storms:** Storm's gain, one run of stormy days at a time.
+
 ## Locked final test
 
 Data from 2017 onward stays closed while we build. The loader refuses those years unless a freeze file exists whose fingerprints match the rules, the data, the code, the library versions and the predictions. A final run is noted in the receipt before it reads any locked data, so a run that stops halfway still leaves a mark. See `docs/PREREGISTRATION.md`.
@@ -117,6 +126,7 @@ src/showwork/concentration.py  how much of the book is one bet on the dollar
 src/showwork/explain.py  Decision -> plain sentence, and what would have changed it
 src/showwork/evidence.py removal, fakes, fair share, bootstrap
 src/showwork/envelope.py what the final result will mean, fixed in advance
+src/showwork/review.py   where the money went, and whether the safety rules helped
 src/showwork/freeze.py   freeze file and final-test lock
 src/showwork/drills.py   famous failures, replayed on purpose
 src/showwork/classroom.py the fake test on made-up school data

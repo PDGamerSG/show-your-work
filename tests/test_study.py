@@ -9,7 +9,8 @@ from showwork import cli, data, export, metrics, report, study
 from showwork.engine import run
 from showwork.evidence import Evidence
 from showwork.freeze import NotFrozen
-from showwork.rules import load_rules
+from showwork.review import review_money
+from showwork.rules import load_rules, with_changes
 from showwork.types import CURRENCIES, FACTORS, Market, Votes
 
 RULES = load_rules()
@@ -18,7 +19,11 @@ START = date(2012, 1, 2)
 
 @pytest.fixture(scope="module")
 def small_study():
-    """Sixty made-up days with a steady rise in the euro and random votes elsewhere."""
+    """Sixty made-up days with random prices and random votes."""
+    return make_study(trading=True)
+
+
+def make_study(trading):
     rng = np.random.default_rng(5)
     dates = tuple(START + timedelta(days=i) for i in range(60))
     moves = rng.normal(0, 0.004, (60, len(CURRENCIES)))
@@ -26,6 +31,8 @@ def small_study():
     blank = np.zeros_like(price)
     market = Market(dates, price, blank + 1, np.ones(60), *[blank] * 6)
     vote = rng.integers(-1, 2, (60, len(CURRENCIES), len(FACTORS))).astype(np.int8)
+    if not trading:
+        vote[:] = 0
     votes = Votes(vote, vote.astype(float))
     result = run(market, votes, RULES, dates[0], dates[-1], keep_decisions=True)
     factors = [
@@ -43,9 +50,14 @@ def small_study():
     ]  # fmt: skip
     evidence = Evidence(factors, lineup, {}, -0.001, 0.001, 0.5)
     checks = [{"multiple": k, "total_return": 0.01 - k / 100} for k in range(4)]
+    few = {"evidence.min_shift": 9, "evidence.fakes": 20, "evidence.bootstrap_draws": 99}
+    money = review_money(
+        market, votes, result, with_changes(RULES, **few), dates[0], dates[-1], workers=1
+    )
     return study.Study(
         "development", dates[0], dates[-1], market, votes, result, result, result, result,
         checks, -0.001, 0.001, evidence, {"fans": {}, "misreadings": [], "system": None},
+        money,
     )  # fmt: skip
 
 
@@ -108,7 +120,29 @@ def test_report_states_a_loss_as_a_loss(small_study, tmp_path):
 
 
 def test_dollars_puts_the_sign_first():
-    assert [report.dollars(v) for v in (-1500, 20, None)] == ["-$1,500", "$20", "none"]
+    values = (-1500, 20, None, -0.2, -0.0)
+    assert [report.dollars(v) for v in values] == ["-$1,500", "$20", "none", "$0", "$0"]
+
+
+def test_money_file_and_report_agree_with_the_ledger(small_study, tmp_path):
+    export.export_period(small_study, RULES, tmp_path)
+    bridge = json.loads((tmp_path / "development" / "money.json").read_text())["bridge"]
+    facts = json.loads((tmp_path / "development" / "summary.json").read_text())
+    assert bridge["net"] == pytest.approx(facts["end_balance"] - facts["start_balance"], abs=0.01)
+    assert -bridge["costs"] == pytest.approx(facts["costs"], abs=0.01)
+    assert -bridge["markup"] == pytest.approx(facts["financing"], abs=0.01)
+    text = report.write_report(small_study, RULES, tmp_path).read_text()
+    assert f"| Net result | {report.dollars(bridge['net'])} |" in text
+
+
+def test_report_and_page_files_survive_a_period_without_trades(tmp_path):
+    empty = make_study(trading=False)
+    export.export_period(empty, RULES, tmp_path)
+    text = report.write_report(empty, RULES, tmp_path).read_text()
+    assert "No money moved. The system never traded." in text
+    assert "There were no stormy days, so Storm never voted." in text
+    assert "nan" not in text.lower().replace("financ", "")
+    assert "-$0" not in text
 
 
 def test_final_days_stay_closed_before_the_final_test(monkeypatch):

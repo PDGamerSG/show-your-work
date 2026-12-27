@@ -8,6 +8,7 @@ import type {
   Factor,
   Index,
   Lineup,
+  Money,
   Month,
   Period,
   Summary,
@@ -149,6 +150,11 @@ export const load = {
     once<Dollar>(
       `${p}/dollar.json`,
       has("share", "random_share", "by_count", "all_jump_loss")
+    ),
+  money: (p: Period) =>
+    once<Money>(
+      `${p}/money.json`,
+      has("answer", "bridge", "factors", "system", "rules", "storms")
     ),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),
   year: (p: Period, year: string) =>

@@ -172,7 +172,8 @@ def _fake_batch(jobs, *, market, votes, rules, start, end, replay=None):
     return results
 
 
-def _batches(run, jobs, workers):
+def in_batches(run, jobs, workers):
+    """Share the jobs between processor cores. Return one list of results for each batch."""
     if workers is None:
         workers = max(1, (os.cpu_count() or 1) - 2)
     if workers < 1 or not jobs:
@@ -205,7 +206,7 @@ def fakes(market, votes, rules, start, end, without, *, replay=None, workers=Non
         name: np.empty((min(LINEUP_FAKES, len(shifts)), len(r.dates)))
         for name, r in without.items()
     }
-    for batch in _batches(run, jobs, workers):
+    for batch in in_batches(run, jobs, workers):
         for name, index, value, profit in batch:
             lifts[name][index] = value
             if profit is not None:

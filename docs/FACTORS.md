@@ -47,7 +47,7 @@ When currency moves become unusually large, Carry tends to crash. Storm votes ag
 - **For:** Mulder and Tims found that skipping carry in wild months helped in nearly every setting they tried ([2018](https://repub.eur.nl/pub/105278/RePub-105278.pdf)).
 - **Against:** Egbers and Swinkels counted every rule they had tried and found no gain they could tell from luck ([2015](https://econpapers.repec.org/RePEc:eee:jbfina:v:59:y:2015:i:c:p:14-26)).
 - **In practice:** beat 982 of 999 fakes, which is not enough after correcting for five tries. 80% of the gain came from 2008. Can't tell.
-- **In the final test:** beat 356 of 999. It lost money in the 2020 panic, because Carry's vote would have been right. No better than luck.
+- **In the final test:** beat 356 of 999. Silencing Carry in the spring of 2020 left the system $16,063 worse off. No better than luck.
 
 ## Crowd
 

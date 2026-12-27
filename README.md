@@ -4,6 +4,21 @@ A five-factor currency trading system that must beat its own fakes.
 
 Once a day, five factors vote on nine currencies against the US dollar. The system decides to BUY, SELL or STAY OUT and writes down why. Then each factor is replayed 999 times with its timing moved, to see whether the real one was better than luck.
 
+## The result
+
+The final test ran once, on ten years we had kept locked.
+
+| | Practice, 2005 to 2016 | Final test, 2017 to 2026 |
+|---|---|---|
+| Total return, after costs, above cash | -7.3% | **+12.4%** |
+| Largest fall | -11.1% | -5.7% |
+| Win rate | 38% | 48% |
+| Holding all nine currencies, no skill | -18.2% | -19.7% |
+
+In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. [Full report](reports/final.md) · [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
+
+Live page: https://showyourwork.pallabdas.me
+
 Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.
 
 ## Set up
@@ -20,7 +35,7 @@ uv run showwork drills
 uv run showwork classroom
 ```
 
-`backtest` takes about 25 seconds and writes [the development report](reports/development.md). To see the page, you also need Node 22:
+`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. To see the page, you also need Node 22:
 
 ```bash
 cd web && npm ci && npm run dev

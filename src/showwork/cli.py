@@ -1,4 +1,4 @@
-"""The commands: showwork backtest, explain, drills, classroom, freeze, final, web."""
+"""The commands: showwork backtest, explain, verify, drills, classroom, freeze, final, web."""
 
 from __future__ import annotations
 
@@ -6,18 +6,17 @@ import argparse
 import sys
 from datetime import date
 
-from showwork.audit import check_books
-from showwork.data import load_market
 from showwork.drills import run_drills
-from showwork.engine import run
 from showwork.explain import nearest_flip, reading_text, sentence
-from showwork.export import export_classroom, export_index, export_period
-from showwork.factors import cast_votes
-from showwork.freeze import final_is_done, finish_final, freeze, start_final
+from showwork.export import WEB_DATA, export_classroom, export_index, export_period
+from showwork.freeze import finish_final, freeze, start_final
 from showwork.report import write_report
 from showwork.rules import ROOT, load_rules
-from showwork.study import period_dates, run_study
+from showwork.study import replay_period, run_study
 from showwork.types import CURRENCIES, FACTORS
+from showwork.verify import differences, expected_files
+
+MOST_LINES = 20
 
 
 def full_run(rules: dict, period: str) -> list:
@@ -47,19 +46,15 @@ def final(rules: dict, args) -> None:
 
 def explain(rules: dict, args) -> None:
     period = "development" if args.day <= rules["periods"]["development_end"] else "final"
-    if period == "final" and not final_is_done(ROOT):
-        raise PermissionError("Days after 2016 stay closed until the final test has run.")
-    start, end = period_dates(rules, period)
-    market = load_market(rules, final=period == "final")
-    votes = cast_votes(market, rules)
-    result = run(market, votes, rules, start, end, keep_decisions=True)
-    check_books(market, result, rules)
+    replay = replay_period(rules, period)
     decision = next(
-        (d for d in result.decisions if d.day == args.day and d.currency == args.currency), None
+        (d for d in replay.result.decisions if d.day == args.day and d.currency == args.currency),
+        None,
     )
     if decision is None:
         raise LookupError(f"No decision for {args.currency} on {args.day}. Try a weekday.")
-    readings = votes.reading[market.dates.index(args.day), CURRENCIES.index(args.currency)]
+    row = replay.market.dates.index(args.day)
+    readings = replay.votes.reading[row, CURRENCIES.index(args.currency)]
     print(sentence(decision, readings, rules))
     words = {1: "buy", -1: "sell", 0: "no view"}
     for factor, reading, vote in zip(FACTORS, readings, decision.votes, strict=True):
@@ -70,6 +65,26 @@ def explain(rules: dict, args) -> None:
             f"Size {abs(decision.weight):.1%} of the balance. Planned loss "
             f"{decision.planned_loss:.2%}, in a sudden jump {decision.stress_loss:.2%}."
         )
+
+
+def verify(rules: dict, args) -> None:
+    replay = replay_period(rules, args.period)
+    result = replay.result
+    print(
+        f"Replayed {replay.start} to {replay.end} from the raw files: "
+        f"{len(result.decisions):,} decisions, {len(result.trades):,} trades "
+        f"and {len(result.dates):,} daily balances."
+    )
+    found = differences(expected_files(replay, rules), WEB_DATA / args.period)
+    for line in found[:MOST_LINES]:
+        print(f"  {line}")
+    if len(found) > MOST_LINES:
+        print(f"  and {len(found) - MOST_LINES:,} more")
+    if found:
+        places = "1 place" if len(found) == 1 else f"{len(found):,} places"
+        raise RuntimeError(f"the page's files differ from the replay in {places}.")
+    print("The page's files match all of them.")
+    print("Not checked here: the factor tests, the simple choices and the claims.")
 
 
 def drills(rules: dict, _args) -> None:
@@ -129,6 +144,8 @@ def parser() -> argparse.ArgumentParser:
     one_day = add("explain", explain, "say why the system did what it did on one day")
     one_day.add_argument("day", type=date.fromisoformat, help="for example 2008-10-08")
     one_day.add_argument("currency", type=str.upper, choices=CURRENCIES)
+    check_files = add("verify", verify, "replay a period and compare it with the page's files")
+    check_files.add_argument("--period", choices=("development", "final"), default="development")
     add("drills", drills, "replay famous failures with each control off and on")
     add("classroom", classroom, "ask the same question about made-up school programmes")
     add("freeze", lock, "record fingerprints of the rules, data and code")

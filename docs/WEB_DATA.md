@@ -84,7 +84,7 @@ A small index: `{"dates": ["2008-10-08"], "featured": [{"date": "2015-01-15", "c
 ```json
 {"2008-10-08": {"equity": 1010000, "size_factor": 1.0, "currencies": [
   {"currency": "JPY", "votes": [1, -1, 0, 1, 0],
-   "readings": ["Up over 2 of 3 periods", "Pays 1.00% less than the dollar", "2% cheap", "Moves are 2.4 times normal", "No extreme crowd"],
+   "readings": ["Up over 2 of 3 periods", "Pays 1.00% less than the dollar", "2.10% below its five-year average after inflation", "Moves are 2.40 times normal", "Four reports ago, the net position ranked at 44.2%"],
    "net_votes": 1, "action": "STAY OUT", "order": "none", "gate": "OK", "size_limit": "",
    "weight": 0.0, "planned_loss": 0.0, "stress_loss": 0.0,
    "sentence": "STAY OUT of the yen. ...", "flip": "One more buy vote would have made this a BUY.",
@@ -118,6 +118,46 @@ Where the money went, and whether the safety rules helped. All of it was added a
 - **System.** All five votes are moved together, by the same shifts as the factor fakes, without the account limits. `beaten` counts fakes with a lower net result.
 - **Rules.** `stop`, `drawdown` (the 6% halving and the 12% pause) and `daily_monthly`. Each is switched off alone in a full replay. The 20% stop for good stays on. `effect_low` and `effect_high` are the 95% range, by block bootstrap, for `return_with - return_without`. `word` is `never used` if `times_used` is 0, `helped` if `effect_low` is above 0, `hurt` if `effect_high` is below 0, and `can't tell` otherwise.
 - **Storms.** One entry for each unbroken run of days on which Storm voted. `gain` is the result with Storm minus the result without it, in dollars, without the account limits. It is counted from the fixing after the first stormy day to two fixings after the last, because a vote fills one fixing later and earns one after that. The gains and `between` add up to `total`. The list is empty when there were no storms.
+## `stories.json`
+Up to three trades, told from start to finish. The rules below pick them, never a person. A trade is told once, so a period with few trades can have fewer stories, and a period without trades has `[]`.
+
+1. **The largest loss against its plan:** the lowest `net_pnl / planned_loss` among losing trades.
+2. **The largest gain:** the highest `net_pnl` in dollars, if any trade gained.
+3. **The most ordinary trade:** find the middle holding time of all trades, in trading days. Among the trades held exactly that long, sort by `net_pnl / planned_loss` and take the middle one. With an even count, "middle" means the lower of the two.
+
+```json
+[{"picked": "The largest loss against its plan",
+  "why_picked": "It lost 2.68 times the planned loss, the most of all 568 trades.",
+  "id": "2016-06-20-GBP", "title": "We bought the British pound and lost $6,382",
+  "currency": "GBP", "side": "BUY",
+  "decided": "2016-06-20", "opened": "2016-06-21", "closed": "2016-06-27",
+  "votes": [1, 0, 1, 0, 0], "readings": ["Up over 2 of 3 periods", "..."],
+  "steps": [{"title": "Why we bought", "text": "..."}],
+  "bill": [{"name": "Price change", "amount": -6356.02}, {"name": "Interest gap between the two currencies", "amount": 1.2},
+           {"name": "Daily charge for keeping it open", "amount": -4.79}, {"name": "Charge on 2 orders", "amount": -22.85}],
+  "net_pnl": -6382.46, "planned_loss": 2381.71,
+  "lesson": "A stop line tells us when to get out. It does not promise the price.",
+  "per": 1, "entry": 1.474041, "stop": 1.415834, "exit": 1.318705,
+  "dates": ["2016-05-20"], "prices": [1.4602]}]
+```
+There are always seven steps: why, the plan, the order, while we held it, why we closed it, the bill, plan and result. The four `bill` lines add up to `net_pnl` to the cent. Each line is rounded by itself, and the price line takes any cent left over. Prices are dollars for `per` units: 100 for the yen, 1 for the others. The line starts 20 fixings before the decision and ends at the exit. A day without a price is `null`. Money in the story is what one trade made or lost, not a share.
+
+The `lesson` is the first of these that is true for the trade:
+
+| If the trade | The lesson is about |
+|---|---|
+| Was still open when the test ended | An unfinished result |
+| Was closed by a limit on the whole account | One trade is never alone |
+| Ended level, to the nearest dollar | Charges took what it had made |
+| Gained although the price went the wrong way | Interest paid for it |
+| Gained although it was closed at the stop | Luck |
+| Gained more than its planned loss | Patience |
+| Gained less than that | One small gain proves nothing |
+| Lost more than planned, at the stop | A stop line does not promise a price |
+| Lost more than planned, without the stop | A planned loss is an aim |
+| Lost, but was ahead before charges | Being right was not enough |
+| Lost no more than planned, at the stop | The stop line did its job |
+| Lost no more than planned, on the votes | Losing trades are normal |
 
 ## `drills.json` (shared by both periods, in `web/public/data/`)
 ```json

@@ -31,7 +31,7 @@ Reference rates are not prices anyone can trade at. This is a daily-fixing simul
 |---|---|---|
 | Trend | Has it been rising? | Sign of `S(t)/S(t-k) - 1` for k = 21, 63, 252. The majority wins. |
 | Carry | Does it pay more interest than the dollar? | Interest gap above +0.50% votes buy, below -0.50% votes sell. |
-| Value | Is it cheap after inflation? | Log real exchange rate minus its five-year average. Below -5% votes buy, above +5% votes sell. |
+| Value | Is it cheap after inflation? | Log real exchange rate minus its five-year average. Below -5% votes buy, above +5% votes sell. These are log gaps: as ordinary percentages, which the page shows, the lines are 4.88% below and 5.13% above. |
 | Storm | Is the market panicking? | Average size of daily moves across all nine currencies, 20 days over 252 days. Above 1.5, vote against the carry direction. Otherwise no view. |
 | Crowd | Is a crowded bet breaking up? | Speculators' net position is beyond its 90th (or below its 10th) percentile of the last three years of weekly reports, and has moved back over four weeks. Vote with the people leaving. SEK and NOK have no report, so no view. |
 
@@ -124,6 +124,8 @@ src/showwork/engine.py   Market + Votes + rules -> Result
 src/showwork/audit.py    second set of books
 src/showwork/concentration.py  how much of the book is one bet on the dollar
 src/showwork/explain.py  Decision -> plain sentence, and what would have changed it
+src/showwork/story.py    one trade in seven steps and one lesson
+src/showwork/verify.py   the page's files against a fresh replay
 src/showwork/evidence.py removal, fakes, fair share, bootstrap
 src/showwork/envelope.py what the final result will mean, fixed in advance
 src/showwork/review.py   where the money went, and whether the safety rules helped
@@ -148,16 +150,39 @@ engine.run(market, votes, rules, start, end, *, factors=FACTORS, account_limits=
 audit.check_books(market, result, rules) -> None          # raises BooksDoNotBalance
 explain.sentence(decision, readings, rules) -> str
 explain.nearest_flip(decision, rules) -> str
+study.replay_period(rules, period) -> Replay              # the final period needs its receipt
+story.stories(replay, rules) -> list[dict]
+verify.expected_files(replay, rules) -> dict              # file name -> what it should hold
+verify.differences(expected, folder) -> list[str]         # one line for each thing that is wrong
 evidence.study(market, votes, rules, start, end) -> Evidence
 ```
 
 `engine.run` ignores the vote of any factor not listed in `factors`.
+
+## Can you trust what the page says?
+
+- **Was a file edited?** `showwork verify` trades the period again from the raw files. It compares every decision, trade, daily balance, month and story with the page's files, and names each value, missing row and extra row that differs. It shows that nobody changed the results by hand. It cannot show that the code is right.
+- **Are the reasons true?** `tests/test_true_reasons.py` works out all five readings again from the raw files, with its own code. It then reads back every word and number in every development sentence. Planted errors must be caught.
+- **Is the story true?** `tests/test_story.py` does the same for all seven steps and the lesson, for every development trade.
+- **Did the limits work?** `study.check_limits` finds every pause again from the balances alone. It stops the run if a position was opened in one. Claim 3 says which limits never acted, because a period cannot test those.
+
+The 20-second demo:
+
+```bash
+uv run showwork verify
+perl -0pi -e 's/("2008-10-08".*?"AUD".*?"action":")STAY OUT/$1BUY/s' web/public/data/development/days/2008.json
+uv run showwork verify      # 2008-10-08 AUD action: file says BUY, replay says STAY OUT
+uv run showwork backtest    # writes the files again
+```
+
+Two ideas come from my earlier project DealerWatch (October 2026): checking every generated sentence against its record, and showing one case from start to end. No DealerWatch code was copied.
 
 ## Commands
 
 ```text
 showwork backtest           2005 to 2016: report, factor evidence and page data
 showwork explain 2008-10-08 AUD
+showwork verify             replay and compare with the page's files (--period final after the final test)
 showwork drills             famous failures, control off and on
 showwork classroom          the same test on three made-up school programmes
 showwork freeze             lock rules, data and code

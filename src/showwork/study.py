@@ -15,12 +15,12 @@ from showwork.envelope import fans, misreadings
 from showwork.evidence import Evidence, block_bootstrap
 from showwork.evidence import study as test_factors
 from showwork.factors import cast_votes
+from showwork.freeze import final_is_done
 from showwork.review import review_money
-from showwork.rules import with_changes
+from showwork.rules import ROOT, with_changes
 from showwork.types import FACTORS, Gate, Market, Result, Votes
 
 COST_MULTIPLES = (0, 1, 2, 3)
-RECEIPT = ROOT / "final_receipt.json"
 
 
 @dataclass(frozen=True)
@@ -93,10 +93,8 @@ def always_buy(votes: Votes) -> Votes:
 
 def replay_period(rules: dict, period: str) -> Replay:
     """Trade a period again. The final one stays closed until the final test has run."""
-    if period == "final":
-        if not RECEIPT.is_file():
-            raise PermissionError("Days after 2016 stay closed until the final test has run.")
-        check_freeze(ROOT)
+    if period == "final" and not final_is_done(ROOT):
+        raise PermissionError("Days after 2016 stay closed until the final test has run.")
     start, end = period_dates(rules, period)
     market = load_market(rules, final=period == "final")
     votes = cast_votes(market, rules)

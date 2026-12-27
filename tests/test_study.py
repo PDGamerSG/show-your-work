@@ -123,13 +123,15 @@ def rough_ride(seed, size=0.03):
     vote = rng.integers(-1, 2, (400, len(CURRENCIES), len(FACTORS))).astype(np.int8)
     rules = with_changes(RULES, **{"sizing.planned_loss": 0.05, "sizing.stress_loss": 0.05})
     votes = Votes(vote, vote.astype(float))
-    return run(market, votes, rules, dates[0], dates[-1], keep_decisions=True), rules
+    result = run(market, votes, rules, dates[0], dates[-1], keep_decisions=True)
+    return study.Replay("final", dates[0], dates[-1], market, votes, result), rules
 
 
 def test_pauses_found_from_balances_match_the_engine_on_rough_rides():
     seen = {name: 0 for name in ("daily", "monthly", "drawdown", "retired")}
     for seed in range(40):
-        result, rules = rough_ride(seed)
+        replay, rules = rough_ride(seed)
+        result = replay.result
         study.check_limits(result, rules)
         for name, days in study.find_pauses(result, rules).items():
             seen[name] += bool(days)
@@ -171,9 +173,10 @@ def test_an_opening_in_a_pause_is_reported(small_study, falls, name):
 
 
 def test_a_drawdown_pause_of_the_wrong_length_is_reported():
-    result, rules = next(
-        ride for ride in map(rough_ride, range(40)) if (ride[0].size_factor == 0).any()
+    replay, rules = next(
+        ride for ride in map(rough_ride, range(40)) if (ride[0].result.size_factor == 0).any()
     )
+    result = replay.result
     size = result.size_factor.copy()
     size[np.argmax(size == 0)] = 1.0  # the pause now starts a day late
     with pytest.raises(study.LimitBroken, match="wrong day"):
@@ -223,9 +226,13 @@ def test_report_and_page_files_survive_a_period_without_trades(tmp_path):
     assert "-$0" not in text
 
 
-def test_final_days_stay_closed_before_the_final_test(monkeypatch):
-    monkeypatch.setattr(cli, "final_is_done", lambda root: False)
-    monkeypatch.setattr("sys.argv", ["showwork", "explain", "2020-03-18", "AUD"])
+@pytest.mark.parametrize(
+    "command", [["explain", "2020-03-18", "AUD"], ["verify", "--period", "final"]]
+)
+def test_final_days_stay_closed_before_the_final_test(monkeypatch, command):
+    monkeypatch.setattr(study, "load_market", lambda *args, **options: pytest.fail("It opened."))
+    monkeypatch.setattr(study, "final_is_done", lambda root: False)
+    monkeypatch.setattr("sys.argv", ["showwork", *command])
     with pytest.raises(SystemExit, match="stay closed"):
         cli.main()
 

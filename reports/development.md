@@ -20,7 +20,7 @@ If the final years swing as much as these did, this is how often each sentence w
 | --- | --- | --- | --- |
 | 1 | The system makes money after costs | Fail | -0.6% a year. Likely range -2.0% to +0.9%. |
 | 2 | Each factor helps | Fail | 0 of 5 beat their fakes.  |
-| 3 | Risk limits work | Pass | No order broke a limit, and both sets of books agree every day. |
+| 3 | Risk limits work | Pass | No order broke a limit, nothing was opened during a pause, and both sets of books agree every day. In this period the stop closed 35 positions, the wait after a stop refused 11 orders, the exposure limits cut 8 orders and refused 36, the half-size rule was on for 1,545 days, the daily loss limit was reached on 1 day and refused 0 orders. Never needed, so not tested here: the monthly loss limit, the pause after a large fall, the overall loss limit. |
 | 4 | The monthly target is realistic | Fail | 30 of 144 months reached it (21%). |
 | 5 | The result survives higher costs | Fail | -12.6% in total at twice the cost. |
 

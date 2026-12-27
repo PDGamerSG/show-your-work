@@ -34,6 +34,7 @@ def full_run(rules: dict, period: str) -> list:
 
 def backtest(rules: dict, _args) -> None:
     full_run(rules, "development")
+    export_classroom()
     export_index(rules)
 
 

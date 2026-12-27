@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from showwork import metrics
-from showwork.concentration import dollar_facts
 from showwork.classroom import run_classroom
+from showwork.concentration import dollar_facts
 from showwork.drills import run_drills
 from showwork.envelope import reading
 from showwork.explain import nearest_flip, reading_text, sentence

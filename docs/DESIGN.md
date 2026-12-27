@@ -108,7 +108,7 @@ Verdict words for a factor, from the corrected fake rank `p`:
 
 ## Locked final test
 
-Data from 2017 onward stays closed while we build. The loader refuses those years unless a freeze file exists whose fingerprints match the rules, the data, the code, the library versions and the predictions. A final run is noted in the receipt before it reads any locked data, so a run that stops halfway still leaves a mark. See `docs/PREREGISTRATION.md`.
+Data from 2017 onward stays closed while we build. The loader refuses those years unless a freeze file exists whose fingerprints match the rules, the data, the code, the library versions and the predictions. A final run is noted in the receipt before it reads any locked data, so a run that stops halfway still leaves a mark. It runs on GitHub's machine through `.github/workflows/final.yml`, so the log and its time are not ours to edit. We rehearsed every step first, on practice years only: 2005 to 2010 stood in for practice and 2011 to 2016 for the locked test. See `docs/PREREGISTRATION.md`.
 
 ## Code map
 

@@ -181,3 +181,37 @@ export interface Drill {
   caught_by: string
   passed: boolean
 }
+
+export interface SchoolClass {
+  name: string
+  growth: number
+  joined: boolean
+}
+
+/** One made-up programme. A refused one has a reason instead of a verdict. */
+export type Programme = {
+  name: string
+  effect: number
+  classes: SchoolClass[]
+} & (
+  | {
+      verdict: string
+      gap: number
+      fakes_beaten: number
+      p: number
+      fakes: number[]
+    }
+  | { verdict: null; reason: string }
+)
+
+export interface Share {
+  rate: number
+  low: number
+  high: number
+}
+
+export interface Classroom {
+  pupils_per_class: number
+  examples: Programme[]
+  trap: { worlds: number; by_class: Share; by_pupil: Share }
+}

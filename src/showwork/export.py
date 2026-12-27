@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from showwork import metrics
+from showwork.classroom import run_classroom
 from showwork.concentration import dollar_facts
 from showwork.drills import run_drills
 from showwork.envelope import reading
@@ -277,6 +278,12 @@ def export_period(study: Study, rules: dict, folder: Path = WEB_DATA) -> list[Pa
     return written
 
 
+def export_classroom(folder: Path = WEB_DATA) -> dict:
+    classroom = run_classroom()
+    write_json(folder / "classroom.json", classroom)
+    return classroom
+
+
 def export_index(rules: dict, folder: Path = WEB_DATA) -> None:
     periods = [p for p in ("development", "final") if (folder / p / "summary.json").is_file()]
     if "final" in periods and not final_is_done(ROOT):
@@ -287,6 +294,7 @@ def export_index(rules: dict, folder: Path = WEB_DATA) -> None:
         ["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True
     )
     write_json(folder / "drills.json", run_drills(rules))
+    export_classroom(folder)
     write_json(
         folder / "index.json",
         {

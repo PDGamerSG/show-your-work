@@ -16,6 +16,7 @@ uv run pytest
 uv run showwork backtest
 uv run showwork explain 2008-10-08 AUD
 uv run showwork drills
+uv run showwork classroom
 ```
 
 `backtest` takes about 20 seconds and writes [the development report](reports/development.md). To see the page, you also need Node 22:

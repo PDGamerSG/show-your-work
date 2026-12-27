@@ -102,3 +102,20 @@ A small index: `{"dates": ["2008-10-08"], "featured": [{"date": "2015-01-15", "c
 [{"id": "knight", "title": "The same order sent twice", "story": "Knight Capital, 2012: ...",
   "injected": "...", "without_control": "...", "with_control": "...", "caught_by": "...", "passed": true}]
 ```
+
+## `classroom.json` (shared by both periods, in `web/public/data/`)
+All of it is made up. `showwork classroom` writes only this file. `showwork web` and `showwork backtest` write it too.
+```json
+{"pupils_per_class": 25,
+ "examples": [
+  {"name": "Reading club", "effect": 0,
+   "classes": [{"name": "Hill 1", "growth": 6.32, "joined": true}],
+   "verdict": "Can't tell", "gap": 2.46, "fakes_beaten": 897, "p": 0.103, "fakes": [0.41, -1.2]},
+  {"name": "New timetable", "effect": 0, "classes": [], "verdict": null, "reason": "Every class joined, so ..."}],
+ "trap": {"worlds": 2000,
+  "by_class": {"rate": 0.054, "low": 0.044, "high": 0.064},
+  "by_pupil": {"rate": 0.183, "low": 0.166, "high": 0.2}}}
+```
+Growth, `effect` and gaps are test points. `effect` is what we added to every pupil who joined, so it is the true answer. `fakes` holds the 999 fake gaps, each made by moving the "joined" label between whole classes. A refused example has a `null` verdict and a `reason`, and leaves out `gap`, `fakes_beaten`, `p` and `fakes`.
+
+`trap` counts how many of `worlds` useless programmes each shuffle calls "Better than luck", using 199 fakes each. `low` and `high` are a 95% range. The seed of the first example was chosen because its useless programme looks good.

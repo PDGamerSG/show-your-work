@@ -1,4 +1,5 @@
 import type {
+  Classroom,
   Days,
   Dollar,
   Drill,
@@ -119,6 +120,11 @@ export const load = {
   index: () => once<Index>("index.json", has("periods", "default")),
   drills: () =>
     once<Drill[]>("drills.json", listOf(has("id", "title", "passed"))),
+  classroom: () =>
+    once<Classroom>(
+      "classroom.json",
+      has("pupils_per_class", "examples", "trap")
+    ),
   summary: (p: Period) =>
     once<Summary>(
       `${p}/summary.json`,

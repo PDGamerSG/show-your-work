@@ -169,3 +169,24 @@
     margin: 0 -0.15em;
   }
 }
+
+/* "Print the lesson" prints that one sheet. Everything that is not the sheet,
+   inside it or around it is left out. */
+@media print {
+  [data-print="lesson"] body *:not(.lesson, .lesson *, :has(.lesson)),
+  [data-print="lesson"] .lesson .not-printed {
+    display: none;
+  }
+  [data-print="lesson"] .sheet::before {
+    display: none;
+  }
+  [data-print="lesson"] :is(.sheet, .sheet *) {
+    margin-top: 0;
+    padding-block: 0;
+    background: none;
+  }
+  [data-print="lesson"] .lesson {
+    font-size: 11pt;
+    line-height: 1.35;
+  }
+}

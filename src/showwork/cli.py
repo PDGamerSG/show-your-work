@@ -1,4 +1,4 @@
-"""The commands: showwork backtest, explain, drills, freeze, final, web."""
+"""The commands: showwork backtest, explain, drills, classroom, freeze, final, web."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from showwork.data import load_market
 from showwork.drills import run_drills
 from showwork.engine import run
 from showwork.explain import nearest_flip, reading_text, sentence
-from showwork.export import export_index, export_period
+from showwork.export import export_classroom, export_index, export_period
 from showwork.factors import cast_votes
 from showwork.freeze import final_is_done, finish_final, freeze, start_final
 from showwork.report import write_report
@@ -34,6 +34,7 @@ def full_run(rules: dict, period: str) -> list:
 
 def backtest(rules: dict, _args) -> None:
     full_run(rules, "development")
+    export_classroom()
     export_index(rules)
 
 
@@ -81,6 +82,30 @@ def drills(rules: dict, _args) -> None:
         raise RuntimeError("At least one control did not work.")
 
 
+def classroom(_rules: dict, _args) -> None:
+    result = export_classroom()
+    print("Did the programme work, or did we get lucky? All schools and scores are made up.")
+    for example in result["examples"]:
+        print(f"\n{example['name']}: {example['verdict'] or 'No verdict'}")
+        if example["verdict"]:
+            print(
+                f"  Classes that joined grew {example['gap']:.1f} points more than the others. "
+                f"That beat {example['fakes_beaten']} of {len(example['fakes'])} fakes "
+                f"(p = {example['p']:.3f})."
+            )
+        else:
+            print(f"  {example['reason']}")
+        print(f"  The truth, because we invented it: it adds {example['effect']} points.")
+    trap = result["trap"]
+    print(f"\nThe trap. We invented {trap['worlds']} programmes that do nothing.")
+    for label, key in (("whole classes", "by_class"), ("single pupils", "by_pupil")):
+        rate = trap[key]
+        print(
+            f"  Shuffling {label} calls {rate['rate']:.1%} of them a success "
+            f"(likely range {rate['low']:.1%} to {rate['high']:.1%})."
+        )
+
+
 def lock(_rules: dict, _args) -> None:
     record = freeze(ROOT)
     print(f"Frozen {len(record['files'])} files at commit {record['commit'][:7]}.")
@@ -105,6 +130,7 @@ def parser() -> argparse.ArgumentParser:
     one_day.add_argument("day", type=date.fromisoformat, help="for example 2008-10-08")
     one_day.add_argument("currency", type=str.upper, choices=CURRENCIES)
     add("drills", drills, "replay famous failures with each control off and on")
+    add("classroom", classroom, "ask the same question about made-up school programmes")
     add("freeze", lock, "record fingerprints of the rules, data and code")
     last = add("final", final, "run the locked final test, once")
     last.add_argument("--reason", default="", help="needed to run it a second time")

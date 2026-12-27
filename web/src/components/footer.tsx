@@ -1,0 +1,99 @@
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import type { Index, Period } from "@/lib/types"
+
+export const PERIOD_NAMES: Record<Period, string> = {
+  development: "Development",
+  final: "Final test",
+}
+
+const SOURCES = [
+  [
+    "European Central Bank",
+    "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+    "daily exchange rates and the euro deposit rate",
+  ],
+  [
+    "Bank for International Settlements",
+    "https://data.bis.org/",
+    "central-bank interest rates and consumer prices",
+  ],
+  [
+    "US Commodity Futures Trading Commission",
+    "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm",
+    "weekly trader positions",
+  ],
+]
+
+export function Footer({
+  index,
+  period,
+  onPeriod,
+}: {
+  index: Index
+  period: Period
+  onPeriod: (p: Period) => void
+}) {
+  return (
+    <footer className="grid gap-x-14 border-t-2 border-foreground py-12 lg:grid-cols-[10.5rem_minmax(0,1fr)]">
+      <div className="lg:col-start-2">
+        <p className="font-heading text-2xl font-bold">
+          Past data only. Not advice.
+        </p>
+
+        {index.periods.length > 1 && (
+          <div className="mt-7">
+            <p id="period-label" className="font-bold">
+              Which years to show
+            </p>
+            <ToggleGroup
+              variant="outline"
+              aria-labelledby="period-label"
+              value={[period]}
+              onValueChange={(value) =>
+                value[0] && onPeriod(value[0] as Period)
+              }
+              className="mt-2 flex-wrap"
+            >
+              {index.periods.map((p) => (
+                <ToggleGroupItem key={p} value={p}>
+                  {PERIOD_NAMES[p] ?? p}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <p className="mt-2 max-w-[42rem] text-base leading-6 text-muted-foreground">
+              The system is built on the development years. The final years stay
+              locked until the rules are fixed, and the final test runs once.
+            </p>
+          </div>
+        )}
+
+        <h2 className="mt-9 text-xl">Where the data comes from</h2>
+        <ul className="mt-2 max-w-[42rem]">
+          {SOURCES.map(([name, link, what]) => (
+            <li key={name} className="mt-1">
+              Source: <a href={link}>{name}</a>, {what}.
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
+          We changed the shape of the files and worked out dollar prices from
+          euro rates. None of these organisations endorses this project. The
+          reference rates are not prices anyone can trade at.
+        </p>
+
+        <dl className="mt-9 grid gap-x-6 text-base sm:grid-cols-[auto_1fr]">
+          {[
+            ["Code version", index.commit],
+            ["Fingerprint of the rules", index.rules_sha256],
+            ["Fingerprint of the data", index.data_sha256],
+          ].map(([name, value]) => (
+            <div key={name} className="mb-2 sm:contents">
+              <dt>{name}</dt>
+              <dd className="font-mono break-all">{value || "not recorded"}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </footer>
+  )
+}

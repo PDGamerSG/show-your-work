@@ -43,12 +43,21 @@ def _rows(market, start, end):
 
 
 def shift_votes(votes: Votes, factor_index: int, offset: int, rows) -> Votes:
-    """Move the votes and their readings together, leaving warm-up rows alone."""
+    """Move one factor's votes and readings in time, leaving warm-up rows alone.
+
+    Storm votes against Carry by definition. Its fakes keep that link: the stormy
+    days move, and each fake storm votes against Carry's vote on its new day.
+    """
     vote = votes.vote.copy()
     reading = votes.reading.copy()
     for array in (vote, reading):
         column = array[rows, :, factor_index]
         array[rows, :, factor_index] = np.roll(column, offset, axis=0)
+    if FACTORS[factor_index] == "storm":
+        stormy = votes.vote[rows, :, factor_index].any(axis=1)
+        moved = np.roll(stormy, offset)[:, None]
+        carry = votes.vote[rows, :, FACTORS.index("carry")]
+        vote[rows, :, factor_index] = np.where(moved, -carry, 0)
     return Votes(vote, reading)
 
 
@@ -254,6 +263,15 @@ def fake_rank(real, lifts):
     return beaten, (1 + len(lifts) - beaten) / (1 + len(lifts))
 
 
+def best_year(dates, difference) -> tuple[int, float | None]:
+    """The year that added most to a factor's gain, and its share of the whole gain."""
+    years = np.array([day.year for day in dates])
+    totals = {int(year): float(difference[years == year].sum()) for year in np.unique(years)}
+    best = max(totals, key=totals.get)
+    whole = float(difference.sum())
+    return best, totals[best] / whole if whole > 0 else None
+
+
 def verdict(p_holm, real, fake_median):
     if p_holm <= 0.05:
         return "Better than luck"
@@ -286,7 +304,7 @@ _QUESTIONS = {
 }
 
 
-def _factor_rows(vote, values, singles, lifts, bounds):
+def _factor_rows(vote, values, singles, lifts, bounds, best):
     real = removal(values)
     shares = fair_shares(values)
     low, high, p = bounds
@@ -316,6 +334,8 @@ def _factor_rows(vote, values, singles, lifts, bounds):
                 "p_holm": float(corrected[i]),
                 "fake_median": float(median),
                 "fake_p95": float(upper),
+                "best_year": best[i][0],
+                "best_year_share": best[i][1],
                 "votes_cast": float(np.mean(vote[:, :, i] != 0)),
                 "verdict": verdict(corrected[i], real[name], median),
             }
@@ -359,6 +379,7 @@ def study(market, votes, rules, start, end, *, replay=None, workers=None) -> Evi
     differences = [returns - without[name].returns for name in FACTORS]
     low, high, p = block_bootstrap(np.column_stack([returns, *differences]), rules)
     bounds = low[1:], high[1:], p[1:]
-    factors = _factor_rows(votes.vote[rows], values, singles, lifts, bounds)
+    best = [best_year(full.dates, difference) for difference in differences]
+    factors = _factor_rows(votes.vote[rows], values, singles, lifts, bounds, best)
     lineup, daily = _lineups(full, without, lifts, fake_profit, rules["evidence"]["seed"])
     return Evidence(factors, lineup, daily, float(low[0]), float(high[0]), float(p[0]))

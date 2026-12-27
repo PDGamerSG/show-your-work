@@ -31,7 +31,7 @@ Reference rates are not prices anyone can trade at. This is a daily-fixing simul
 | Carry | Does it pay more interest than the dollar? | Interest gap above +0.50% votes buy, below -0.50% votes sell. |
 | Value | Is it cheap after inflation? | Log real exchange rate minus its five-year average. Below -5% votes buy, above +5% votes sell. |
 | Storm | Is the market panicking? | Average size of daily moves across all nine currencies, 20 days over 252 days. Above 1.5, vote against the carry direction. Otherwise no view. |
-| Crowd | Is a crowded bet breaking up? | Speculators' net position is beyond its 90th (or below its 10th) percentile of three years, and has moved back over four weeks. Vote with the people leaving. SEK and NOK have no report, so no view. |
+| Crowd | Is a crowded bet breaking up? | Speculators' net position is beyond its 90th (or below its 10th) percentile of the last three years of weekly reports, and has moved back over four weeks. Vote with the people leaving. SEK and NOK have no report, so no view. |
 
 For Crowd, "extreme" is judged on the position four weeks ago and "leaving" on the change since then.
 
@@ -82,10 +82,11 @@ Exits are never blocked. The working peak starts at the all-time high and is res
 ## Evidence
 
 1. **Removal:** replay without each factor. Easy to misread: an extra vote changes how often two votes agree, so even a random factor can raise profit.
-2. **Fakes:** shift one factor's whole vote table in time by at least 252 fixings, wrapping around, the same shift for all currencies. The fake keeps the factor's habits and loses its timing. 999 shifts.
-3. **Fair share:** Shapley values over all 32 combinations. They add up to the full result.
-4. **Uncertainty:** block bootstrap of daily returns and of each removal difference.
-5. **Five chances to be lucky:** Holm's correction across the five factors.
+2. **Fakes:** shift one factor's whole vote table in time by at least 252 fixings, wrapping around, the same shift for all currencies. The fake keeps the factor's habits and loses its timing. 999 shifts. Storm always votes against Carry, so for its fakes the stormy days move and the fake votes against Carry on its new day.
+3. **One lucky year:** the share of each gain that came from its best year. A gain from one crisis is one event, however well it ranks.
+4. **Fair share:** Shapley values over all 32 combinations. They add up to the full result.
+5. **Uncertainty:** block bootstrap of daily returns and of each removal difference.
+6. **Five chances to be lucky:** Holm's correction across the five factors.
 
 Factor tests run without the account-level pauses (daily, monthly, drawdown), because one pause would shift every later trade. The headline result includes them.
 

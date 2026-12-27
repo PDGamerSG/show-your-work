@@ -4,7 +4,7 @@ import csv
 import json
 from bisect import bisect_left, bisect_right
 from calendar import monthrange
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -151,16 +151,18 @@ def _reports(raw, end):
 
 
 def _crowd_readings(reports, history, leaving):
-    # Count actual reports, never copies for missing weeks. A release can cover several weeks.
+    """Rank a position only against a full, unbroken stretch of weekly reports."""
     reports = sorted(reports)
+    longest = timedelta(days=7 * history + 4)  # room for one missing week or a holiday
     net = np.array([value for _, _, value in reports])
     readings = []
     for i, (usable, _, value) in enumerate(reports):
         past = i - leaving
         change = value - net[past] if past >= 0 else np.nan
         rank = np.nan
-        if past + 1 >= history:
-            window = net[past + 1 - history : past + 1]
+        first = past + 1 - history
+        if first >= 0 and reports[past][1] - reports[first][1] <= longest:
+            window = net[first : past + 1]
             rank = np.mean(window <= net[past])
         readings.append((usable, (value, rank, change)))
     return readings

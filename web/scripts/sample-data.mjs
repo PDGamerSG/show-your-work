@@ -257,6 +257,8 @@ function makePeriod(period, start, end, growth, featured) {
       p_holm: EMPTY ? null : round(Math.min(1, p * 5), 3),
       fake_median: EMPTY ? null : fakes[499],
       fake_p95: EMPTY ? null : fakes[949],
+      best_year: 2020,
+      best_year_share: EMPTY ? null : [0.75, 0.4, null, 1.3, 0.3][i],
       votes_cast: EMPTY ? 0 : [0.98, 0.7, 0.55, 0.12, 0.09][i],
       verdict:
         EMPTY || kind === "unsure"

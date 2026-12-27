@@ -31,4 +31,8 @@ The 0.50% interest gap, the 5% value gap, the 1.5 storm ratio, the whole Crowd r
 
 ## Changes after this file was first written
 
-None yet.
+All of these were made on 28 December 2026, after seeing the development result (a loss of 7.4%) and before opening the final period.
+
+1. **Crowd's three-year window.** The code counted 156 reports, even when missing weeks stretched them over eight years. That broke the design. A broken stretch now gives no view. The loss moved from 7.4% to 7.3%. Found by an independent rebuild of the whole backtest.
+2. **Storm's fakes.** Moving Storm's votes in time could make a fake storm agree with Carry, which the real one never does. Fake storms now vote against Carry on their new day. This made Storm's own test harder, not easier: with fix 1, it now beats 982 of 999 instead of 997, and the verdict drops to "Can't tell".
+3. **One lucky year.** We now show how much of each gain came from its best year, because most of Storm's came from late 2008. It is information only and does not change a verdict.

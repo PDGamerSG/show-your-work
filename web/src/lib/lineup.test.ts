@@ -3,6 +3,7 @@ import {
   curvePath,
   guessResult,
   histogram,
+  oneYearNote,
   sharedRange,
   verdictKind,
 } from "./lineup"
@@ -61,5 +62,15 @@ describe("answers", () => {
     expect(verdictKind("Better than luck")).toBe("better")
     expect(verdictKind("No better than luck")).toBe("worse")
     expect(verdictKind("something else")).toBe("unsure")
+  })
+})
+
+describe("one-year warning", () => {
+  it("speaks only when most of the gain came from one year", () => {
+    expect(oneYearNote(2008, 0.75)).toContain("75% of its gain came from 2008")
+    expect(oneYearNote(2008, 1.3)).toContain("The other years together lost")
+    expect(oneYearNote(2008, 0.5)).toBeNull()
+    expect(oneYearNote(2008, null)).toBeNull()
+    expect(oneYearNote()).toBeNull()
   })
 })

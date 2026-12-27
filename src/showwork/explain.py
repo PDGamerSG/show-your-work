@@ -125,7 +125,7 @@ def _flip(decision, rules, side, prefix=""):
     _, _, changes, action = min(choices, key=lambda choice: choice[:2])
     wording = {-1: "voted sell", 0: "had no view", 1: "voted buy"}
     condition = " and ".join(f"{name.title()} {wording[vote]}" for name, vote in changes)
-    return f"If {prefix}{condition}, the call would be {action}."
+    return f"If {prefix}{condition}, the votes would say {action}."
 
 
 def nearest_flip(decision: Decision, rules: dict) -> str:

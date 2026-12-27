@@ -52,8 +52,8 @@ def test_reason_uses_the_vote_count_and_entry_rule():
     )
     changed = with_changes(rules, **{"decision.enter_votes": 3})
     assert "net three" in sentence(d, [], changed)
-    assert nearest_flip(d, rules) == "If Carry had no view, the call would be BUY."
-    assert nearest_flip(d, changed) == "If Carry voted buy, the call would be BUY."
+    assert nearest_flip(d, rules) == "If Carry had no view, the votes would say BUY."
+    assert nearest_flip(d, changed) == "If Carry voted buy, the votes would say BUY."
 
 
 def test_a_single_vote_can_keep_an_existing_position():
@@ -62,7 +62,7 @@ def test_a_single_vote_can_keep_an_existing_position():
         "BUY the yen. One factor says buy, four have no view. "
         "The vote still backs the open position."
     )
-    assert nearest_flip(d, load_rules()) == "If Trend had no view, the call would be STAY OUT."
+    assert nearest_flip(d, load_rules()) == "If Trend had no view, the votes would say STAY OUT."
 
 
 @pytest.mark.parametrize(
@@ -83,7 +83,7 @@ def test_risk_rule_is_named_in_both_explanations(gate, reason):
     rules = load_rules()
     if gate == Gate.CUT_TO_FIT:
         d = decision((1, 1, 0, 0, 0), Action.BUY, Order.OPEN, gate)
-        assert "would be STAY OUT" in nearest_flip(d, rules)
+        assert "would say STAY OUT" in nearest_flip(d, rules)
     else:
         d = decision((1, 1, 0, 0, 0), Action.STAY_OUT, Order.NONE, gate)
         assert "Changing votes alone cannot" in nearest_flip(d, rules)
@@ -95,7 +95,7 @@ def test_an_entry_ban_still_allows_keeping_the_old_position():
     d = decision((-1, -1, 0, 0, 0), Action.STAY_OUT, Order.CLOSE, Gate.DAILY_LOSS)
     assert nearest_flip(d, load_rules()) == (
         "The daily loss limit blocks new positions. "
-        "If Trend voted buy and Carry had no view, the call would be BUY."
+        "If Trend voted buy and Carry had no view, the votes would say BUY."
     )
 
 
@@ -124,7 +124,7 @@ def apply_sentence(text, votes, position):
     else:
         assert text.startswith("If ")
         text = text.removeprefix("If ")
-    conditions, action = text.rstrip(".").split(", the call would be ")
+    conditions, action = text.rstrip(".").split(", the votes would say ")
     new = list(votes)
     for condition in conditions.split(" and "):
         factor, wording = condition.split(" ", 1)

@@ -22,6 +22,7 @@ import {
   histogram,
   LETTERS,
   sharedRange,
+  oneYearNote,
   verdictKind,
   verdictReason,
 } from "@/lib/lineup"
@@ -298,6 +299,16 @@ function panelLabel(
   return `Curve ${LETTERS[i]}: ${shape}${truth ? `. This one is ${truth}` : ""}${picked ? ". Your pick" : ""}`
 }
 
+function OneYear({ factor }: { factor: Factor }) {
+  const note = oneYearNote(factor.best_year, factor.best_year_share)
+  if (!note) return null
+  return (
+    <p className="mt-3 max-w-[42rem]">
+      <strong>But look again.</strong> {note}
+    </p>
+  )
+}
+
 function Answer({
   lineup,
   factor,
@@ -331,6 +342,7 @@ function Answer({
               ? "There is no fake test for this factor in this period."
               : `The real ${factor.name} beat ${count(factor.fakes_beaten)} of ${count(factor.fakes)} fakes. ${verdictReason(factor.verdict)}`}
           </p>
+          <OneYear factor={factor} />
           <Fakes fakes={lineup.all_fakes} factor={factor} />
         </>
       ) : (

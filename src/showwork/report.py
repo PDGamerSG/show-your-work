@@ -31,6 +31,11 @@ def table(headings: list[str], rows: list[list[object]]) -> str:
     return "\n".join("| " + " | ".join(str(cell) for cell in line) + " |" for line in lines)
 
 
+def best_year(factor: dict) -> str:
+    part = factor["best_year_share"]
+    return "no gain" if part is None else f"{part:.0%} ({factor['best_year']})"
+
+
 def headline(facts: dict) -> str:
     result = facts["total_return"]
     verb = "made" if result > 0 else "lost"
@@ -113,6 +118,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                 "Likely range",
                 "Fair share",
                 "Fakes beaten",
+                "From its best year",
                 "Corrected p",
                 "Verdict",
             ],
@@ -123,6 +129,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                     f"{percent(f['removal_low'], 2)} to {percent(f['removal_high'], 2)}",
                     percent(f["fair_share"], 2),
                     f"{f['fakes_beaten']} of {f['fakes']}",
+                    best_year(f),
                     f"{f['p_holm']:.3f}",
                     f["verdict"],
                 ]
@@ -131,7 +138,8 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
         ),
         "Gains are yearly. The gain from having a factor can mislead, because any extra vote "
         "changes how often two votes agree. The fakes have the same votes on the wrong dates, "
-        "so beating them is the fairer test.",
+        "so beating them is the fairer test. A gain that comes mostly from one year is one event, "
+        "not a habit. Over 100% means the other years lost money together.",
         "## If trading cost more",
         table(
             ["Costs", "Total return"],

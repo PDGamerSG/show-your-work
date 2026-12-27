@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from showwork import metrics
+from showwork.concentration import dollar_facts
 from showwork.export import claims, summary
 from showwork.rules import ROOT
 from showwork.study import Study, total_return
@@ -63,6 +64,39 @@ def headline(facts: dict) -> str:
     return (
         f"The system {verb} {abs(result):.1%} in total, after costs, on top of cash interest "
         f"it would have earned anyway. Its largest fall was {-facts['largest_drawdown']:.1%}."
+    )
+
+
+def dollar_section(facts: dict, limits: dict) -> str:
+    if facts["share"] is None:
+        return "No position was held, so there was no bet to measure."
+    as_high = facts["random_as_high"] or "None"
+    counts = table(
+        ["Open positions", "Days", "Usual share that is the dollar bet"],
+        [[row["positions"], row["days"], share(row["share"])] for row in facts["by_count"]],
+    )
+    return "\n\n".join(
+        [
+            f"**{share(facts['share'])} of the daily swings in price profit were one bet: the "
+            f"dollar** (likely range {share(facts['low'])} to {share(facts['high'])}). With buy "
+            "or sell picked by a coin for each trade, at the same sizes and dates, the middle "
+            f"result is {share(facts['random_share'])} (95% of tries fall between "
+            f"{share(facts['random_low'])} and {share(facts['random_high'])}). "
+            f"{as_high} of {facts['random_tries']} tries came out as high as ours. Swings are "
+            "squared daily profits (variance).",
+            "The bet is measured with a basket of all nine currencies in equal parts. The basket "
+            "includes the currencies we hold, so part of the share is built in. That is why the "
+            "coin result is beside it.",
+            counts,
+            "This table is the middle forecast on the days with that many positions, made from "
+            "past prices only.",
+            f"Positions were held on {share(facts['days_held'])} of days. If every open position "
+            "had met its own stress jump at the same fixing, the most the account could have lost "
+            f"was {facts['all_jump_loss']:.1%}, on {facts['all_jump_date']}. That is an extreme "
+            "case, because buys and sells would all have to lose together. No limit in the rules "
+            "covers it. The limits on exposure apply to new orders, so price moves can carry open "
+            f"positions past {limits['net_dollar']:.0%}.",
+        ]
     )
 
 
@@ -182,6 +216,8 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
             ["Costs", "Total return"],
             [[f"{c['multiple']} times", percent(c["total_return"])] for c in study.cost_check],
         ),
+        "## One bet or many?",
+        dollar_section(dollar_facts(study.market, result, rules), limits),
         "## Profit by year",
         table(
             [

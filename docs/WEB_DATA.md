@@ -64,6 +64,19 @@ Six cumulative-profit curves per factor, as shares of the starting balance: the 
 ```
 `all_fakes` holds the 999 fake lifts for the histogram.
 
+## `dollar.json`
+How much of the book is one bet on the dollar, measured with a basket of all nine currencies in equal parts. Uses the positions the account held after each fixing's fills. `share` to `random_as_high` are `null` when nothing was held.
+```json
+{"share": 0.82, "low": 0.78, "high": 0.84,
+ "random_share": 0.62, "random_low": 0.54, "random_high": 0.72, "random_tries": 999, "random_as_high": 0,
+ "by_count": [{"positions": 1, "days": 446, "share": 0.55}],
+ "days_held": 0.88, "all_jump_loss": 0.112, "all_jump_date": "2012-08-28"}
+```
+- `share` is the part of the daily price swings (variance) that goes away when the dollar bet is taken out. `low` and `high` are its 95% range.
+- `random_share` is the middle result when a coin picks buy or sell for each trade, at the same sizes and dates. `random_low` and `random_high` hold 95% of the tries. `random_as_high` counts tries at or above `share`.
+- `by_count` is the middle forecast share on days with that many open positions, from past prices only.
+- `days_held` is the share of days with at least one position. `all_jump_loss` is the largest loss, as a share of the balance, if every open position had met its own stress jump at the same fixing.
+
 ## `days.json`
 A small index: `{"dates": ["2008-10-08"], "featured": [{"date": "2015-01-15", "currency": "CHF", "title": "The day the Swiss franc jumped", "note": "..."}]}`
 

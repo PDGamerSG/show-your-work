@@ -35,6 +35,8 @@ Reference rates are not prices anyone can trade at. This is a daily-fixing simul
 
 For Crowd, "extreme" is judged on the position four weeks ago and "leaving" on the change since then.
 
+Storm is Carry's off switch: it always votes the opposite way, so on stormy days the two cancel. That makes four opinions and one switch, not five separate opinions. Sources for and against each factor are in `docs/FACTORS.md`.
+
 Crowd is our own rule, on an unusual source: the US regulator's weekly trader-position report. The idea is a crowded room with one door. Being crowded is not the danger. People starting to leave is.
 
 ## Decision

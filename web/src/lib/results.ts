@@ -32,6 +32,14 @@ export function plainResult(s: Summary): { headline: string; detail: string } {
   return { headline, detail: `${each} ${luck(s)}`.trim() }
 }
 
+/** The other period in one sentence: "it lost 7.3% after costs." */
+export function otherResult(s: Summary): string {
+  const total = s.total_return
+  if (total === null || s.trades === 0) return "it has no result."
+  const word = total < 0 ? "lost" : "made"
+  return `it ${word} ${percent(Math.abs(total))} after costs.`
+}
+
 /** Does the 95% range for the average day include zero? */
 export function luck(s: Summary): string {
   const { mean_daily_low: low, mean_daily_high: high } = s

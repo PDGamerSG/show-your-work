@@ -33,6 +33,7 @@ import {
   lossNote,
   monthMark,
   niceTicks,
+  otherResult,
   plainResult,
   versusSimple,
   yearTicks,
@@ -42,7 +43,46 @@ import type { Equity, Month, Num, Period, Summary } from "@/lib/types"
 import { useData, type Loaded } from "@/lib/use-data"
 import { cn } from "@/lib/utils"
 
-export function Results({ period }: { period: Period }) {
+/** The other period's result, so that nobody sees the good years without the bad ones. */
+function OtherYears({
+  period,
+  onPeriod,
+}: {
+  period: Period
+  onPeriod: (p: Period) => void
+}) {
+  const other = useData(`summary/${period}`, () => load.summary(period))
+  if (other.status !== "ready") return null
+  const s = other.data
+  return (
+    <p className="mt-3">
+      <strong>
+        {period === "development"
+          ? "In the practice years"
+          : "In the final test"}
+        , {s.start.slice(0, 4)} to {s.end.slice(0, 4)}:
+      </strong>{" "}
+      {otherResult(s)}{" "}
+      <button
+        type="button"
+        className="font-bold underline underline-offset-4"
+        onClick={() => onPeriod(period)}
+      >
+        Show those years
+      </button>
+    </p>
+  )
+}
+
+export function Results({
+  period,
+  other,
+  onPeriod,
+}: {
+  period: Period
+  other?: Period
+  onPeriod: (p: Period) => void
+}) {
   const summary = useData(`summary/${period}`, () => load.summary(period))
   const equity = useData(`equity/${period}`, () => load.equity(period))
   const months = useData(`months/${period}`, () => load.months(period))
@@ -53,7 +93,14 @@ export function Results({ period }: { period: Period }) {
     <Section
       id="results"
       title={plain ? plain.headline : "Results"}
-      intro={plain && <p>{plain.detail}</p>}
+      intro={
+        plain && (
+          <>
+            <p>{plain.detail}</p>
+            {other && <OtherYears period={other} onPeriod={onPeriod} />}
+          </>
+        )
+      }
       notes={
         s
           ? [

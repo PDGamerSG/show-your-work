@@ -10,6 +10,7 @@ import {
 import {
   calendar,
   lossNote,
+  otherResult,
   monthMark,
   niceTicks,
   plainResult,
@@ -49,6 +50,15 @@ describe("plain result", () => {
     )
     expect(plainResult(summary({ total_return: null })).headline).toBe(
       "There is no result."
+    )
+  })
+
+  it("says the other period's result, good or bad", () => {
+    expect(otherResult(summary({ total_return: -0.073 }))).toBe(
+      "it lost 7.3% after costs."
+    )
+    expect(otherResult(summary({ total_return: 0.124 }))).toBe(
+      "it made 12.4% after costs."
     )
   })
 

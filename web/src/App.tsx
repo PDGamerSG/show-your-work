@@ -107,7 +107,11 @@ function Book({ index }: { index: Index }) {
         <Lineup period={period} />
         <OneDay period={period} onFollow={setFollowed} />
         <OneTrade period={period} followed={followed} onFollow={setFollowed} />
-        <Results period={period} />
+        <Results
+          period={period}
+          other={index.periods.find((p) => p !== period)}
+          onPeriod={setPeriod}
+        />
         <Money period={period} />
         <Dollar period={period} />
         <Factors period={period} />

@@ -21,7 +21,7 @@ from showwork.evidence import (
     subsets,
     verdict,
 )
-from showwork.rules import load_rules, with_changes
+from showwork.rules import ROOT, load_rules, with_changes
 from showwork.types import FACTORS, Votes
 
 
@@ -219,3 +219,15 @@ def test_one_and_four_workers_give_identical_results(case):
     serial = study(*case, replay=tiny_replay, workers=1)
     parallel = study(*case, replay=tiny_replay, workers=4)
     assert serial == parallel
+
+
+def test_synthetic_noise_and_a_vote_that_sees_the_future(monkeypatch):
+    monkeypatch.syspath_prepend(ROOT)
+    from tools.check_evidence import calibrate
+
+    rules = with_changes(load_rules(), **{"evidence.min_shift": 10, "evidence.fakes": 99})
+    passed, positive, best = calibrate(100, 160, rules)
+    # At 5% the standard error over 100 runs is about two percentage points.
+    assert 0 < passed <= 11
+    assert 30 <= positive <= 70
+    assert best >= 95

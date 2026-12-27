@@ -125,6 +125,22 @@ export interface Lineup {
   all_fakes: Num[]
 }
 
+/** How much of the book is one bet on the dollar. Shares are null when nothing was held. */
+export interface Dollar {
+  share: Num
+  low: Num
+  high: Num
+  random_share: Num
+  random_low: Num
+  random_high: Num
+  random_tries: number
+  random_as_high: Num
+  by_count: { positions: number; days: number; share: number }[]
+  days_held: number
+  all_jump_loss: number
+  all_jump_date: string | null
+}
+
 export interface Days {
   dates: string[]
   featured: { date: string; currency: string; title: string; note: string }[]

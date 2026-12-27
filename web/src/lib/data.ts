@@ -11,6 +11,7 @@ import type {
   Money,
   Month,
   Period,
+  Story,
   Summary,
   Year,
 } from "./types"
@@ -157,6 +158,11 @@ export const load = {
       has("answer", "bridge", "factors", "system", "rules", "storms")
     ),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),
+  stories: (p: Period) =>
+    once<Story[]>(
+      `${p}/stories.json`,
+      listOf(has("id", "title", "steps", "bill", "lesson", "dates", "prices"))
+    ),
   year: (p: Period, year: string) =>
     once<Year>(`${p}/days/${year}.json`, isObject),
 }

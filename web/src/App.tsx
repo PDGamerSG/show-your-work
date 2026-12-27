@@ -10,6 +10,7 @@ import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
 import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
+import { OneTrade } from "@/components/story"
 import { Skeleton } from "@/components/ui/skeleton"
 import { load } from "@/lib/data"
 import type { Index, Period } from "@/lib/types"
@@ -17,6 +18,7 @@ import { useData } from "@/lib/use-data"
 
 const LINKS = [
   ["day", "One day"],
+  ["trade", "One trade"],
   ["results", "Results"],
   ["money", "Money"],
   ["factors", "Factors"],
@@ -68,6 +70,7 @@ function Book({ index }: { index: Index }) {
   const [period, setPeriod] = useState<Period | undefined>(() =>
     index.periods.includes(index.default) ? index.default : index.periods[0]
   )
+  const [followed, setFollowed] = useState<string | null>(null)
   if (!period) {
     return (
       <main className="py-20">
@@ -102,7 +105,8 @@ function Book({ index }: { index: Index }) {
       </header>
       <main>
         <Lineup period={period} />
-        <OneDay period={period} />
+        <OneDay period={period} onFollow={setFollowed} />
+        <OneTrade period={period} followed={followed} onFollow={setFollowed} />
         <Results period={period} />
         <Money period={period} />
         <Dollar period={period} />

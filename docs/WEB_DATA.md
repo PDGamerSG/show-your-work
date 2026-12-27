@@ -138,9 +138,9 @@ Up to three trades, told from start to finish. The rules below pick them, never 
   "net_pnl": -6382.46, "planned_loss": 2381.71,
   "lesson": "A stop line tells us when to get out. It does not promise the price.",
   "per": 1, "entry": 1.474041, "stop": 1.415834, "exit": 1.318705,
-  "dates": ["2016-05-20"], "prices": [1.4602]}]
+  "dates": ["2016-05-23"], "prices": [1.448162]}]
 ```
-There are always seven steps: why, the plan, the order, while we held it, why we closed it, the bill, plan and result. The four `bill` lines add up to `net_pnl` to the cent. Each line is rounded by itself, and the price line takes any cent left over. Prices are dollars for `per` units: 100 for the yen, 1 for the others. The line starts 20 fixings before the decision and ends at the exit. A day without a price is `null`. Money in the story is what one trade made or lost, not a share.
+There are always seven steps: why, the plan and what could go wrong, the order, while we held it, why we closed it, the bill, plan and result. The four `bill` lines add up to `net_pnl` to the cent. Each line is rounded by itself, and the price line takes any cent left over. Prices are dollars for `per` units: 100 for the yen, 1 for the others. The line starts 20 fixings before the decision and ends at the exit. A day without a price is `null`. Money in the story is what one trade made or lost, not a share.
 
 The `lesson` is the first of these that is true for the trade:
 

@@ -226,6 +226,32 @@ export interface Day {
 
 export type Year = Record<string, Day>
 
+export interface Story {
+  picked: string
+  why_picked: string
+  id: string
+  title: string
+  currency: string
+  side: "BUY" | "SELL"
+  decided: string
+  opened: string
+  closed: string
+  votes: number[]
+  readings: string[]
+  steps: { title: string; text: string }[]
+  bill: { name: string; amount: number }[]
+  net_pnl: number
+  planned_loss: number
+  lesson: string
+  /** Prices are dollars for this many units: 100 for the yen, 1 for the others. */
+  per: number
+  entry: number
+  stop: number
+  exit: number
+  dates: string[]
+  prices: Num[]
+}
+
 export interface Drill {
   id: string
   title: string

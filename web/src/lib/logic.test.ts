@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { nearestFixing, outcome, splitSentence } from "./day"
+import {
+  gateText,
+  nearestFixing,
+  outcome,
+  sizeText,
+  splitSentence,
+  storyOn,
+} from "./day"
 import {
   calendar,
   lossNote,
@@ -9,7 +16,7 @@ import {
   versusSimple,
   yearTicks,
 } from "./results"
-import type { DayDecision, Summary } from "./types"
+import type { DayDecision, Story, Summary } from "./types"
 
 const summary = (change: Partial<Summary>) =>
   ({
@@ -132,6 +139,39 @@ describe("one day", () => {
     expect(nearestFixing(dates, "2015-01-19")).toBe("2015-01-19")
     expect(nearestFixing(dates, "2000-01-01")).toBe("2015-01-15")
     expect(nearestFixing([], "2015-01-18")).toBeNull()
+  })
+
+  it("does not say there was no position while one is closing", () => {
+    const closing = {
+      currency: "GBP",
+      action: "STAY OUT",
+      order: "close",
+      next_20: 0.02,
+    } as DayDecision
+    expect(outcome(closing).note).toContain("was closing its position")
+    expect(outcome({ ...closing, order: "none" }).note).toContain("no position")
+    expect(gateText("DRAWDOWN_PAUSE", "close")).toContain("Closing")
+    expect(gateText("DRAWDOWN_PAUSE", "none")).toContain("Refused")
+  })
+
+  it("names what set the size", () => {
+    const cut = { gate: "CUT_TO_FIT", size_limit: "planned loss" }
+    expect(sizeText(cut as DayDecision)).not.toContain("planned loss")
+    expect(sizeText({ ...cut, gate: "OK" } as DayDecision)).toContain(
+      "set by the planned loss"
+    )
+  })
+
+  it("finds the trade from its decision until the day before it closed", () => {
+    const story = {
+      currency: "GBP",
+      decided: "2016-06-20",
+      closed: "2016-06-27",
+    } as Story
+    expect(storyOn([story], "2016-06-20", "GBP")).toBe(story)
+    expect(storyOn([story], "2016-06-24", "GBP")).toBe(story)
+    expect(storyOn([story], "2016-06-27", "GBP")).toBeUndefined()
+    expect(storyOn([story], "2016-06-20", "EUR")).toBeUndefined()
   })
 
   it("splits the answer from its reason without breaking on decimals", () => {

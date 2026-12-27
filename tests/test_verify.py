@@ -190,15 +190,12 @@ def test_nothing_to_check_yet(expected, tmp_path):
         differences(expected, tmp_path / "none")
 
 
-def test_the_final_period_needs_an_intact_freeze_even_after_the_receipt(monkeypatch, tmp_path):
-    receipt = tmp_path / "final_receipt.json"
-    receipt.write_text("{}")
-
+def test_the_final_period_needs_an_intact_freeze_even_after_the_receipt(monkeypatch):
     def changed(_root):
         raise RuntimeError("Files changed since the freeze")
 
-    monkeypatch.setattr(study, "RECEIPT", receipt)
-    monkeypatch.setattr(study, "check_freeze", changed)
-    monkeypatch.setattr(study, "load_market", lambda *args, **options: pytest.fail("It opened."))
+    monkeypatch.setattr(study, "final_is_done", lambda root: True)
+    monkeypatch.setattr(data, "check_freeze", changed)
+    monkeypatch.setattr(data, "_verify", lambda folder: pytest.fail("It opened."))
     with pytest.raises(RuntimeError, match="since the freeze"):
         study.replay_period(RULES, "final")

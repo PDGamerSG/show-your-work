@@ -450,7 +450,7 @@ def tell(replay: Replay, trade: Trade, rules: dict) -> dict:
         "readings": case.readings,
         "steps": [
             {"title": f"Why we {did}", "text": why(case)},
-            {"title": "The plan", "text": plan(case)},
+            {"title": "The plan, and what could go wrong", "text": plan(case)},
             {"title": "The order", "text": filled(case)},
             {"title": "While we held it", "text": held(case)},
             {"title": "Why we closed it", "text": closed(case)},

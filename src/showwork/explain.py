@@ -1,6 +1,6 @@
 """Plain descriptions of the readings, the decision and the nearest change of mind."""
 
-from math import isfinite
+from math import expm1, isfinite
 
 from showwork.types import FACTORS, Action, Decision, Gate, Order
 
@@ -48,11 +48,14 @@ def reading_text(factor: str, reading: float, vote: int) -> str:
         if reading == 0:
             return "At its five-year average"
         side = "above" if reading > 0 else "below"
-        return f"{abs(reading):.2%} {side} its five-year average after inflation"
+        gap = expm1(reading)  # the vote uses a log gap, people read ordinary percentages
+        return f"{abs(gap):.2%} {side} its five-year average after inflation"
     if factor == "storm":
-        return f"Moves are {reading:.2f} times normal"
+        # The line is 1.5, so a plain "1.50" would hide which side the reading is on.
+        digits = 4 if round(reading, 2) == 1.5 else 2
+        return f"Moves are {reading:.{digits}f} times normal"
     change = {1: " and has since risen", -1: " and has since fallen", 0: ""}
-    return f"Four reports ago, the net position ranked at {reading:.0%}{change[vote]}"
+    return f"Four reports ago, the net position ranked at {reading:.1%}{change[vote]}"
 
 
 def _tally(votes):
@@ -75,14 +78,32 @@ def sentence(decision: Decision, readings, rules: dict) -> str:
     """Summarise the recorded votes. The individual readings are shown alongside this."""
     verb = "STAY OUT of" if decision.action == Action.STAY_OUT else decision.action
     result = f"{verb} the {NAMES[decision.currency]}. {_tally(decision.votes)}"
-    if decision.gate != Gate.OK:
-        return f"{result} {RISK[decision.gate]}"
-    if decision.order in (Order.HOLD, Order.RESIZE):
-        return f"{result} The vote still backs the open position."
-    if decision.order == Order.CLOSE:
-        return f"{result} The vote no longer backs the open position."
-    needed = rules["decision"]["enter_votes"]
-    return f"{result} We need a net {NUMBERS[needed]} to open a position."
+    return f"{result} {_because(decision, rules)}"
+
+
+def _because(decision, rules):
+    """The one thing that settled it: the risk check, the open position or the votes."""
+    order, gate = decision.order, decision.gate
+    if order == Order.CLOSE:
+        if gate == Gate.STOP_LOSS:
+            return RISK[gate]
+        if gate in (Gate.RETIRED, Gate.DRAWDOWN_PAUSE):
+            return f"{RISK[gate]} We must close the open position."
+        closing = "The vote no longer backs the open position, so we close it."
+        return closing if gate == Gate.OK else f"{closing} {RISK[gate]}"
+    if order == Order.RESIZE:
+        return (
+            "The vote still backs the open position. We halve it, because the balance has fallen "
+            "too far from its best."
+        )
+    if order == Order.HOLD:
+        return "The vote still backs the open position."
+    if gate != Gate.OK:
+        return RISK[gate]
+    needed = NUMBERS[rules["decision"]["enter_votes"]]
+    if order == Order.OPEN:
+        return f"That reaches the net {needed} we need to open a position."
+    return f"We need a net {needed} to open a position."
 
 
 def _changes(votes, target):

@@ -13,6 +13,7 @@ from showwork.data import (
     PRICES,
     _crowd_readings,
     _rows,
+    bad_quote,
     load_market,
 )
 from showwork.factors import cast_votes
@@ -79,7 +80,7 @@ def sample(tmp_path):
 2010-05-31,2,100,2,2,2,2,2,2,2
 2010-05-28,2,100,2,2,2,2,2,2,2
 2010-05-27,1,100,2,2,2,2,2,2,2
-2010-05-26,3,100,2,2,2,2,2,2,2
+2010-05-26,1,100,2,2,2,2,2,2,2
 2010-05-25,1,100,2,2,2,2,2,2,2
 2010-05-24,1,100,2,2,2,2,2,2,2
 """,
@@ -231,3 +232,77 @@ def test_crowd_history_must_be_nearly_unbroken(missing_weeks, known):
     reports = [(start + timedelta(weeks=w),) * 2 + (w / 10,) for w in weeks]
     _, (_, rank, _) = _crowd_readings(reports, history=4, leaving=0)[-1]
     assert np.isfinite(rank) == known
+
+
+@pytest.mark.parametrize(
+    "quotes, jump, found",
+    [
+        ([1.25, 1.25, 0.80, 1.26], 0.08, 2),  # upside down for a day
+        ([1.25, 0.80, 0.80, 0.81], 0.08, 1),  # upside down from here on
+        ([1.25, 0.80], 0.08, 1),  # upside down on the last day of the file
+        ([1.06, 0.943, 1.06], 0.08, 1),  # close to 1.00, but back the next day
+        ([130, 13, 131], 0.08, 1),  # decimal point in the wrong place
+        ([9.5, 130, 9.5], 0.10, 1),  # another currency's column
+        ([0.0077, 131, 130], 0.08, 1),  # the first quote was the bad one
+        ([130] * 5, 0.08, None),
+    ],
+)
+def test_impossible_quotes_are_found(quotes, jump, found):
+    assert bad_quote(quotes, jump) == found
+
+
+@pytest.mark.parametrize(
+    "quotes, jump",
+    [
+        # The real fixings around two shocks, against half of the franc's and pound's jump,
+        # so that the day does count as a large move and only the second test can save it.
+        ([1.2010, 1.2010, 1.0280, 1.0128, 1.0120], 0.085),
+        ([0.76793, 0.76595, 0.80750, 0.83400, 0.82720], 0.04),
+        ([1.10, 0.70, 0.71], 0.08),  # a collapse that stays
+        ([10.0, 11.5, 10.6], 0.10),  # a shock that is more than half undone the next day
+        ([1.04, 0.955, 0.95], 0.08),  # a real 8% fall that lands on 1 / 1.04 by chance
+        ([1.25, 1.80], 0.08),  # a large move on the last day: no proof, so no alarm
+        ([1.25], 0.08),
+        ([], 0.08),
+    ],
+)
+def test_real_shocks_are_left_alone(quotes, jump):
+    assert bad_quote(quotes, jump) is None
+
+
+def test_random_shocks_that_stay_or_half_return_never_raise_an_alarm():
+    rng = np.random.default_rng(4)
+    for start, jump in [(1.02, 0.08), (1.25, 0.08), (0.95, 0.17), (130.0, 0.08), (10.0, 0.10)]:
+        for _ in range(2000):
+            shock = rng.choice([-1, 1]) * rng.uniform(jump, 1.5 * jump)
+            returned = rng.uniform(0, 0.6)
+            after = start * np.exp([shock, shock * (1 - returned)])
+            assert bad_quote([start, *after], jump) is None
+
+
+def change_quote(folder, day, column, change):
+    path = folder / "raw" / PRICES
+    with path.open() as file:
+        rows = list(csv.DictReader(file))
+    for row in rows:
+        if row["Date"] == day:
+            row[column] = str(change(float(row[column])))
+    with path.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=rows[0])
+        writer.writeheader()
+        writer.writerows(rows)
+    write_manifest(folder)
+
+
+@pytest.mark.parametrize("column", ["USD", "JPY", "NOK"])
+def test_the_loader_stops_on_one_upside_down_quote(sample, column):
+    change_quote(sample, "2010-06-01", column, lambda quote: 1 / quote)
+    with pytest.raises(ValueError, match=f"The {column} quote on 2010-06-01 looks wrong"):
+        load_market(load_rules(), folder=sample)
+
+
+def test_the_loader_compares_across_a_missing_quote(sample):
+    change_quote(sample, "2010-05-27", "JPY", lambda quote: "N/A")
+    change_quote(sample, "2010-05-26", "JPY", lambda quote: 1 / quote)
+    with pytest.raises(ValueError, match="The JPY quote on 2010-05-26"):
+        load_market(load_rules(), folder=sample)

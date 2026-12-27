@@ -19,6 +19,7 @@ DEPOSIT = "ecb_deposit_facility_daily.csv"
 CPI = "bis_cpi_monthly_g10.csv"
 POSITIONS = "cftc_cot_fx_futures_weekly.csv"
 ALL_CODES = ("USD", *CURRENCIES)
+QUOTED = ("USD", *CURRENCIES[1:])  # the euro has no column, because prices are for one euro
 
 
 def _verify(folder):
@@ -47,21 +48,67 @@ def _quote(row, code):
     return value
 
 
-def _prices(raw, start, end):
-    prices = {}
+def _apart(a, b):
+    """How far apart two prices are, as a share. The same number whichever comes first."""
+    return max(a / b, b / a) - 1
+
+
+def bad_quote(quotes: list[float], jump: float) -> int | None:
+    """Find a quote that cannot be a real price, or None if there is none.
+
+    A large move alone proves nothing: real shocks happen, and the price then stays near
+    its new level. So a quote is bad only if it moved more than `jump` and either
+    - the next quote is back about where the price was before, or
+    - it is upside down: about 1 divided by the quote before it. This needs a move of twice
+      the jump, because near 1.00 a real fall can land on the upside-down price by chance.
+    "About" is a quarter of the jump.
+    """
+    about = jump / 4
+    for i in range(1, len(quotes)):
+        before, quote, after = quotes[i - 1], quotes[i], quotes[i + 1 : i + 2]
+        move = _apart(before, quote)
+        if move <= jump:
+            continue
+        came_back = bool(after) and _apart(before, after[0]) <= about
+        upside_down = move > 2 * jump and _apart(1 / before, quote) <= about
+        if came_back or upside_down:
+            return i
+    return None
+
+
+def _check_quotes(dates, quotes, stress_gap):
+    """Stop on an impossible quote. The file counts units for one euro, in every column.
+
+    Nothing is corrected or skipped, so this can end a run but never change a trade.
+    """
+    for j, code in enumerate(QUOTED):
+        known = [(day, row[j]) for day, row in zip(dates, quotes, strict=True) if row[j] > 0]
+        # The dollar column is the price of the euro, so it uses the euro's stress jump.
+        i = bad_quote([quote for _, quote in known], stress_gap["EUR" if code == "USD" else code])
+        if i is not None:
+            day, quote = known[i]
+            raise ValueError(
+                f"The {code} quote on {day} looks wrong: {quote:g} after {known[i - 1][1]:g}. "
+                "Compare it with the ECB's website before going on."
+            )
+
+
+def _prices(raw, start, end, stress_gap):
+    quotes = {}
     for row in _rows(raw / PRICES, "Date", end):
         day = date.fromisoformat(row["Date"])
         if day < start:
             continue
-        if day in prices:
+        if day in quotes:
             raise ValueError(f"Duplicate fixing on {day}")
-        # Keep the fixing. A missing dollar quote makes every cross unavailable.
-        usd = _quote(row, "USD")
-        prices[day] = [usd if c == "EUR" else usd / _quote(row, c) for c in CURRENCIES]
-    if not prices:
+        quotes[day] = [_quote(row, code) for code in QUOTED]
+    if not quotes:
         raise ValueError(f"No ECB fixings between {start} and {end}")
-    dates = tuple(sorted(prices))
-    return dates, np.array([prices[d] for d in dates])
+    dates = tuple(sorted(quotes))
+    rows = [quotes[day] for day in dates]
+    _check_quotes(dates, rows, stress_gap)
+    # Keep the fixing. A missing dollar quote makes every cross unavailable.
+    return dates, np.array([[usd, *(usd / other for other in others)] for usd, *others in rows])
 
 
 def _latest(dates, observations, *, strict=False):
@@ -192,7 +239,7 @@ def load_market(rules: dict, *, final: bool = False, folder: Path = ROOT / "data
     raw = folder / "raw"
     periods = rules["periods"]
     end = periods["final_end" if final else "development_end"]
-    dates, price = _prices(raw, periods["warmup_start"], end)
+    dates, price = _prices(raw, periods["warmup_start"], end, rules["sizing"]["stress_gap"])
     rate, usd_rate, rate_age = _rates(raw, dates)
     real_rate = _real_rates(raw, dates, price, rules["value"]["cpi_lag_months"])
     crowd, crowd_age, history, change = _crowd(raw, dates, rules["crowd"])

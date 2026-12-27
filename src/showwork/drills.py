@@ -4,11 +4,11 @@ import json
 from dataclasses import replace
 from datetime import date
 from hashlib import sha256
-from itertools import pairwise
 
 import numpy as np
 
 from .audit import BooksDoNotBalance, check_books
+from .data import bad_quote
 from .engine import run
 from .rules import with_changes
 from .types import CURRENCIES, FACTORS, Gate, Market, Votes
@@ -60,19 +60,11 @@ def _knight(rules):
     }
 
 
-def _jump(prices, limit):
-    for previous, current in pairwise(prices):
-        change = current / previous - 1
-        if abs(change) > limit:
-            return change
-    return None
-
-
 def _swapped_quote(rules):
     quotes = [1.25] * 5
     quotes[3] = 1 / quotes[3]
     _, unchecked = _example(rules, quotes)
-    change = _jump(quotes, rules["sizing"]["stress_gap"]["EUR"])
+    found = bad_quote(quotes, rules["sizing"]["stress_gap"]["EUR"])  # the loader's own check
     loss = -unchecked.price_pnl[2]
     return {
         "id": "swapped_quote",
@@ -82,12 +74,12 @@ def _swapped_quote(rules):
         "injected": "One euro price reads 0.80 dollars instead of 1.25.",
         "without_control": f"The price alone shows a one-day loss of ${loss:,.2f}.",
         "with_control": (
-            f"The data check flags a {change:+.0%} move for review."
-            if change is not None
+            f"The loader stops before any trade: {quotes[found]:.2f} is 1.25 upside down."
+            if found is not None
             else "The price went through."
         ),
-        "caught_by": "A one-day move larger than the euro stress jump",
-        "passed": bool(change is not None and loss > 0),
+        "caught_by": "A price check that runs each time the files are loaded",
+        "passed": bool(found == 3 and loss > 0),
     }
 
 

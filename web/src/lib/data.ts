@@ -150,6 +150,7 @@ export const load = {
     once<Dollar>(
       `${p}/dollar.json`,
       has("share", "random_share", "by_count", "all_jump_loss")
+    ),
   money: (p: Period) =>
     once<Money>(
       `${p}/money.json`,

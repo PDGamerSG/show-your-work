@@ -68,6 +68,7 @@ The simple choices use the same size rules, stops and costs, without the account
 Gains are yearly. The gain from having a factor can mislead, because any extra vote changes how often two votes agree. The fakes have the same votes on the wrong dates, so beating them is the fairer test. A gain that comes mostly from one year is one event, not a habit. Over 100% means the other years lost money together.
 
 Next step is a label, written after the development result: Advance needs "Better than luck" and a fair share above zero. Retire needs "No better than luck" and a fair share of zero or less. Everything else is Watch. It never changes a trade.
+
 ## Where did the money go?
 
 The trades lost $10,232 before charges. Charges took $62,725, so $72,958 was lost in all. Price moves lost $46,650 and interest brought in $36,418.

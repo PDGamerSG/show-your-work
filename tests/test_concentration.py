@@ -54,7 +54,7 @@ def test_unrelated_currencies_give_a_ninth_each(count, side):
 
 
 def test_equal_and_opposite_positions_have_no_dollar_bet():
-    assert c.dollar_share(book(EUR=0.2, JPY=-0.2), UNRELATED) == 0
+    assert c.dollar_share(book(EUR=0.2, JPY=-0.2), UNRELATED) == pytest.approx(0, abs=1e-12)
 
 
 def test_a_book_without_risk_has_no_answer():

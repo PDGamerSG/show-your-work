@@ -57,6 +57,17 @@ def test_carry_gap_in_percentage_points_and_strict_cutoffs():
     )
 
 
+def test_decimal_roundoff_cannot_push_an_exact_gap_over_the_cutoff():
+    market = example(2)
+    market.usd_rate[:] = [0.60, 1.10]
+    market.rate[:, 0] = [1.10, 0.60]
+    market.real_rate[:, 0] = [0.20, 0.10]
+    market.real_rate[:, 1] = [-0.20, -0.10]
+    votes = cast_votes(market, with_changes(load_rules(), **{"value.window": 2}))
+    np.testing.assert_array_equal(votes.vote[:, 0, CARRY], [0, 0])
+    np.testing.assert_array_equal(votes.vote[1, :2, VALUE], [0, 0])
+
+
 def test_value_includes_today_and_waits_for_a_complete_window():
     market = example(4)
     market.real_rate[:, 0] = [np.nan, 0, 0, -0.12]

@@ -32,19 +32,24 @@ def _trend(market, rules):
     return vote, np.where(complete, vote * np.maximum(up, down), np.nan)
 
 
+def _above(values, cutoff):
+    # Ignore rounding noise at a strict boundary, such as 1.10 - 0.60 = 0.5000000000000001.
+    return values - cutoff > np.finfo(float).eps
+
+
 def _carry(market, rules):
     gap = market.rate - market.usd_rate[:, None]
     fresh = market.rate_age <= rules["decision"]["max_stale_days"]
     reading = np.where(fresh, gap, np.nan)
     limit = rules["carry"]["min_gap_pct"]
-    return np.where(reading > limit, 1, np.where(reading < -limit, -1, 0)), reading
+    return np.where(_above(reading, limit), 1, np.where(_above(-reading, limit), -1, 0)), reading
 
 
 def _value(market, rules):
     real = market.real_rate
     gap = real - _mean(real, rules["value"]["window"])
     limit = rules["value"]["min_gap"]
-    return np.where(gap < -limit, 1, np.where(gap > limit, -1, 0)), gap
+    return np.where(_above(-gap, limit), 1, np.where(_above(gap, limit), -1, 0)), gap
 
 
 def _storm(market, rules, carry):
@@ -55,7 +60,7 @@ def _storm(market, rules, carry):
     ratio = np.full(len(market.dates), np.nan)
     np.divide(short, long, out=ratio[1:], where=long > 0)
     reading = np.broadcast_to(ratio[:, None], market.price.shape)
-    return np.where(reading > settings["ratio"], -carry, 0), reading
+    return np.where(_above(reading, settings["ratio"]), -carry, 0), reading
 
 
 def _crowd(market, rules):
@@ -67,8 +72,8 @@ def _crowd(market, rules):
             valid[:, j] = False
     rank = np.where(valid, market.crowd_history, np.nan)
     extreme = rules["crowd"]["extreme_pct"]
-    buy = (rank < 1 - extreme) & (change > 0)
-    sell = (rank > extreme) & (change < 0)
+    buy = _above(1 - rank, extreme) & (change > 0)
+    sell = _above(rank, extreme) & (change < 0)
     return np.where(buy, 1, np.where(sell, -1, 0)), rank
 
 

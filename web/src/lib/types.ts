@@ -49,6 +49,11 @@ export interface Summary {
   months: number
   months_hit: number
   worst_trade_loss: Num
+  worst_loss_against_plan: Num
+  average_exposure?: Num
+  hold_all_exposure?: Num
+  half_size_share?: Num
+  reading?: string[]
   planned_trade_loss: Num
   stress_trade_loss: Num
   cost_check: { multiple: number; total_return: Num }[]
@@ -91,6 +96,25 @@ export interface Factor {
   best_year_share?: Num
   votes_cast: Num
   verdict: string
+  next_step?: string
+}
+
+export interface Fan {
+  low: number[]
+  high: number[]
+}
+
+/** What the final test can say, fixed from the development years. */
+export interface Envelope {
+  fans: { years: number[]; no_skill: Fan; on_target: Fan }
+  misreadings: {
+    world: string
+    made_money: number
+    cannot_tell: number
+    target_ruled_out: number
+  }[]
+  /** The final path. Null until the final test has run. */
+  system: number[] | null
 }
 
 export interface Lineup {

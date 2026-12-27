@@ -6,6 +6,7 @@ saw the data earlier.
 """
 
 import json
+import platform
 import subprocess
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -39,9 +40,10 @@ def _write(path, record):
 
 
 def _inputs(root):
-    paths = [root / "rules.toml", root / "data/manifest.json"]
+    names = ("rules.toml", "data/manifest.json", "docs/PREREGISTRATION.md", "uv.lock")
+    paths = [root / name for name in names]
     paths.extend(sorted((root / "src/showwork").glob("*.py")))
-    return {str(p.relative_to(root)): fingerprint(p) for p in paths if p.is_file()}
+    return {p.relative_to(root).as_posix(): fingerprint(p) for p in paths if p.is_file()}
 
 
 def _check_data(root):
@@ -96,32 +98,55 @@ def check(root: Path) -> dict:
     return record
 
 
-def record_final(root: Path, outputs: Iterable[Path], *, reason: str = "") -> dict:
-    """Append a run to final_receipt.json. Keep the old hashes and every reason."""
-    frozen = check(root)
+def _read_receipt(root):
     path = root / "final_receipt.json"
-    receipt = {"runs": []}
-    if path.exists():
-        if not reason.strip():
-            raise FileExistsError("final_receipt.json exists. Give a written reason to rerun.")
-        receipt = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
-            raise ValueError("Invalid final_receipt.json. Cannot append the run.")
+    if not path.exists():
+        return {"runs": []}
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(receipt, dict) or not isinstance(receipt.get("runs"), list):
+        raise ValueError("Invalid final_receipt.json. Cannot add a run.")
+    return receipt
+
+
+def start_final(root: Path, *, reason: str = "") -> dict:
+    """Note the run before any final data is read, so a stopped run still leaves a mark."""
+    frozen = check(root)
+    receipt = _read_receipt(root)
+    if receipt["runs"] and not reason.strip():
+        raise FileExistsError(
+            "The final test has already been started. Give a written reason to run it again."
+        )
+    receipt["runs"].append(
+        {
+            "started": datetime.now(UTC).isoformat(),
+            "finished": None,
+            "commit": frozen["commit"],
+            "freeze_sha256": fingerprint(root / "freeze.json"),
+            "python": platform.python_version(),
+            "system": platform.system(),
+            "reason": reason.strip(),
+            "outputs": {},
+        }
+    )
+    _write(root / "final_receipt.json", receipt)
+    return receipt
+
+
+def finish_final(root: Path, outputs: Iterable[Path]) -> dict:
+    """Add the time and the fingerprints of everything the run wrote."""
+    receipt = _read_receipt(root)
+    if not receipt["runs"] or receipt["runs"][-1]["finished"]:
+        raise ValueError("No final run is waiting to be finished.")
     hashes = {}
     for output in outputs:
         file = (root / output).resolve()
-        name = str(file.relative_to(root.resolve()))
-        hashes[name] = fingerprint(file)
+        hashes[file.relative_to(root.resolve()).as_posix()] = fingerprint(file)
     if not hashes:
         raise ValueError("List at least one output file for the final receipt.")
-    receipt["runs"].append(
-        {
-            "time": datetime.now(UTC).isoformat(),
-            "commit": frozen["commit"],
-            "freeze_sha256": fingerprint(root / "freeze.json"),
-            "outputs": hashes,
-            "reason": reason.strip(),
-        }
-    )
-    _write(path, receipt)
+    receipt["runs"][-1] |= {"finished": datetime.now(UTC).isoformat(), "outputs": hashes}
+    _write(root / "final_receipt.json", receipt)
     return receipt
+
+
+def final_is_done(root: Path) -> bool:
+    return any(run["finished"] for run in _read_receipt(root)["runs"])

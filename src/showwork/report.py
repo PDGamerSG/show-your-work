@@ -36,6 +36,27 @@ def best_year(factor: dict) -> str:
     return "no gain" if part is None else f"{part:.0%} ({factor['best_year']})"
 
 
+def number(value: float | None) -> str:
+    return "none" if value is None else f"{value:.2f}"
+
+
+def reading_section(study: Study, facts: dict) -> str:
+    """The final result in the words agreed beforehand, or what those words will be."""
+    if study.period == "final":
+        return "## Read the way we promised\n\n" + " ".join(facts["reading"])
+    rows = [
+        [row["world"], share(row["made_money"]), share(row["cannot_tell"]),
+         share(row["target_ruled_out"])]
+        for row in study.envelope["misreadings"]
+    ]  # fmt: skip
+    return (
+        "## What the final test will be able to say\n\nIf the final years swing as much as these "
+        "did, this is how often each sentence would appear.\n\n"
+        + table(["If the system really has", "\"It made money\"", "\"We can't tell\"",
+                 "\"The target is ruled out\""], rows)
+    )  # fmt: skip
+
+
 def headline(facts: dict) -> str:
     result = facts["total_return"]
     verb = "made" if result > 0 else "lost"
@@ -55,6 +76,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
         f"# {title}: {study.start} to {study.end}",
         headline(facts),
         "Written by `showwork`. Returns are above cash, from a starting balance of $1,000,000.",
+        reading_section(study, facts),
         "## Claims made before looking",
         table(
             ["#", "Claim", "Result", "Detail"],
@@ -95,7 +117,14 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                 ["Yearly swing (volatility)", f"{facts['yearly_volatility']:.1%}", "no target"],
                 ["Sharpe ratio", f"{facts['sharpe']:.2f}", "no target"],
                 ["Trading costs", dollars(facts["costs"]), "included"],
-                ["Financing", dollars(facts["financing"]), "included"],
+                ["Financing markup", dollars(facts["financing"]), "included"],
+                [
+                    "Average exposure",
+                    f"{facts['average_exposure']:.2f} times the balance",
+                    "at most 1.5",
+                ],
+                ["Days at half size or less", share(facts["half_size_share"]), "no target"],
+                ["Wins for each dollar lost", number(facts["profit_factor"]), "above 1.00"],
             ],
         ),
         "## Compared with simple choices",
@@ -109,7 +138,10 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                 ["Trend alone", percent(total_return(study.trend_only))],
             ],
         ),
-        "The simple choices use the same sizes, stops and costs, without the account pauses.",
+        "The simple choices use the same size rules, stops and costs, without the account pauses. "
+        f"They hold more: holding all nine averages {facts['hold_all_exposure']:.2f} times the "
+        f"balance, against {facts['average_exposure']:.2f} for this system. Losing less partly "
+        "means holding less.",
         "## Did each factor help?",
         table(
             [
@@ -121,6 +153,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                 "From its best year",
                 "Corrected p",
                 "Verdict",
+                "Next step",
             ],
             [
                 [
@@ -132,6 +165,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                     best_year(f),
                     f"{f['p_holm']:.3f}",
                     f["verdict"],
+                    f["next_step"],
                 ]
                 for f in study.evidence.factors
             ],
@@ -140,6 +174,9 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
         "changes how often two votes agree. The fakes have the same votes on the wrong dates, "
         "so beating them is the fairer test. A gain that comes mostly from one year is one event, "
         "not a habit. Over 100% means the other years lost money together.",
+        'Next step is a label, written after the development result: Advance needs "Better than '
+        'luck" and a fair share above zero. Retire needs "No better than luck" and a fair share '
+        "of zero or less. Everything else is Watch. It never changes a trade.",
         "## If trading cost more",
         table(
             ["Costs", "Total return"],
@@ -169,7 +206,7 @@ def write_report(study: Study, rules: dict, folder: Path = REPORTS) -> Path:
                 for y in metrics.yearly_table(result.dates, result)
             ],
         ),
-        "Interest is after financing.",
+        "Interest is after the financing markup.",
         "## Profit by month",
         month_grid(months),
     ]

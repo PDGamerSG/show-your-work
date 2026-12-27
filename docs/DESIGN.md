@@ -95,7 +95,7 @@ Verdict words for a factor, from the corrected fake rank `p`:
 
 ## Locked final test
 
-Data from 2017 onward stays closed while we build. The loader cuts it off unless a freeze file exists whose fingerprints match the rules, the data and the code. The final test then runs once and writes a receipt. See `docs/PREREGISTRATION.md`.
+Data from 2017 onward stays closed while we build. The loader refuses those years unless a freeze file exists whose fingerprints match the rules, the data, the code, the library versions and the predictions. A final run is noted in the receipt before it reads any locked data, so a run that stops halfway still leaves a mark. See `docs/PREREGISTRATION.md`.
 
 ## Code map
 
@@ -111,6 +111,7 @@ src/showwork/engine.py   Market + Votes + rules -> Result
 src/showwork/audit.py    second set of books
 src/showwork/explain.py  Decision -> plain sentence, and what would have changed it
 src/showwork/evidence.py removal, fakes, fair share, bootstrap
+src/showwork/envelope.py what the final result will mean, fixed in advance
 src/showwork/freeze.py   freeze file and final-test lock
 src/showwork/drills.py   famous failures, replayed on purpose
 src/showwork/metrics.py  returns, drawdowns, months
@@ -164,4 +165,7 @@ showwork web                refresh the page's index
 - The stress jump for the Swiss franc was set knowing what happened in January 2015.
 - Trading costs are judgement calls anchored on published spreads. The report repeats the test at 0, 2 and 3 times cost.
 - Moving a factor in time breaks its link with the other factors as well as with prices. The fake rank is strong evidence, not proof.
+- The 999 fakes overlap, so they are worth far fewer separate tries. For a factor as rare as Storm, luck passes the test about 12% of the time, not 5%.
+- The raw files reach December 2026 and have been in this repository from the start. The lock shows the order of events. It cannot prove that nobody looked.
+- The commit history was rewritten once, early on 28 December, to remove co-author lines from messages. No file changed.
 - Interest uses central-bank policy rates, not market forward prices.

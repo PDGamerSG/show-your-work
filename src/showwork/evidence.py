@@ -11,6 +11,7 @@ from math import comb
 
 import numpy as np
 
+from .envelope import next_step
 from .rules import with_changes
 from .types import FACTORS, Votes
 
@@ -80,6 +81,12 @@ def _engine(market, rules):
     from .engine import prepare, run
 
     return partial(run, prepared=prepare(market, rules))
+
+
+def lineup_picks(shifts) -> list[int]:
+    """Choose the fakes to draw: one from each fifth of the shifts, so no two look alike."""
+    groups = np.array_split(np.argsort(shifts), min(LINEUP_FAKES, len(shifts)))
+    return [int(group.min()) for group in groups]  # the first one drawn in each group
 
 
 def _play(market, votes, rules, start, end, *, factors=FACTORS, replay=None):
@@ -157,11 +164,10 @@ def _fake_batch(jobs, *, market, votes, rules, start, end, replay=None):
     rows = _rows(market, start, end)
     replay = replay or _engine(market, rules)
     results = []
-    for name, index, offset in jobs:
+    for name, index, offset, drawn in jobs:
         shifted = shift_votes(votes, FACTORS.index(name), offset, rows)
         result = _play(market, shifted, rules, start, end, replay=replay)
-        # The first five shuffled shifts were chosen before any results came in.
-        profit = _profit(result) if index < LINEUP_FAKES else None
+        profit = _profit(result) if drawn else None
         results.append((name, index, _yearly(result), profit))
     return results
 
@@ -189,7 +195,8 @@ def fakes(market, votes, rules, start, end, without, *, replay=None, workers=Non
     """
     rows = _rows(market, start, end)
     shifts = offsets(rows.stop - rows.start, rules)
-    jobs = [(name, i, shift) for name in without for i, shift in enumerate(shifts)]
+    picks = lineup_picks(shifts)
+    jobs = [(name, i, shift, i in picks) for name in without for i, shift in enumerate(shifts)]
     run = partial(
         _fake_batch, market=market, votes=votes, rules=rules, start=start, end=end, replay=replay
     )
@@ -202,7 +209,7 @@ def fakes(market, votes, rules, start, end, without, *, replay=None, workers=Non
         for name, index, value, profit in batch:
             lifts[name][index] = value
             if profit is not None:
-                daily[name][index] = profit
+                daily[name][picks.index(index)] = profit
     for name, base in without.items():
         lifts[name] -= _yearly(base)
         daily[name] -= _profit(base)
@@ -337,7 +344,8 @@ def _factor_rows(vote, values, singles, lifts, bounds, best):
                 "best_year": best[i][0],
                 "best_year_share": best[i][1],
                 "votes_cast": float(np.mean(vote[:, :, i] != 0)),
-                "verdict": verdict(corrected[i], real[name], median),
+                "verdict": (word := verdict(corrected[i], real[name], median)),
+                "next_step": next_step(word, shares[name]),
             }
         )
     return rows

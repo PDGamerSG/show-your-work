@@ -13,13 +13,11 @@ from showwork.engine import run
 from showwork.explain import nearest_flip, reading_text, sentence
 from showwork.export import export_index, export_period
 from showwork.factors import cast_votes
-from showwork.freeze import check, freeze, record_final
+from showwork.freeze import final_is_done, finish_final, freeze, start_final
 from showwork.report import write_report
 from showwork.rules import ROOT, load_rules
 from showwork.study import period_dates, run_study
 from showwork.types import CURRENCIES, FACTORS
-
-RECEIPT = ROOT / "final_receipt.json"
 
 
 def full_run(rules: dict, period: str) -> list:
@@ -40,23 +38,16 @@ def backtest(rules: dict, _args) -> None:
 
 
 def final(rules: dict, args) -> None:
-    check(ROOT)
-    if RECEIPT.exists() and not args.reason.strip():
-        raise FileExistsError(
-            "The final test has already run. To run it again, give a reason: --reason '...'"
-        )
-    files = full_run(rules, "final")
-    record_final(ROOT, files, reason=args.reason)
+    start_final(ROOT, reason=args.reason)
+    finish_final(ROOT, full_run(rules, "final"))
     export_index(rules)
-    print(f"Receipt: {RECEIPT.relative_to(ROOT)}")
+    print("Receipt: final_receipt.json")
 
 
 def explain(rules: dict, args) -> None:
     period = "development" if args.day <= rules["periods"]["development_end"] else "final"
-    if period == "final":
-        check(ROOT)
-        if not RECEIPT.exists():
-            raise PermissionError("Days after 2016 stay closed until the final test has run.")
+    if period == "final" and not final_is_done(ROOT):
+        raise PermissionError("Days after 2016 stay closed until the final test has run.")
     start, end = period_dates(rules, period)
     market = load_market(rules, final=period == "final")
     votes = cast_votes(market, rules)

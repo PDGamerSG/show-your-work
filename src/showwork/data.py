@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+from showwork.freeze import check as check_freeze
 from showwork.rules import ROOT, fingerprint
 from showwork.types import CURRENCIES, Market
 
@@ -185,6 +186,8 @@ def _crowd(raw, dates, rules):
 def load_market(rules: dict, *, final: bool = False, folder: Path = ROOT / "data") -> Market:
     """Include warmup, and cut off the raw observations before building any readings."""
     folder = Path(folder)
+    if final and folder == ROOT / "data":
+        check_freeze(ROOT)
     _verify(folder)
     raw = folder / "raw"
     periods = rules["periods"]

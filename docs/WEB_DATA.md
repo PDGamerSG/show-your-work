@@ -18,7 +18,9 @@
  "trades": 410, "wins": 190, "win_rate": 0.463, "average_win": 5200, "average_loss": -4100,
  "costs": 41000, "financing": 12000,
  "target_monthly": 0.0033, "months": 144, "months_hit": 60,
- "worst_trade_loss": 0.012, "planned_trade_loss": 0.005, "stress_trade_loss": 0.02,
+ "reading": ["We can't tell whether it makes money.", "The target is ruled out."],
+ "average_exposure": 0.29, "hold_all_exposure": 1.0, "half_size_share": 0.41, "profit_factor": 0.85,
+ "worst_loss_against_plan": 2.7, "worst_trade_loss": 0.012, "planned_trade_loss": 0.005, "stress_trade_loss": 0.02,
  "cost_check": [{"multiple": 0, "total_return": 0.08}, {"multiple": 1, "total_return": 0.034}, {"multiple": 2, "total_return": -0.01}, {"multiple": 3, "total_return": -0.05}],
  "claims": [{"id": 1, "claim": "The system makes money after costs", "passed": false, "detail": "..."}]}
 ```
@@ -29,6 +31,14 @@ The first day, then the last day of each week.
 {"dates": ["2005-01-07"], "system": [1000000], "hold_all": [1000000], "carry_only": [1000000], "trend_only": [1000000], "drawdown": [0.0]}
 ```
 `hold_all` is an equal, unskilled long position in all nine currencies. `carry_only` and `trend_only` use one factor with one vote enough to trade.
+
+## `envelope.json`
+What the final test can say, worked out from the development years only. Fans are added-up returns at each week. `system` is the real path at the same weeks, and `null` for the development period.
+```json
+{"fans": {"years": [0.02], "no_skill": {"low": [-0.01], "high": [0.01]}, "on_target": {"low": [-0.01], "high": [0.01]}},
+ "misreadings": [{"world": "no skill", "made_money": 0.02, "cannot_tell": 0.95, "target_ruled_out": 1.0}],
+ "system": null}
+```
 
 ## `months.json`
 ```json
@@ -42,7 +52,7 @@ The first day, then the last day of each week.
   "fair_share": 0.003, "alone": 0.001,
   "fakes_beaten": 871, "fakes": 999, "p_raw": 0.129, "p_holm": 0.52,
   "fake_median": 0.001, "fake_p95": 0.008,
-  "best_year": 2008, "best_year_share": 0.75, "votes_cast": 0.98, "verdict": "Can't tell"}]
+  "best_year": 2008, "best_year_share": 0.75, "votes_cast": 0.98, "verdict": "Can't tell", "next_step": "Watch"}]
 ```
 Lifts are yearly returns. `best_year_share` is the part of the gain that came from that one year, or `null` when there was no gain. `verdict` is `Better than luck`, `Can't tell` or `No better than luck`.
 

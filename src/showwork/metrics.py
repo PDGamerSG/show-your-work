@@ -63,7 +63,7 @@ def yearly_table(dates: Sequence[date], result: Result) -> list[dict]:
                 "interest": float(result.carry_pnl[rows].sum()),
                 "costs": float(result.costs[rows].sum()),
                 "return": float(last / previous - 1.0),
-                "largest_drawdown": float(drawdown(result.equity[rows[0] : rows[-1] + 1]).min()),
+                "largest_drawdown": float(drawdown(np.append(previous, result.equity[rows])).min()),
                 "trades_closed": sum(trade.closed.year == year for trade in result.trades),
             }
         )
@@ -81,6 +81,7 @@ def trade_summary(result: Result) -> dict:
         "win_rate": len(wins) / len(profits) if len(profits) else None,
         "average_win": float(wins.mean()) if len(wins) else None,
         "average_loss": float(losses.mean()) if len(losses) else None,
+        "profit_factor": float(wins.sum() / -losses.sum()) if losses.sum() < 0 else None,
     }
 
 

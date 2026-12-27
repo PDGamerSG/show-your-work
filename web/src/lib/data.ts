@@ -1,6 +1,7 @@
 import type {
   Days,
   Drill,
+  Envelope,
   Equity,
   Factor,
   Index,
@@ -127,6 +128,8 @@ export const load = {
       `${p}/equity.json`,
       has("dates", "system", "hold_all", "drawdown")
     ),
+  envelope: (p: Period) =>
+    once<Envelope>(`${p}/envelope.json`, has("fans", "misreadings", "system")),
   months: (p: Period) =>
     once<Month[]>(`${p}/months.json`, listOf(has("month", "return", "hit"))),
   factors: (p: Period) =>

@@ -5,9 +5,10 @@ from datetime import date, timedelta
 import numpy as np
 import pytest
 
-from showwork import cli, export, report, study
+from showwork import cli, data, export, metrics, report, study
 from showwork.engine import run
 from showwork.evidence import Evidence
+from showwork.freeze import NotFrozen
 from showwork.rules import load_rules
 from showwork.types import CURRENCIES, FACTORS, Market, Votes
 
@@ -30,7 +31,7 @@ def small_study():
     factors = [
         {"factor": f, "name": f.title(), "removal_lift": 0.001, "removal_low": -0.01,
          "removal_high": 0.01, "fair_share": 0.0, "fakes_beaten": 5, "fakes": 9, "p_holm": 1.0,
-         "best_year": 2012, "best_year_share": None,
+         "next_step": "Watch", "best_year": 2012, "best_year_share": None,
          "verdict": "Can't tell"}
         for f in FACTORS
     ]  # fmt: skip
@@ -44,7 +45,7 @@ def small_study():
     checks = [{"multiple": k, "total_return": 0.01 - k / 100} for k in range(4)]
     return study.Study(
         "development", dates[0], dates[-1], market, votes, result, result, result, result,
-        checks, -0.001, 0.001, evidence,
+        checks, -0.001, 0.001, evidence, {"fans": {}, "misreadings": [], "system": None},
     )  # fmt: skip
 
 
@@ -110,23 +111,33 @@ def test_dollars_puts_the_sign_first():
     assert [report.dollars(v) for v in (-1500, 20, None)] == ["-$1,500", "$20", "none"]
 
 
-def test_final_days_stay_closed_before_the_final_test(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(cli, "check", lambda root: None)
-    monkeypatch.setattr(cli, "RECEIPT", tmp_path / "none.json")
+def test_final_days_stay_closed_before_the_final_test(monkeypatch):
+    monkeypatch.setattr(cli, "final_is_done", lambda root: False)
     monkeypatch.setattr("sys.argv", ["showwork", "explain", "2020-03-18", "AUD"])
     with pytest.raises(SystemExit, match="stay closed"):
         cli.main()
 
 
-def test_final_test_does_not_run_twice_without_a_reason(monkeypatch, tmp_path):
-    receipt = tmp_path / "receipt.json"
-    receipt.write_text("{}")
-    monkeypatch.setattr(cli, "check", lambda root: None)
-    monkeypatch.setattr(cli, "RECEIPT", receipt)
-    monkeypatch.setattr(cli, "full_run", lambda *args: pytest.fail("It ran."))
-    monkeypatch.setattr("sys.argv", ["showwork", "final"])
-    with pytest.raises(SystemExit, match="already run"):
-        cli.main()
+def test_the_loader_itself_refuses_locked_years_without_a_freeze(monkeypatch):
+    def refuse(root):
+        raise NotFrozen("Missing freeze.json")
+
+    monkeypatch.setattr(data, "check_freeze", refuse)
+    with pytest.raises(NotFrozen):
+        data.load_market(RULES, final=True)
+
+
+def test_yearly_fall_counts_from_the_balance_before_new_year(small_study):
+    dates = (date(2012, 12, 31), date(2013, 1, 1), date(2013, 1, 2))
+    result = replace(small_study.result, dates=dates, equity=np.array([100.0, 95.0, 96.0]),
+        price_pnl=np.zeros(3), carry_pnl=np.zeros(3), costs=np.zeros(3), trades=())  # fmt: skip
+    assert metrics.yearly_table(dates, result)[1]["largest_drawdown"] == pytest.approx(-0.05)
+
+
+def test_worst_loss_is_compared_with_that_trades_own_plan(small_study):
+    trade = replace(small_study.result.trades[0], net_pnl=-3000.0, planned_loss=1000.0)
+    study_with_one = replace(small_study, result=replace(small_study.result, trades=(trade,)))
+    assert export.summary(study_with_one, RULES)["worst_loss_against_plan"] == pytest.approx(3)
 
 
 def test_lineup_curves_are_shares_of_the_starting_balance(small_study):
@@ -138,3 +149,17 @@ def test_balance_curves_start_on_the_first_day(small_study):
     curves = export.equity(small_study)
     assert curves["dates"][0] == START.isoformat()
     assert curves["system"][0] == 1_000_000
+
+
+@pytest.mark.parametrize(
+    "done, periods", [(False, ["development"]), (True, ["development", "final"])]
+)
+def test_index_lists_the_final_period_only_after_the_final_test(
+    monkeypatch, tmp_path, done, periods
+):
+    for period in ("development", "final"):
+        (tmp_path / period).mkdir()
+        (tmp_path / period / "summary.json").write_text("{}")
+    monkeypatch.setattr(export, "final_is_done", lambda root: done)
+    export.export_index(RULES, tmp_path)
+    assert json.loads((tmp_path / "index.json").read_text())["periods"] == periods

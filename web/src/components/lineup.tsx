@@ -22,6 +22,7 @@ import {
   histogram,
   LETTERS,
   sharedRange,
+  shuffled,
   oneYearNote,
   verdictKind,
   verdictReason,
@@ -38,7 +39,10 @@ const INK_SECONDS = 1.1
 export function Lineup({ period }: { period: Period }) {
   const data = useData(`lineup/${period}`, () =>
     Promise.all([load.lineup(period), load.factors(period)]).then(
-      ([lineups, factors]) => ({ lineups, factors })
+      ([lineups, factors]) => ({
+        lineups: lineups.map((lineup) => shuffled(lineup)),
+        factors,
+      })
     )
   )
   return (
@@ -57,6 +61,7 @@ export function Lineup({ period }: { period: Period }) {
         ["Fakes made", "999"],
         ["Fakes shown", "5"],
         ["Picked by", "a fixed seed"],
+        ["Order", "new each visit"],
       ]}
     >
       <Await from={data} what="the lineup" height={520}>

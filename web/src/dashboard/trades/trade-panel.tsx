@@ -65,9 +65,10 @@ export function TradePanel(props: Props) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/60 max-md:hidden" />
         <Dialog.Popup
           finalFocus={() => document.getElementById(rowId(trade.id))}
-          className="panel fixed inset-0 z-50 overflow-y-auto overscroll-contain rounded-none! border-0! outline-none"
+          className="panel fixed inset-0 z-50 overflow-y-auto overscroll-contain rounded-none! border-0! outline-none md:left-auto md:w-[30rem] md:border-l!"
         >
           <Head
             {...props}

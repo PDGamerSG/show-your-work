@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react"
 
-/** From this width on, the open trade stands beside the table. Under it, it covers the page. */
-const WIDE = "(min-width: 80rem)"
+/** The same width as `roomy` in index.css. From it on, the open trade stands beside the table. Under it, it opens over the page. */
+const WIDE = "(min-width: 94.5rem)"
 
 function watch(onChange: () => void) {
   const query = window.matchMedia?.(WIDE)

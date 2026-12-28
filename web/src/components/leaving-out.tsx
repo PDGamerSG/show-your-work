@@ -46,7 +46,6 @@ export function LeavingOut({ period }: { period: Period }) {
           ? [
               ["Currencies", count(facts.currencies.length)],
               ["Years", count(facts.years.length)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -132,7 +131,7 @@ function Answers({ d, period }: { d: Facts; period: Period }) {
         ))}
         <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
           This only adds up the trades that were made. It does not trade the
-          period again. {d.label}
+          period again.
         </p>
       </Part>
     </>

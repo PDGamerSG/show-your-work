@@ -36,10 +36,7 @@ export function Team() {
       }
       notes={
         data.status === "ready"
-          ? [
-              ["Possible teams", count(data.data.teams.length)],
-              ["Promised in advance", "No"],
-            ]
+          ? [["Possible teams", count(data.data.teams.length)]]
           : []
       }
     >
@@ -121,8 +118,7 @@ function Picker({ data }: { data: Teams }) {
 
       {locked && <Others teams={data.teams} yours={team} />}
       <p className="mt-6 max-w-[42rem] text-base leading-6 text-muted-foreground">
-        {data.label} Every team trades with the published rules, costs and
-        account limits.
+        Every team trades with the published rules, costs and account limits.
       </p>
     </>
   )

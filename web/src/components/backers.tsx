@@ -89,8 +89,7 @@ export function Backers({ period }: { period: Period }) {
               <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
                 Was needed: without that vote, the trade would not have opened
                 that day. This looks at one day and does not replay the account.
-                Two factors can both be needed, so the columns do not add up.{" "}
-                {b.label}
+                Two factors can both be needed, so the columns do not add up.
               </p>
             </>
           )

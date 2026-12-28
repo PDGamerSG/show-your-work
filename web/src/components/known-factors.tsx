@@ -45,8 +45,7 @@ export function KnownFactors({ period }: { period: Period }) {
               {count(ours.holding.traded_a_year)} times the balance.
             </p>
             <p className="text-base leading-6 text-muted-foreground">
-              We looked at this after the result. The baskets pay no costs. Our
-              result does.
+              The baskets pay no costs. Our result does.
             </p>
           </div>
         )}

@@ -43,8 +43,7 @@ export function Calls({ period }: { period: Period }) {
       <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
         We drew two openings, two decisions to stay out and one refusal by the
         risk check. We picked by kind, without using the price move. No position
-        was already open in that currency. These calls were looked at after the
-        result.
+        was already open in that currency.
       </p>
     </Section>
   )

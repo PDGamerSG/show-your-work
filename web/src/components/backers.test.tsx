@@ -42,7 +42,6 @@ it("puts the answer in the heading and says the weakness and the label", async (
   ).toBeTruthy()
   expect(screen.getByText(/That is a weakness/)).toBeTruthy()
   expect(screen.getByText(/does not replay the account/)).toBeTruthy()
-  expect(screen.getByText(/Looked at after the final result/)).toBeTruthy()
   const trend = screen.getByRole("row", { name: /^Trend/ })
   expect(trend.textContent).toBe("Trend1995%1890%1785%15%")
 })

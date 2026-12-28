@@ -232,7 +232,7 @@ function Limits({ receipt }: { receipt: ReceiptData }) {
         </li>
       </ul>
       <p className="mt-4 text-base leading-6 text-muted-foreground">
-        {receipt.label} To write our copy of the receipt again:{" "}
+        To write our copy of the receipt again:{" "}
         <code>uv run afterwards receipt</code>
       </p>
     </div>

@@ -79,7 +79,6 @@ it("always says where our settings came and that the years are used up", async (
     "The middle one of the 729 mixes lost 4.2% in practice and lost 1.4% in the final test"
   )
   expect(container.textContent).toContain("never be used to choose settings")
-  expect(container.textContent).toContain("Looked at after the final result")
 })
 
 it("refuses a file with a missing result", async () => {

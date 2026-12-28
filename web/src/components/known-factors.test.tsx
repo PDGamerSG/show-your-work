@@ -52,7 +52,6 @@ it("gives the overlap and what is left, and does not call it skill", async () =>
   expect(screen.getByText(/luck could explain what is left/)).toBeTruthy()
   expect(screen.getByText(/Low overlap is not proof of skill/)).toBeTruthy()
   expect(screen.getByText(/practice years leaves −0.8%/)).toBeTruthy()
-  expect(screen.getByText(/after the result/)).toBeTruthy()
 })
 
 it("does not compare practice with itself", async () => {

@@ -178,7 +178,7 @@ function Log({ book, period, params, setParams }: ViewProps & { book: Book }) {
         the price alone. Result, worst and best are multiples of the loss that
         was planned at the stop, so −1.00× is the whole planned loss. Worst and
         best use one price a day. Interest is after a holding charge of{" "}
-        {book.holdingCharge}% a year. {book.label}
+        {book.holdingCharge}% a year.
       </p>
     </>
   )

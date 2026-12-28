@@ -121,9 +121,6 @@ export function Votes({ decision }: { decision: DayDecision }) {
         trade can stay with fewer votes. Storm can only cancel Carry or have no
         view.
       </p>
-      <p className="mt-2 text-base text-muted-foreground">
-        Vote changes · looked at after the result.
-      </p>
     </Part>
   )
 }

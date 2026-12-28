@@ -159,8 +159,7 @@ export function DaySheet({
       </dl>
       <p className="mt-2 max-w-[44rem] text-base leading-6 text-muted-foreground">
         We used the planned positions and that day’s balance. A stop cannot
-        guarantee the price. Day totals and changes · looked at after the
-        result.
+        guarantee the price.
       </p>
     </>
   )

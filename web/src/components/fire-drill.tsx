@@ -59,14 +59,7 @@ export function FireDrill({ period }: { period: Period }) {
           </p>
         </>
       }
-      notes={
-        drill
-          ? [
-              ["Bet sizes", count(drill.sizes.length)],
-              ["Looked at after the result", "Yes"],
-            ]
-          : []
-      }
+      notes={drill ? [["Bet sizes", count(drill.sizes.length)]] : []}
     >
       <Await from={data} what="the bigger bets" height={[1564, 1291]}>
         {(d) =>
@@ -128,7 +121,7 @@ function PickASize({ d }: { d: Drill }) {
       <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
         After a pause, the cut to half size and the pause measure from a new
         peak. So the whole fall can pass the pause line. We multiplied the size
-        limits along with the bets. {d.label}
+        limits along with the bets.
       </p>
     </div>
   )

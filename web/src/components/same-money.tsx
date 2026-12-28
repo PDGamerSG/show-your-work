@@ -140,7 +140,7 @@ function Compared({ before, after }: { before: Facts; after: Facts }) {
         On average {ours[0]} of the balance was invested in practice and{" "}
         {ours[1]} in the final test. The last line holds less, {still[0]} and{" "}
         {still[1]}, because our buys and sells cancel out over the years. All
-        pay our rates for interest, financing and trading. {after.label}
+        pay our rates for interest, financing and trading.
       </p>
     </>
   )

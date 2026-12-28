@@ -2,7 +2,7 @@ import { useId, useRef, useState, type FormEvent } from "react"
 import { RealOrderBill, WorseFills } from "@/components/fills"
 import { actionColour, VoteShape } from "@/components/marks"
 import { Part, Section } from "@/components/section"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -185,6 +185,20 @@ export function OrderBook({ period }: { period: Period }) {
       </Part>
       <Part title="How much worse could our fills get?">
         <WorseFills period={period} />
+      </Part>
+      <Part title="Try it with real prices">
+        <p className="max-w-[42rem]">
+          The practice exchange puts a real order book beside a fake one. You
+          trade in the fake one, with fake money. It shows crypto prices from
+          today, so it is not part of our test.
+        </p>
+        <a
+          href="exchange/"
+          data-slot="button"
+          className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
+        >
+          Open the practice exchange
+        </a>
       </Part>
       <Part title="What if millions of orders arrive?">
         <p className="max-w-[42rem]">

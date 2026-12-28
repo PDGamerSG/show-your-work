@@ -10,7 +10,7 @@ Once a day, five factors vote on nine currencies against the US dollar. The syst
 
 The project was called Show Your Work until 28 December 2026. The address, the `showwork` command and the files frozen before the final test keep the old name.
 
-Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.
+Built for Dumroo Hackathon 2026, Problem 1. The system and its test use past data only. No real money, not advice.
 
 ## The result
 
@@ -111,6 +111,7 @@ cd web && npm ci && npm run dev
 - [Making a small change](docs/CHANGING_IT.md), with the result to expect
 - [Design](docs/DESIGN.md): how it works and what we left out
 - [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
+- [The practice exchange](docs/EXCHANGE.md): real crypto prices, fake money. A side room, not part of the test
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
 - [Data and sources](data/README.md)

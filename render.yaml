@@ -12,6 +12,24 @@ services:
       - trademaster.pallabdas.me
       - showyourwork.pallabdas.me
       - dataheads.pallabdas.me
+    # Real prices for the practice exchange. Its answers do not let other pages read them, so these
+    # five read-only paths go through this address. Nothing that places an order is passed on.
+    routes:
+      - type: rewrite
+        source: /backpack/tickers
+        destination: https://api.backpack.exchange/api/v1/tickers
+      - type: rewrite
+        source: /backpack/market
+        destination: https://api.backpack.exchange/api/v1/market
+      - type: rewrite
+        source: /backpack/depth
+        destination: https://api.backpack.exchange/api/v1/depth
+      - type: rewrite
+        source: /backpack/trades
+        destination: https://api.backpack.exchange/api/v1/trades
+      - type: rewrite
+        source: /backpack/klines
+        destination: https://api.backpack.exchange/api/v1/klines
     headers:
       - path: /*
         name: X-Content-Type-Options
@@ -21,4 +39,4 @@ services:
         value: no-referrer
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        value: "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://backpack.exchange; connect-src 'self' wss://ws.backpack.exchange; font-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"

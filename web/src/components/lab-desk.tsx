@@ -72,7 +72,7 @@ export function Desk() {
           : []
       }
     >
-      <Await from={data} what="the order desk" height={[5795, 2863]}>
+      <Await from={data} what="the order desk" height={[5925, 2915]}>
         {(file) => (
           <>
             <Try d={file} />

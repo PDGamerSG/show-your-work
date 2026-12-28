@@ -74,7 +74,7 @@ export function Selling() {
           : []
       }
     >
-      <Await from={data} what="the ways to sell" height={[4690, 3590]}>
+      <Await from={data} what="the ways to sell" height={[4864, 3627]}>
         {(d) => <Ways d={d} />}
       </Await>
     </Section>

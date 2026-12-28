@@ -2,6 +2,8 @@
 
 Every test in the Lab, what it asked and what came out. Failures stay in the list. All of it was done on 28 December 2026, after the final result, on years we had used before. Nothing here proves an edge, and nothing here changed a rule, a trade or a verdict.
 
+Each list of things to try was fixed before its results. The commit history cannot show that, because code and results went in together. An independent check rebuilt all 68 rules, all ways to sell and all currency months with its own code, and they matched.
+
 "Practice" is 2005 to 2016. The "final test" is 2017 to 2026. Our own system made -7.3% and +12.4%, after costs and above cash.
 
 | No. | Question | Answer |

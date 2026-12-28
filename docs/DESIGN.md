@@ -159,7 +159,7 @@ src/afterwards/whatif.py   one change, practice years only
 src/afterwards/peeking.py  a made-up future, to see if the past changes
 src/afterwards/teams.py    every mix of the five factors
 src/orderbook/           a teaching order book with made-up orders, not used by the backtest
-web/                     the exercise-book page, reads web/public/data/*.json
+web/                     the page, reads web/public/data/*.json
 ```
 
 Function signatures the modules agree on:

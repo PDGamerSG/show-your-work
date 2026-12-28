@@ -35,5 +35,6 @@ What AI did, what it got wrong, and what was changed or rejected.
 | 28 Dec, 13:50 to 14:05 | Claude Opus 5.6 | Redesigned the page with a dark trading look, then fixed loading jumps and dim labels | Its first version showed the 999 fakes as marbles in 3D. I rejected it, because I wanted the page to look like a professional trading tool |
 | 28 Dec, 14:00 | Claude Opus 5.6 | Merged the order book with the new look in a test copy first | The new sixth tab pushed the page 15 pixels sideways on a phone. Fixed before the merge |
 | 28 Dec, 14:05 to 14:20 | Claude Opus 5.6 | Built a homepage with a picture drawn from 30 saved curves, five real and 25 fake | The first screen before it was too crowded, so I asked for a simpler one. The picture is smoothed, and its caption says so |
+| 28 Dec, 14:15 to 14:50 | Claude Opus 5.6, 6 Claude Opus builders and 1 Claude Opus reviewer | Read my earlier trading lab, then built the Lab chapter: textbook and learned rules, ways to sell, seasons and rate news, an order desk, a news desk and the list before real money | PENDING |
 
 Two ideas come from my earlier project DealerWatch (October 2026): checking every generated sentence against its record, and showing one case from start to end. No DealerWatch code was copied.

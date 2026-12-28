@@ -53,15 +53,15 @@ export class DataError extends Error {
   }
 }
 
-type Check = (value: unknown) => boolean
+export type Check = (value: unknown) => boolean
 
-const isObject: Check = (v) =>
+export const isObject: Check = (v) =>
   typeof v === "object" && v !== null && !Array.isArray(v)
-const has =
+export const has =
   (...keys: string[]): Check =>
   (v) =>
     isObject(v) && keys.every((key) => key in (v as object))
-const listOf =
+export const listOf =
   (check: Check): Check =>
   (v) =>
     Array.isArray(v) && v.every(check)
@@ -424,7 +424,7 @@ async function read<T>(path: string, check: Check): Promise<T> {
 const kept = new Map<string, Promise<unknown>>()
 
 /** Each file is read once. A failed read is forgotten, so "Try again" really tries again. */
-function once<T>(path: string, check: Check): Promise<T> {
+export function once<T>(path: string, check: Check): Promise<T> {
   const found = kept.get(path)
   if (found) return found as Promise<T>
   const promise = read<T>(path, check)

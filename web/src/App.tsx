@@ -13,6 +13,12 @@ import { FrontDoor } from "@/components/front-door"
 import { Home } from "@/components/home/home"
 import { Risk } from "@/components/limits"
 import { LeavingOut } from "@/components/leaving-out"
+import { Textbook } from "@/components/lab-textbook"
+import { Selling } from "@/components/lab-selling"
+import { Calendar } from "@/components/lab-calendar"
+import { Desk } from "@/components/lab-desk"
+import { News } from "@/components/lab-news"
+import { Ready } from "@/components/lab-ready"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
 import { FakesBeaten } from "@/components/overview"
@@ -127,6 +133,16 @@ function Book({ index }: { index: Index }) {
       <>
         <Peeking />
         <Classrooms />
+      </>
+    ),
+    lab: (
+      <>
+        <Textbook />
+        <Selling />
+        <Calendar />
+        <Desk />
+        <News />
+        <Ready />
       </>
     ),
     book: <OrderBook />,

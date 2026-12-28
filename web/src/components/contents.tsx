@@ -34,7 +34,7 @@ export function TopBar({
                   href={`#${chapter.id}`}
                   aria-current={chapter === open ? "true" : undefined}
                   className={cn(
-                    "relative flex h-(--bar) items-center px-2 text-[clamp(0.8125rem,4vw,0.9375rem)] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 max-[28rem]:px-1 sm:px-3 sm:after:inset-x-3",
+                    "relative flex h-(--bar) items-center px-2 text-[clamp(0.8125rem,4vw,0.9375rem)] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 max-[28rem]:px-0.5 max-[28rem]:after:inset-x-0.5 sm:px-3 sm:after:inset-x-3",
                     chapter === open
                       ? "text-foreground after:bg-foreground"
                       : "text-muted-foreground hover:text-foreground"

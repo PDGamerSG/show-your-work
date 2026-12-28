@@ -1,6 +1,6 @@
 # What we read, and what we did with it
 
-Two rounds of research were done before the final test. A third and a fourth came after it and could only add checks and tools. Each report lists its sources and marks what was checked, what was second hand, and what is only a guess. The reports are working notes: some quote results from before a bug was fixed. [The development report](../../reports/development.md) has the current numbers.
+Two rounds of research were done before the final test. The later rounds came after it and could only add checks and tools. Each report lists its sources and marks what was checked, what was second hand, and what is only a guess. The reports are working notes: some quote results from before a bug was fixed. [The development report](../../reports/development.md) has the current numbers.
 
 | Report | What it gave us | What we turned down, and why |
 |---|---|---|
@@ -21,3 +21,4 @@ Two rounds of research were done before the final test. A third and a fourth cam
 | [Order book](order-book.md) | Best price first, then first come. Cancelling the older order when someone meets their own | Calling the daily fixing an auction: nobody trades in it |
 | [Fills](fills.md) | Realistic sizes for the made-up book. Our costs look harsh for a well-priced account | Using a made-up book to defend our costs |
 | [Scaling](scaling.md) | One writer for each book, a new journal file at each snapshot | A shared live book: it needs a paid server |
+| [Trading lab](trading-lab.md) | The Lab chapter: textbook rules, ways to sell, seasons, an order desk, a news desk, a list before real money | Live prices, broker orders, Indian shares and options: the brief allows one market and past or made-up data |

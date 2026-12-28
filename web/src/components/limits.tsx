@@ -31,7 +31,7 @@ export function Risk({ period }: { period: Period }) {
           {({ rows }) => <LimitBars rows={rows} />}
         </Await>
       </Part>
-      <Part title="What if every order was late?" className="mt-9">
+      <Part title="What if every vote was late?" className="mt-9">
         <Await from={late} what="the delays" height={230}>
           {({ steps }) => <LateOrders steps={steps} />}
         </Await>

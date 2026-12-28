@@ -4,11 +4,11 @@ A five-factor currency trading system that must beat its own fakes.
 
 Once a day, five factors vote on nine currencies against the US dollar. The system decides to BUY, SELL or STAY OUT and writes down why. Then each factor is replayed 999 times with its timing moved, to see whether the real one was better than luck.
 
-**[Open the live page](https://showyourwork.pallabdas.me)** · [The final report](reports/final.md) · [One-page summary](submission/one-page.pdf) · [The brief, line by line](docs/BRIEF.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
+**[Open the live page](https://trademaster.pallabdas.me)** · [The final report](reports/final.md) · [One-page summary](submission/one-page.pdf) · [The brief, line by line](docs/BRIEF.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
 
 ![The homepage: it made 12.4%, luck could explain it, drawn over five real factor curves in green and 25 fakes in blue](docs/images/first-screen.png)
 
-The project was called Show Your Work until 28 December 2026. The address, the `showwork` command and the files frozen before the final test keep the old name.
+The project was called Show Your Work until 28 December 2026. The `showwork` command and the files frozen before the final test keep the old name. The old address still works.
 
 Built for Dumroo Hackathon 2026, Problem 1. The system and its test use past data only. No real money, not advice.
 
@@ -58,28 +58,28 @@ Everything here is on the live page. The ones marked * were added after the fina
 
 | Your question | Where to look |
 |---|---|
-| Is a factor better than luck? | [The lineup](https://showyourwork.pallabdas.me/#lineup): spot the real factor among its fakes |
-| Why did it do that? | [One day](https://showyourwork.pallabdas.me/#day): any day, any currency. Change a vote* and see the answer change |
-| Can I lose more than you planned? | [Your own trade](https://showyourwork.pallabdas.me/#your-trade)*: draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
-| Would I do better? | [Your call first](https://showyourwork.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
-| Why didn't you tune it until it made money? | [How to make the past look good](https://showyourwork.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
-| Did it see the future? | [Try to catch it peeking](https://showyourwork.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
-| Do you need all five factors? | [Pick your team](https://showyourwork.pallabdas.me/#team)*: lock a team in, then open the final test |
-| Is it one lucky currency or year? | [Leaving one out](https://showyourwork.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
-| How long would I have waited? | [The wait](https://showyourwork.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
-| Is it better than doing nothing clever? | [Results](https://showyourwork.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
-| Did the risk rules save you? | [Crashes and limits](https://showyourwork.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
-| Do the big loss limits work? | [Bigger bets](https://showyourwork.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
-| Where did the money go? | [Money](https://showyourwork.pallabdas.me/#money): price, interest and costs, for each factor |
-| Did it choose the right currencies? | [One bet or many](https://showyourwork.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
-| What if your prices were worse? | [Worse fills](https://showyourwork.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
-| Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one, or send one of our real orders, and see who you trade with |
-| Would a textbook rule do better? | [Textbook rules](https://showyourwork.pallabdas.me/#textbook)*: the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
-| Is there a better time to sell? | [When to sell](https://showyourwork.pallabdas.me/#selling)*: 13 other ways, none clearly better or worse than ours |
-| Do currencies have good months? | [Seasons and rate news](https://showyourwork.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
-| What stops a bad order? | [The order desk](https://showyourwork.pallabdas.me/#desk)*: put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
-| Could news trade by itself? | [The news desk](https://showyourwork.pallabdas.me/#news)*: made-up cards. News can make a position smaller, and never bigger |
-| Is it ready for real money? | [Before real money](https://showyourwork.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
+| Is a factor better than luck? | [The lineup](https://trademaster.pallabdas.me/#lineup): spot the real factor among its fakes |
+| Why did it do that? | [One day](https://trademaster.pallabdas.me/#day): any day, any currency. Change a vote* and see the answer change |
+| Can I lose more than you planned? | [Your own trade](https://trademaster.pallabdas.me/#your-trade)*: draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
+| Would I do better? | [Your call first](https://trademaster.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
+| Why didn't you tune it until it made money? | [How to make the past look good](https://trademaster.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
+| Did it see the future? | [Try to catch it peeking](https://trademaster.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
+| Do you need all five factors? | [Pick your team](https://trademaster.pallabdas.me/#team)*: lock a team in, then open the final test |
+| Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
+| How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
+| Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
+| Did the risk rules save you? | [Crashes and limits](https://trademaster.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
+| Do the big loss limits work? | [Bigger bets](https://trademaster.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
+| Where did the money go? | [Money](https://trademaster.pallabdas.me/#money): price, interest and costs, for each factor |
+| Did it choose the right currencies? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
+| What if your prices were worse? | [Worse fills](https://trademaster.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
+| Who is on the other side of a trade? | [The order book](https://trademaster.pallabdas.me/#order-book)*: made-up orders. Place one, or send one of our real orders, and see who you trade with |
+| Would a textbook rule do better? | [Textbook rules](https://trademaster.pallabdas.me/#textbook)*: the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
+| Is there a better time to sell? | [When to sell](https://trademaster.pallabdas.me/#selling)*: 13 other ways, none clearly better or worse than ours |
+| Do currencies have good months? | [Seasons and rate news](https://trademaster.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
+| What stops a bad order? | [The order desk](https://trademaster.pallabdas.me/#desk)*: put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
+| Could news trade by itself? | [The news desk](https://trademaster.pallabdas.me/#news)*: made-up cards. News can make a position smaller, and never bigger |
+| Is it ready for real money? | [Before real money](https://trademaster.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
 
 ![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
 

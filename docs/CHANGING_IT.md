@@ -29,7 +29,7 @@ What to expect, on the practice years:
 | `storm.ratio=2.0` | -12.0% | -15.6% | 548 | Storm votes on 0.7% of days, not 4.3%. 2008 is $39,621 worse |
 | `crowd.extreme_pct=0.8` | -5.4% | -11.1% | 599 | Crowd votes more often |
 
-A better practice result is not a reason to switch. The page shows why: [How to make the past look good](https://showyourwork.pallabdas.me/#tuning).
+A better practice result is not a reason to switch. The page shows why: [How to make the past look good](https://trademaster.pallabdas.me/#tuning).
 
 ## A line of code
 

@@ -305,6 +305,33 @@ Delays from zero through ten have separate rows. The remaining averages cover de
 Only votes move, including earlier votes from before the period. Votes never wrap around. Prices, sizes and stops still use the current fixing.
 At zero delay every balance must match the original replay. The total matches `summary.json` exactly.
 
+## `fire_drill.json`
+
+Written by `uv run afterwards fire_drill`, after the final result. It multiplies every size and exposure limit, keeps every loss limit, and trades the same votes again.
+```json
+{"label": "Looked at after the final result. ...", "months": ["2017-01"],
+ "sizes": [{"times": 8,
+            "with": {"total_return": 0.015629, "largest_fall": -0.205312, "path": [-0.04975]},
+            "without": {"total_return": 1.074792, "largest_fall": -0.401453, "path": [-0.04975]},
+            "fired": [{"limit": "stop", "line": 0.2, "dates": ["2025-10-01"], "reached": [0.20531]}]}]}
+```
+- `times` is 1, 2, 3, 4 or 8. It multiplies `planned_loss`, `stress_loss`, `position_cap`, `gross` and `net_dollar` in `rules.toml`. At 1 every balance must match the published replay, or the command stops.
+- `with` keeps the account's loss limits on. `without` switches them all off. `path` holds the deepest fall from the highest balance in each of the `months`.
+- `fired` has one entry for each loss limit: `daily`, `monthly`, `half`, `pause` and `stop`. `line` is the published limit. `dates` are the days it went from quiet to active. A `daily` or `monthly` date counts even if there was no order to refuse. `half` counts only a cut from full size.
+- `reached` is for `pause` and `stop` only. It is how deep the fall was once everything was closed, at the next fixing. A pause is measured from the working peak, the stop from the highest balance.
+
+## `same_money.json`
+
+Written by `uv run afterwards same_money`, after the final result. Three choices without skill, holding as much as our system did on average.
+```json
+{"label": "Looked at after the final result. ...",
+ "rows": [{"name": "bought", "exposure": 0.3833, "total_return": -0.080952}]}
+```
+- `system` is the published result. `bought` and `sold` hold all nine currencies in equal parts, at our own average exposure. `our_average` holds each currency at our own average signed position.
+- Each choice trades back to the same shares of its balance at every fixing, and closes at the last one. It pays the engine's own interest, financing and trading costs.
+- `exposure` is the average share of the balance invested. `our_average` holds less, because buys and sells cancel out over the years.
+- The averages are known only after the period ends. Nobody could have traded these choices.
+
 ## `teams.json` (shared by both periods, in `web/public/data/`)
 Written by `uv run afterwards teams`, after the final result. Every mix of the five factors, with the published rules, costs and account limits.
 ```json

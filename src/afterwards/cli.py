@@ -14,9 +14,11 @@ from afterwards import LABEL, peeking, teams, tuning
 from afterwards.backing import backers
 from afterwards.calls import calls
 from afterwards.crashes import crashes
+from afterwards.fire_drill import fire_drill
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.same_money import same_money
 from afterwards.waiting import waiting
 from afterwards.whatif import try_changes
 from showwork.export import WEB_DATA, write_json
@@ -31,9 +33,11 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "backers": backers,
     "calls": calls,
     "crashes": crashes,
+    "fire_drill": fire_drill,
     "limits": limits,
     "late": late,
     "leaving_out": leaving_out,
+    "same_money": same_money,
     "waiting": waiting,
 }
 

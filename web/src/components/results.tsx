@@ -12,6 +12,7 @@ import {
 import { Envelope } from "@/components/envelope"
 import { Fold } from "@/components/fold"
 import { PassMark } from "@/components/marks"
+import { SameMoney } from "@/components/same-money"
 import { Part, Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
@@ -125,6 +126,7 @@ export function Results({
           ) : (
             <>
               <Balance equity={data} />
+              <SameMoney period={period} summary={s} />
               <Drawdown equity={data} summary={s} />
             </>
           )

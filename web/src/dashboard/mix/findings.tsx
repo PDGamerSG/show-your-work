@@ -17,7 +17,7 @@ export const Findings = memo(function Findings({ mix }: { mix: Mix }) {
           <Words {...returnFinding(mix)} />
         </div>
       </div>
-      <div className="grid border-t border-border lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="grid border-t border-border split:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Words {...splitFinding(mix)} />
         <RandomSplits mix={mix} />
       </div>
@@ -59,7 +59,7 @@ function RandomSplits({ mix }: { mix: Mix }) {
   return (
     <section
       aria-labelledby="random"
-      className="min-w-0 border-border p-4 max-lg:border-t lg:border-l"
+      className="min-w-0 border-border p-4 split:border-l max-split:border-t"
     >
       <h3 id="random" className="text-base leading-6">
         What {count(mix.random.count)} random splits returned

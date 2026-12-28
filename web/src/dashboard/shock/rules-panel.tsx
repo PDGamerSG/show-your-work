@@ -114,7 +114,7 @@ export function NextOrders({
       <h2 id="orders" className="text-lg leading-6">
         What the rules do next
       </h2>
-      <ol className="mt-2 lg:min-h-60">
+      <ol className="mt-2 split:min-h-60">
         {steps.map((step, i) => (
           <li key={i} className="border-t border-border py-2.5">
             <p className="text-sm leading-5 text-muted-foreground">

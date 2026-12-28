@@ -82,7 +82,7 @@ export function FrontDoor({ periods }: { periods: Period[] }) {
         </div>
       </div>
       <div className="shell pb-6 max-sm:order-2 max-sm:mt-auto sm:pb-8">
-        <p className="mb-4 text-sm text-muted-foreground sm:text-right">
+        <p className="mb-4 text-sm text-balance text-muted-foreground sm:text-right">
           Practice years, smoothed. Green is a real factor. Blue is a fake.
         </p>
         <div className="grid gap-x-10 gap-y-3 border-t border-foreground/15 pt-4 sm:grid-cols-[auto_1fr] sm:items-center">

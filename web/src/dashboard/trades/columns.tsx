@@ -19,7 +19,7 @@ export interface Column {
 
 // From xl on the panel stands beside the table, so there is room for less than on a tablet.
 const TABLET = "max-sm:hidden"
-const ROOMY = "max-lg:hidden roomy:max-[88rem]:hidden"
+const ROOMY = "max-split:hidden roomy:max-[88rem]:hidden"
 
 const colour = (x: number, content: string) => (
   <span className={gainColour(x)}>{content}</span>

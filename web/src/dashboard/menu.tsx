@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useEffect, useRef, type ReactNode } from "react"
 import {
   ArrowLeftRightIcon,
   BookOpenIcon,
@@ -45,10 +45,10 @@ export function Brand() {
     <a
       href="../"
       data-slot="brand"
-      className="flex min-h-10 w-fit items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap"
+      className="flex min-h-10 w-fit items-center gap-2.5 text-lg font-semibold tracking-tight whitespace-nowrap sm:max-lg:w-full sm:max-lg:justify-center"
     >
       <Logo />
-      TradeMaster
+      <span className="sm:max-lg:sr-only">TradeMaster</span>
     </a>
   )
 }
@@ -70,22 +70,36 @@ function Item({
       data-slot="menu-item"
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-base font-medium transition-colors max-xl:h-11",
+        "flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-base font-medium transition-colors active:bg-raised sm:max-lg:h-12 sm:max-lg:flex-col sm:max-lg:justify-center sm:max-lg:gap-0.5 sm:max-lg:px-0 sm:max-lg:text-[0.6875rem] sm:max-lg:leading-4 lg:pointer-fine:h-9",
         current
           ? "bg-raised text-foreground"
           : "text-muted-foreground hover:bg-raised/60 hover:text-foreground"
       )}
     >
       <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-      {children}
+      <span>{children}</span>
     </a>
+  )
+}
+
+/** The small menu has room for one word. */
+function Name({ first, last }: { first: string; last: string }) {
+  return (
+    <>
+      <span className="sm:max-lg:hidden">{first} </span>
+      <span className="inline-block sm:max-lg:first-letter:uppercase">
+        {last}
+      </span>
+    </>
   )
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-5 first:mt-1">
-      <p className="px-2.5 pb-1.5 text-sm text-muted-foreground">{title}</p>
+    <div className="mt-5 first:mt-1 sm:max-lg:mt-2 sm:max-lg:border-t sm:max-lg:border-border sm:max-lg:pt-2 sm:max-lg:first:border-t-0">
+      <p className="px-2.5 pb-1.5 text-sm text-muted-foreground sm:max-lg:sr-only">
+        {title}
+      </p>
       <ul className="grid gap-0.5">{children}</ul>
     </div>
   )
@@ -102,11 +116,27 @@ export function Menu({
   period: Period
 }) {
   const reading = useReading(chapter)
+  const list = useRef<HTMLElement>(null)
+
+  // On a short screen the menu scrolls. Keep the open part in view.
+  useEffect(() => {
+    const here = list.current
+    const item = here?.querySelector(
+      '[aria-current="location"], [aria-current="page"]:not(:has(~ ul))'
+    )
+    if (!here || !item) return
+    const box = here.getBoundingClientRect()
+    const { top, bottom } = item.getBoundingClientRect()
+    if (bottom > box.bottom - 24) here.scrollTop += bottom - box.bottom + 24
+    else if (top < box.top) here.scrollTop += top - box.top
+  }, [view, chapter, reading])
+
   return (
     <>
       <nav
+        ref={list}
         aria-label="Dashboard"
-        className="min-h-0 grow overflow-y-auto overscroll-contain px-3 pb-4"
+        className="min-h-0 grow overflow-y-auto overscroll-contain [mask-image:linear-gradient(#000_calc(100%-1.25rem),transparent)] px-3 pb-4 sm:max-lg:px-1.5"
       >
         <Group title="Tools">
           {VIEWS.map((v) => (
@@ -122,7 +152,7 @@ export function Menu({
           ))}
           <li>
             <Item href="../exchange/" icon={ArrowLeftRightIcon}>
-              Practice exchange
+              <Name first="Practice" last="exchange" />
             </Item>
           </li>
         </Group>
@@ -137,7 +167,7 @@ export function Menu({
                 {c.name}
               </Item>
               {c === chapter && c.sections.length > 1 && (
-                <ul className="my-1 ml-4.75 border-l border-border">
+                <ul className="my-1 ml-4.75 border-l border-border sm:max-lg:hidden">
                   {c.sections.map(([id, name]) => (
                     <li key={id}>
                       <a
@@ -145,7 +175,7 @@ export function Menu({
                         data-slot="menu-section"
                         aria-current={id === reading ? "location" : undefined}
                         className={cn(
-                          "-ml-px flex min-h-7.5 items-center border-l pl-4.5 text-sm transition-colors max-xl:min-h-10",
+                          "-ml-px flex min-h-7.5 items-center border-l pl-4.5 text-sm transition-colors max-lg:min-h-10 pointer-coarse:min-h-10",
                           id === reading
                             ? "border-foreground text-foreground"
                             : "border-transparent text-muted-foreground hover:text-foreground"
@@ -161,11 +191,11 @@ export function Menu({
           ))}
         </Group>
       </nav>
-      <div className="border-t border-border px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))]">
+      <div className="border-t border-border px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:max-lg:px-1.5">
         <Item href={`#${TOUR}`} icon={PlayIcon}>
-          One-minute tour
+          <Name first="One-minute" last="tour" />
         </Item>
-        <p className="px-2.5 pt-1.5 text-sm text-muted-foreground">
+        <p className="px-2.5 pt-1.5 text-sm text-muted-foreground sm:max-lg:hidden">
           Past data only. Not advice.
         </p>
       </div>

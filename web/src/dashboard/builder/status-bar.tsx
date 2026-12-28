@@ -69,7 +69,7 @@ export function StatusBar({
           </div>
         ))}
         {session.locked !== null && (
-          <div className="hidden text-base text-muted-foreground lg:block">
+          <div className="hidden text-base text-muted-foreground split:block">
             <dt className="sr-only">Final years</dt>
             <dd>Final years open. New tries are marked.</dd>
           </div>

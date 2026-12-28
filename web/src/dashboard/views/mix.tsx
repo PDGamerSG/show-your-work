@@ -56,11 +56,11 @@ function Tool({
   return (
     <>
       {/* On a phone: pick, results, parts, every way. On a wide screen the parts stay on the left. */}
-      <div className="panel grid grid-cols-[minmax(0,1fr)] overflow-clip lg:grid-cols-[23rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr_auto]">
-        <div className="lg:border-r">
+      <div className="panel grid grid-cols-[minmax(0,1fr)] overflow-clip split:grid-cols-[23rem_minmax(0,1fr)] split:grid-rows-[auto_1fr_auto]">
+        <div className="split:border-r">
           <Picker mix={mix} choice={choice} set={set} />
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)] max-lg:border-t md:grid-cols-2 lg:row-span-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-2 split:row-span-2 max-split:border-t">
           {PERIODS.map((p, i) => (
             <div key={p} className={i ? "max-md:border-t md:border-l" : ""}>
               <PeriodPanel
@@ -77,9 +77,9 @@ function Tool({
             </div>
           ))}
         </div>
-        <div className="border-t lg:row-span-2 lg:border-r">
+        <div className="border-t split:row-span-2 split:border-r">
           <PartsPanel mix={mix} choice={choice} change={change} set={set}>
-            <p className="sticky top-(--bar) z-10 -mx-4 grid grid-cols-2 gap-3 border-y border-border bg-raised px-4 py-1.5 text-sm leading-4.5 lg:hidden">
+            <p className="sticky top-(--bar) z-10 -mx-4 grid grid-cols-2 gap-3 border-y border-border bg-raised px-4 py-1.5 text-sm leading-4.5 split:hidden">
               {PERIODS.map((p) => (
                 <span key={p}>
                   <span className="block text-muted-foreground">

@@ -123,7 +123,7 @@ function Finding({ id, name }: { id: string; name: string }) {
       title={
         <a
           href={sectionHref(id)}
-          className="max-sm:inline-flex max-sm:min-h-10 max-sm:items-center"
+          className="pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center"
         >
           {name}
         </a>
@@ -158,7 +158,7 @@ export function Everything({ period }: { period: Period }) {
         {s && `, ${date(s.start)} to ${date(s.end)}`}, and the Lab covers both
         periods.
       </p>
-      <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
+      <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border split:grid-cols-3">
         <Panel
           level="h3"
           id="claims"
@@ -195,14 +195,14 @@ export function Everything({ period }: { period: Period }) {
           level="h3"
           id="tools"
           title="Try it yourself"
-          className="lg:col-span-3"
+          className="split:col-span-3"
         >
-          <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 split:grid-cols-5">
             {VIEWS.filter((v) => v.id !== "overview").map((v) => (
               <li key={v.id}>
                 <a
                   href={hrefOf(v.id, period)}
-                  className="font-medium max-sm:inline-flex max-sm:min-h-10 max-sm:items-center"
+                  className="font-medium pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center"
                 >
                   {v.name}
                 </a>
@@ -214,7 +214,7 @@ export function Everything({ period }: { period: Period }) {
             <li>
               <a
                 href="../exchange/"
-                className="font-medium max-sm:inline-flex max-sm:min-h-10 max-sm:items-center"
+                className="font-medium pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center"
               >
                 Practice exchange
               </a>
@@ -228,7 +228,7 @@ export function Everything({ period }: { period: Period }) {
           level="h3"
           id="sections"
           title="Every part of the test"
-          className="lg:col-span-3"
+          className="split:col-span-3"
         >
           <dl className="grid gap-y-1 sm:grid-cols-[6rem_1fr]">
             {CHAPTERS.filter((c) => c.sections.length > 0).map((c) => (

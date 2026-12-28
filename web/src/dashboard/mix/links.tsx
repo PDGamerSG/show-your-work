@@ -46,7 +46,7 @@ export const Links = memo(function Links({
         </div>
         <Options
           label="Years of the links"
-          className="grid-cols-2 max-lg:hidden lg:w-60"
+          className="grid-cols-2 split:w-60 max-split:hidden"
           value={period}
           options={[
             { id: "development", name: "Practice" },
@@ -59,7 +59,7 @@ export const Links = memo(function Links({
       </div>
       <table
         aria-label={`Links of weekly returns, ${period === "final" ? "final test" : "practice"}`}
-        className="mt-4 w-full table-fixed border-separate border-spacing-px text-sm max-lg:hidden"
+        className="mt-4 w-full table-fixed border-separate border-spacing-px text-sm max-split:hidden"
       >
         <thead>
           <tr className="align-bottom text-muted-foreground">
@@ -104,7 +104,7 @@ export const Links = memo(function Links({
           ))}
         </tbody>
       </table>
-      <div className="mt-4 lg:hidden">
+      <div className="mt-4 split:hidden">
         <label className="block text-base">
           Links of
           <select

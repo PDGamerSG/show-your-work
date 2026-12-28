@@ -92,7 +92,7 @@ export function TotalsStrip({
       </dl>
       <p
         className={cn(
-          "mt-2 min-h-10 max-w-[72rem] text-base leading-5 text-muted-foreground lg:min-h-5",
+          "mt-2 min-h-10 max-w-[72rem] text-base leading-5 text-muted-foreground split:min-h-5",
           matching.trades < FEW && "font-semibold text-foreground"
         )}
       >

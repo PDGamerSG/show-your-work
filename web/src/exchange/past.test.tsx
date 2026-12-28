@@ -77,8 +77,14 @@ it("uses the last price before a weekend, and says so", async () => {
   expect(link()).toBe("../#day=2020-03-13-EUR&period=final")
 })
 
-it("starts on the last day, which has no decision, and cannot go beyond it", async () => {
+it("opens on a day with a decision, for a currency it knows", async () => {
+  await open("/past/XYZ")
+  expect(link()).toBe("../#day=2020-02-19-JPY&period=final")
+})
+
+it("has no decision on the last day, and cannot go beyond it", async () => {
   await open("/past/GBP")
+  pick("2026-12-24")
   expect(screen.getByText(/The test ended on this day/)).toBeTruthy()
   expect(
     screen.getByRole("button", { name: "Next day" }).hasAttribute("disabled")

@@ -25,7 +25,7 @@ export interface Day {
   opening: number[]
   /** From a new position's entry to its stop. */
   distance: number[]
-  newMonth: [boolean, boolean]
+  newMonth: [boolean, boolean, boolean]
 }
 
 const DAY = 86_400_000
@@ -42,6 +42,7 @@ export function unpack(file: ShockFile, period: Period): Day[] {
     file.periods[period]
   const blank = () => new Array<number>(file.currencies.length).fill(0)
   const all = [...dates]
+  all.push(nextWeekday(all[all.length - 1]))
   all.push(nextWeekday(all[all.length - 1]))
   all.push(nextWeekday(all[all.length - 1]))
   let at = 0
@@ -65,6 +66,7 @@ export function unpack(file: ShockFile, period: Period): Day[] {
       newMonth: [
         monthOf(all[i]) !== monthOf(all[i + 1]),
         monthOf(all[i + 1]) !== monthOf(all[i + 2]),
+        monthOf(all[i + 2]) !== monthOf(all[i + 3]),
       ],
     }
     for (const end = at + count[i]; at < end; at++) {
@@ -184,7 +186,7 @@ export function after(
         month: Math.min(0, balance / monthStart - 1),
         peak: balance / peak - 1,
       },
-      monthOver: step === 0 && day.newMonth[1],
+      monthOver: day.newMonth[step + 1],
     }
   }
   return [run(first, 0), run(second, 1)]

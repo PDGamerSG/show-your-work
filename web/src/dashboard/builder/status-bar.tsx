@@ -1,4 +1,4 @@
-import { signedPercent } from "@/lib/format"
+import { plural, signedPercent } from "@/lib/format"
 import { cn } from "@/lib/utils"
 import type { Facts } from "./facts"
 import { gain } from "./facts-table"
@@ -29,10 +29,22 @@ export function StatusBar({
     },
     { name: "Tries", value: String(tries.length) },
     { name: "Your best", value: best ? score(best.score) : "none" },
-    { name: "Luck mark", value: score(mark) },
+    {
+      name: "Luck mark",
+      value: mark === null ? "2 tries needed" : score(mark),
+      small: mark === null,
+    },
   ]
   return (
     <div className="sticky bottom-0 z-20 -mx-4 border-t border-input bg-raised px-4 pb-[env(safe-area-inset-bottom,0px)] sm:-mx-6 sm:px-6">
+      {/* The one announcement for each run. */}
+      <p role="status" className="sr-only">
+        {waiting
+          ? ""
+          : facts.trades
+            ? `Practice return ${signedPercent(facts.totalReturn)}. ${plural(tries.length, "try", "tries")}.`
+            : "This system never trades."}
+      </p>
       <dl
         aria-label="Practice return, and the count of tries"
         className="grid h-14 grid-cols-4 items-center gap-x-2 sm:flex sm:gap-x-10"
@@ -47,7 +59,8 @@ export function StatusBar({
             </dt>
             <dd
               className={cn(
-                "text-base leading-5.5 font-semibold sm:min-w-14 sm:text-lg",
+                "leading-5.5 font-semibold whitespace-nowrap sm:min-w-14",
+                cell.small ? "text-sm font-normal" : "text-base sm:text-lg",
                 cell.colour
               )}
             >

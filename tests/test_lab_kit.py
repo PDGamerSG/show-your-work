@@ -194,6 +194,25 @@ def signal(view):
         peek(bench, write(body))
 
 
+@pytest.mark.parametrize("where", ["at the top", "inside signal"])
+def test_a_leak_through_a_helper_file_is_caught(bench, write, tmp_path, monkeypatch, where):
+    """Python keeps an imported file in memory, and with it a table of the real prices."""
+    (tmp_path / "my_helper_file.py").write_text(
+        "from showwork.data import load_market\nfrom showwork.rules import load_rules\n"
+        "MIDDLE = load_market(load_rules()).price.mean(axis=0)\n"
+    )
+    monkeypatch.syspath_prepend(tmp_path)
+    monkeypatch.setattr(kit, "CUTS", 8)
+    line = "from my_helper_file import MIDDLE\n"
+    body = "    return view.side(view.price[-1] - MIDDLE)\n"
+    if where == "at the top":
+        rule = write(f"{line}def signal(view):\n{body}")
+    else:
+        rule = write(f"def signal(view):\n    {line}{body}")
+    with pytest.raises(kit.RuleProblem, match="The rule peeks"):
+        peek(bench, rule)
+
+
 def test_a_view_that_holds_one_day_too_many_is_caught(bench, monkeypatch):
     honest = kit.views
 

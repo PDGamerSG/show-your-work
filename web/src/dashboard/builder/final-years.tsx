@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { signedPercent } from "@/lib/format"
 import { sectionHref } from "../route"
@@ -8,38 +8,51 @@ import { FactsTable } from "./facts-table"
 import type { Pack } from "./pack"
 import { Panel } from "./parts"
 import { Head, spanOf } from "./result"
-import { lock } from "./session"
-import { readSettings } from "./settings"
-import { describe } from "./words"
+import { lock, type Session } from "./session"
+import { isPublished, readSettings } from "./settings"
+import { describe, NO_STORAGE } from "./words"
 
 const LESSON =
   "These years were used before: our own system was judged on them. So this is a lesson and not a test."
 
 export function FinalYears({
   desk,
-  locked,
+  session,
   current,
   name,
   canLock,
 }: {
   desk: Desk
-  /** The system whose final years are open, if there is one. */
-  locked: string | null
+  session: Session
   current: string
   name: string
   /** It has traded, and its result is on the screen. */
   canLock: boolean
 }) {
+  const heading = useRef<HTMLHeadingElement>(null)
   const years = spanOf(desk, "final")
+  const { locked, kept } = session
+  const { pack } = desk
   return (
-    <Panel id="final" title={`The final years, ${years}`}>
+    <Panel
+      id="final"
+      title={`The final years, ${years}`}
+      headingRef={heading}
+      className="scroll-mt-28"
+    >
       {locked === null ? (
         <Closed
           key={current}
           years={years}
           name={name}
+          published={isPublished(read(current, pack), pack.ours)}
+          kept={kept}
           canLock={canLock}
-          onLock={() => lock(current)}
+          onLock={() => {
+            lock(current)
+            // The button is gone after this, so the focus goes to the part that opened.
+            heading.current?.focus()
+          }}
         />
       ) : (
         <Opened desk={desk} locked={locked} years={years} />
@@ -51,26 +64,44 @@ export function FinalYears({
 function Closed({
   years,
   name,
+  published,
+  kept,
   canLock,
   onLock,
 }: {
   years: string
   name: string
+  /** The main page shows the final result of this very system. */
+  published: boolean
+  kept: boolean
   canLock: boolean
   onLock: () => void
 }) {
-  const [sure, setSure] = useState(false)
+  const [sure, setSure] = useState<boolean | null>(null)
+  const question = useRef<HTMLParagraphElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+  // Follow the visitor's own press, and nothing else.
+  useEffect(() => {
+    if (sure) question.current?.focus()
+    if (sure === false) opener.current?.focus()
+  }, [sure])
   return (
     <div className="mt-1 max-w-[46rem] text-base leading-5.5">
       <p>
-        You have not seen how your system did here. Lock one system to open
-        these years. You can do this once, and there is no way back: every later
-        try is marked as made after looking.
+        Lock one system to open these years for it. You can do this once in this
+        tab, and there is no way back: every later try is marked as made after
+        looking.
       </p>
-      <p className="mt-2 text-muted-foreground">{LESSON}</p>
+      {!kept && <p className="mt-2">{NO_STORAGE}</p>}
+      <p className="mt-2 text-muted-foreground">
+        {published
+          ? "The main page already shows the final result of this system, so you may know it. "
+          : "The main page shows final results for our own system, for others close to it and for textbook rules, so you may know part of the answer. "}
+        {LESSON}
+      </p>
       {sure ? (
         <div className="mt-4">
-          <p>
+          <p ref={question} tabIndex={-1} className="outline-none">
             Lock <strong className="text-pen">{name}</strong> for good?
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
@@ -84,6 +115,7 @@ function Closed({
         </div>
       ) : (
         <Button
+          ref={opener}
           variant="outline"
           className="mt-4"
           disabled={!canLock}

@@ -1,5 +1,5 @@
 import { Switch } from "@base-ui/react/switch"
-import { useState, type ReactNode } from "react"
+import { useState, type ReactNode, type Ref } from "react"
 import { Slider } from "@/components/ui/slider"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
@@ -11,11 +11,14 @@ export function Panel({
   id,
   title,
   aside,
+  headingRef,
   className,
   children,
 }: {
   id: string
   title: string
+  /** To move the focus here when the content below is replaced. */
+  headingRef?: Ref<HTMLHeadingElement>
   aside?: ReactNode
   className?: string
   children: ReactNode
@@ -26,7 +29,12 @@ export function Panel({
       className={cn("panel min-w-0 rounded-none border-0 p-4", className)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <h2 id={id} className="text-lg leading-6">
+        <h2
+          id={id}
+          ref={headingRef}
+          tabIndex={headingRef ? -1 : undefined}
+          className="text-lg leading-6 outline-none"
+        >
           {title}
         </h2>
         {aside && (

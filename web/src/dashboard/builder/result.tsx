@@ -80,7 +80,7 @@ export function Result({
             retired={yours.facts.retired}
           />
         </div>
-        <p role="status" className="mt-4 min-h-11 text-base leading-5.5">
+        <p className="mt-4 min-h-11 text-base leading-5.5">
           {resultSentence(s, yours.facts)}
         </p>
       </div>

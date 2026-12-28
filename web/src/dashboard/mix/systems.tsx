@@ -44,7 +44,7 @@ export const Systems = memo(function Systems({ mix }: { mix: Mix }) {
                   {PERIOD_NAMES[p]}
                 </th>
                 <th scope="col" className={cn(cell, "pb-2 font-medium")}>
-                  Largest weekly fall
+                  Largest fall, read weekly
                 </th>
               </Fragment>
             ))}

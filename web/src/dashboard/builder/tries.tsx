@@ -9,7 +9,7 @@ import type { Pack } from "./pack"
 import { Panel } from "./parts"
 import { bestOf, type Session, type Try } from "./session"
 import { readSettings } from "./settings"
-import { describe, luckSentences, luckTitle, score } from "./words"
+import { describe, luckSentences, luckTitle, NO_STORAGE, score } from "./words"
 
 /** The list draws no more rows than this. The count and the chart use all of them. */
 const SHOWN = 100
@@ -38,14 +38,17 @@ export function Tries({
       aside={
         locked !== null
           ? `${count(after)} after looking at the final years`
-          : "Counted until you close this tab"
+          : "Counted in this tab until you close it"
       }
     >
-      <p role="status" className="mt-1 min-h-11 text-base leading-5.5">
+      <p className="mt-1 min-h-11 text-base leading-5.5">
         {best
-          ? luckSentences(luck, best)
+          ? luckSentences(luck, best, spreadOf(days))
           : "Every different system that trades counts as one try."}
       </p>
+      {!session.kept && (
+        <p className="mt-2 text-base leading-5.5">{NO_STORAGE}</p>
+      )}
       <div className="mt-4 grid gap-x-8 gap-y-5 xl:grid-cols-2">
         <div className="min-w-0">
           <ul className="mb-2 flex flex-wrap gap-x-5 text-sm leading-6 text-muted-foreground">
@@ -109,8 +112,9 @@ export function Tries({
           <p className="mt-2">
             It treats every try as independent. Yours are not: many are close
             copies, and copies give luck fewer chances. It also leaves out
-            costs. Both make the mark too high, so it is hard to pass. A system
-            that never trades is not counted.
+            costs, and costs lower the score of a lucky system. So the mark is
+            usually hard to pass. A system that never trades is not counted, and
+            two systems with the same trades count once.
           </p>
         </details>
       </div>

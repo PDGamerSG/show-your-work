@@ -122,7 +122,7 @@ function Heads({ period }: { period: Period }) {
         Yearly swing
       </th>
       <th scope="col" className={head}>
-        Largest weekly fall
+        Largest fall, read weekly
       </th>
       <th scope="col" className={cn(head, wide)}>
         Worst year

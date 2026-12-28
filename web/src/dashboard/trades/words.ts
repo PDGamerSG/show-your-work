@@ -30,7 +30,7 @@ export function luckSentence(trades: number, byOutcome: boolean): string {
     return `Too few to mean anything: we need at least ${FEW} trades to read a group. With ${count(trades)}, luck alone can move the win rate by ${luckPoints(trades)} points or more either way.`
   if (byOutcome)
     return "You picked these trades by something that was known only after they closed. So their win rate and total cannot say what works."
-  return `With ${count(trades)} trades, luck alone can move the win rate by about ${luckPoints(trades)} points either way. Under ${FEW} trades we call a group too small to read.`
+  return `With ${count(trades)} trades, luck alone can move the win rate by ${luckPoints(trades)} points or more either way. Trades that run at the same time move together, so the true number is higher. Under ${FEW} trades we call a group too small to read.`
 }
 
 export function matchSentence(matching: number, all: number, filters: number) {

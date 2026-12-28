@@ -63,7 +63,11 @@ export const BalanceChart = memo(function BalanceChart({
       aria-label={`Line chart of two balances, ${years}: ${name} and our system. The table gives the numbers.`}
       className="aspect-auto h-72 w-full text-sm lg:h-84"
     >
-      <LineChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+      <LineChart
+        accessibilityLayer={false}
+        data={rows}
+        margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke="var(--grid)" />
         <XAxis
           dataKey="day"

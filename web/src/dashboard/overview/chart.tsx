@@ -19,6 +19,16 @@ const STROKES = {
   trend_only: { colour: "var(--noview)", dash: "1.5 3", width: 1.75 },
 }
 
+/** Each weekly value holds until the next one. A sloping line would lean towards a day that is
+ * still hidden. */
+export function holdUntilNext<T>(rows: number[], values: T[]): [number[], T[]] {
+  const last = rows.length - 1
+  return [
+    rows.flatMap((row, i) => (i < last ? [row, rows[i + 1]] : [row])),
+    values.flatMap((value, i) => (i < last ? [value, value] : [value])),
+  ]
+}
+
 const pathOf = (
   rows: number[],
   values: (number | null)[],
@@ -78,7 +88,7 @@ const BalanceLines = memo(function BalanceLines({
           d={
             id === "system"
               ? pathOf(every, book.balance, x, y)
-              : pathOf(weeks, equity[id], x, y)
+              : pathOf(...holdUntilNext(weeks, equity[id]), x, y)
           }
           fill="none"
           stroke={STROKES[id].colour}

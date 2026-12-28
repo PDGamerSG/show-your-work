@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ChartManager, type ChartTheme } from "@/exchange/lib/chart"
+import { ChartManager, chartTheme } from "@/exchange/lib/chart"
 import { pricesOf } from "@/exchange/lib/prices"
 import { Panel } from "./panel"
 import { Skeleton } from "./skeleton"
@@ -18,24 +18,6 @@ const intervals = [
 ] as const
 
 type Interval = (typeof intervals)[number]["value"]
-
-/* The chart reads hex and rgb only, so the browser works out each colour first. */
-const resolveColor = (value: string) => {
-  const probe = document.createElement("span")
-  probe.style.color = value
-  document.body.appendChild(probe)
-  const color = getComputedStyle(probe).color
-  probe.remove()
-  return color
-}
-
-const chartTheme = (): ChartTheme => ({
-  background: resolveColor("var(--card)"),
-  text: resolveColor("var(--muted-foreground)"),
-  grid: resolveColor("var(--border)"),
-  up: resolveColor("var(--for)"),
-  down: resolveColor("var(--against)"),
-})
 
 export function ChartPanel({
   market,

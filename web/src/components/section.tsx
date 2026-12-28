@@ -1,5 +1,30 @@
-import type { CSSProperties, ReactNode } from "react"
+import {
+  useContext,
+  useEffect,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react"
+import { Button } from "@/components/ui/button"
+import { FOLDED, placeIn } from "@/lib/chapters"
+import { FoldableContext } from "@/lib/foldable"
 import { cn } from "@/lib/utils"
+
+/** Open at once, unless this is a side story that nobody has asked for yet. */
+function useOpen(id: string): [open: boolean, show: () => void] {
+  const foldable = useContext(FoldableContext) && FOLDED.includes(id)
+  const [open, setOpen] = useState(
+    () => !foldable || placeIn(window.location.hash) === id
+  )
+  useEffect(() => {
+    const follow = () => {
+      if (placeIn(window.location.hash) === id) setOpen(true)
+    }
+    window.addEventListener("hashchange", follow)
+    return () => window.removeEventListener("hashchange", follow)
+  }, [id])
+  return [open, () => setOpen(true)]
+}
 
 /** One panel. Its facts sit beside the title, or below everything on a phone. */
 export function Section({
@@ -23,6 +48,7 @@ export function Section({
   lines?: [phone: number, wide: number]
   children: ReactNode
 }) {
+  const [open, show] = useOpen(id)
   return (
     <section
       id={id}
@@ -45,7 +71,7 @@ export function Section({
           </div>
         )}
       </div>
-      {notes.length > 0 && (
+      {open && notes.length > 0 && (
         <dl
           className={cn(
             "flex flex-wrap gap-x-7 gap-y-2 text-sm leading-5 max-lg:order-last max-lg:mt-8 max-lg:border-t max-lg:border-border max-lg:pt-4 lg:max-w-[26rem] lg:justify-end lg:pt-1.5",
@@ -63,7 +89,13 @@ export function Section({
       <div
         className={cn("mt-7 min-w-0 lg:col-span-2", first && "mt-5 sm:mt-7")}
       >
-        {children}
+        {open ? (
+          children
+        ) : (
+          <Button variant="outline" onClick={show}>
+            Open this part
+          </Button>
+        )}
       </div>
     </section>
   )

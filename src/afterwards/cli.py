@@ -17,9 +17,11 @@ from afterwards.choosing import choosing
 from afterwards.crashes import crashes
 from afterwards.entries import entries
 from afterwards.fire_drill import fire_drill
+from afterwards.known_factors import known_factors
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.past_prices import past_prices
 from afterwards.real_order import real_order
 from afterwards.refused import refused
 from afterwards.same_money import same_money
@@ -41,6 +43,7 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "crashes": crashes,
     "entries": entries,
     "fire_drill": fire_drill,
+    "known_factors": known_factors,
     "limits": limits,
     "late": late,
     "leaving_out": leaving_out,
@@ -53,6 +56,7 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
 
 # The same for a file that covers both periods. Its function reads the raw data itself.
 SHARED: dict[str, Callable[[dict], object]] = {
+    "past_prices": past_prices,
     "peeking": peeking.page,
     "receipt": receipt.page,
     "teams": teams.page,

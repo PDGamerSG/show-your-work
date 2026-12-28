@@ -57,7 +57,7 @@ afterEach(async () => {
 it("opens on dummy prices, trades there, and asks no other site", async () => {
   render(<App />)
   await settle(600)
-  expect(screen.getByText("Dummy prices, fake money.")).toBeTruthy()
+  expect(screen.getByText("Simulated prices, fake money.")).toBeTruthy()
   press("Market")
   type("Amount", "9000")
   press("Buy fake EUR")

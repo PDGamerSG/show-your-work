@@ -1,33 +1,42 @@
-import { FIRST, pathTo, type Mode } from "@/exchange/lib/modes"
+import { FIRST, pathTo, type Section } from "@/exchange/lib/modes"
 import { Link } from "./link"
 
-const HALVES: { mode: Mode; name: string; about: string }[] = [
-  { mode: "dummy", name: "Dummy data", about: "Trade here" },
-  { mode: "live", name: "Live data", about: "Watch only" },
+const SECTIONS: { id: Section; name: string; about: string; href: string }[] = [
+  {
+    id: "dummy",
+    name: "Simulated",
+    about: "Trade here",
+    href: pathTo(`/trade/${FIRST.dummy}`, "dummy"),
+  },
+  { id: "past", name: "Historical", about: "2005 to 2026", href: "/past/EUR" },
+  {
+    id: "live",
+    name: "Latest",
+    about: "Watch only",
+    href: pathTo(`/trade/${FIRST.live}`, "live"),
+  },
 ]
 
-/** The two halves of the page. Each opens with its own market. */
-export function ModeSwitch({ open }: { open: Mode }) {
-  return (
-    <nav
-      aria-label="Which prices"
-      className="grid grid-cols-2 gap-1 rounded-xl bg-foreground/5 p-1"
-    >
-      {HALVES.map(({ mode, name, about }) => (
-        <Link
-          key={mode}
-          href={pathTo(`/trade/${FIRST[mode]}`, mode)}
-          aria-current={mode === open ? "page" : undefined}
-          className={`flex min-h-9 flex-col items-center justify-center rounded-lg px-3 leading-tight whitespace-nowrap transition-colors sm:flex-row sm:gap-2 ${
-            mode === open
-              ? "bg-foreground text-background"
-              : "text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          <span className="text-sm font-semibold">{name}</span>
-          <span className="text-[0.6875rem]">{about}</span>
-        </Link>
-      ))}
-    </nav>
-  )
-}
+/** The three sections of the page. Each opens with its own market. */
+export const ModeSwitch = ({ open }: { open: Section }) => (
+  <nav
+    aria-label="Which prices"
+    className="grid grid-cols-3 gap-1 rounded-xl bg-foreground/5 p-1"
+  >
+    {SECTIONS.map(({ id, name, about, href }) => (
+      <Link
+        key={id}
+        href={href}
+        aria-current={id === open ? "page" : undefined}
+        className={`flex min-h-10 flex-col items-center justify-center rounded-lg px-3 leading-tight whitespace-nowrap transition-colors sm:min-h-9 sm:flex-row sm:gap-2 ${
+          id === open
+            ? "bg-foreground text-background"
+            : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <span className="text-sm font-semibold">{name}</span>
+        <span className="text-[0.6875rem]">{about}</span>
+      </Link>
+    ))}
+  </nav>
+)

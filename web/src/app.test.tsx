@@ -82,6 +82,20 @@ it("opens the right chapter for a link to a section", async () => {
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
 })
 
+it("keeps a side story closed until it is opened or linked to", async () => {
+  render(<App />)
+  await screen.findByText(/factors vote to BUY/)
+  goTo("risks")
+  const inside = (id: string) => within(document.getElementById(id)!)
+  fireEvent.click(
+    inside("drills").getByRole("button", { name: "Open this part" })
+  )
+  expect(inside("drills").queryByText("Open this part")).toBeNull()
+  expect(inside("waiting").getByText("Open this part")).toBeTruthy()
+  goTo("waiting")
+  expect(inside("waiting").queryByText("Open this part")).toBeNull()
+})
+
 it("changes the years for the whole page", async () => {
   render(<App />)
   fireEvent.click(

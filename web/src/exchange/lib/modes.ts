@@ -1,5 +1,8 @@
-/** The two halves of the page. Each has its own prices, and never sees the other's. */
+/** The two sources of moving prices. Neither ever sees the other's. */
 export type Mode = "dummy" | "live"
+
+/** The three sections of the page. The historical one has one price a day, so it has its own screen. */
+export type Section = Mode | "past"
 
 /**
  * Where visitors may trade with fake money. Live prices are only shown for now. To let people
@@ -13,6 +16,10 @@ export const FIRST: Record<Mode, string> = {
   dummy: "EUR_USD",
   live: "BTC_USDC",
 }
+
+/** "/past/JPY" -> "past" */
+export const sectionOf = (path: string): Section =>
+  /^\/past(\/|$)/.test(path) ? "past" : modeOf(path)
 
 /** "/live/trade/BTC_USDC" -> "live". Everything else is dummy, so nobody lands on live by accident. */
 export const modeOf = (path: string): Mode =>

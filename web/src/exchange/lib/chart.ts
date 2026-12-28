@@ -17,7 +17,28 @@ export type ChartTheme = {
   grid: string
   up: string
   down: string
+  /** For a line that is neither up nor down. */
+  line: string
 }
+
+/* The chart reads hex and rgb only, so the browser works out each colour first. */
+const resolveColor = (value: string) => {
+  const probe = document.createElement("span")
+  probe.style.color = value
+  document.body.appendChild(probe)
+  const color = getComputedStyle(probe).color
+  probe.remove()
+  return color
+}
+
+export const chartTheme = (): ChartTheme => ({
+  background: resolveColor("var(--card)"),
+  text: resolveColor("var(--muted-foreground)"),
+  grid: resolveColor("var(--border)"),
+  up: resolveColor("var(--for)"),
+  down: resolveColor("var(--against)"),
+  line: resolveColor("var(--ring)"),
+})
 
 export class ChartManager {
   private chart: IChartApi

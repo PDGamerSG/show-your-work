@@ -18,6 +18,8 @@ import type {
   Factor,
   FireDrill,
   Index,
+  KnownFactors,
+  KnownFit,
   Late,
   Limit,
   Limits,
@@ -320,6 +322,32 @@ const isChoosing: Check = (v) => {
   )
 }
 
+const isKnownFit: Check = (v) => {
+  if (!isObject(v)) return false
+  const { explained, left, low, high, t } = v as KnownFit
+  return (
+    [explained, left, low, high, t].every(Number.isFinite) &&
+    explained >= 0 &&
+    explained <= 1 &&
+    low <= left &&
+    left <= high
+  )
+}
+
+const isKnownFactors: Check = (v) => {
+  if (!labelled(v) || !isKnownFit(v)) return false
+  const { baskets, daily, slower_momentum, holding } = v as KnownFactors
+  return (
+    listOf(has("name", "yearly", "weight", "t"))(baskets) &&
+    isKnownFit(daily) &&
+    isKnownFit(slower_momentum) &&
+    isObject(holding) &&
+    [holding.middle, holding.average, holding.traded_a_year].every(
+      Number.isFinite
+    )
+  )
+}
+
 const isWorseFills: Check = (v) =>
   labelled(v) &&
   has("charged", "gone_at")(v) &&
@@ -341,7 +369,7 @@ const isSameMoney: Check = (v) =>
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|choosing|crashes|entries|fire_drill|late|leaving_out|limits|peeking|real_order|receipt|refused|same_money|teams|tuning|waiting|worse_fills|your_trade)\.json$/
+  /(backers|calls|choosing|crashes|entries|fire_drill|known_factors|late|leaving_out|limits|peeking|real_order|receipt|refused|same_money|teams|tuning|waiting|worse_fills|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -524,6 +552,8 @@ export const load = {
   fireDrill: (p: Period) =>
     once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
   choosing: (p: Period) => once<Choosing>(`${p}/choosing.json`, isChoosing),
+  knownFactors: (p: Period) =>
+    once<KnownFactors>(`${p}/known_factors.json`, isKnownFactors),
   worseFills: (p: Period) =>
     once<WorseFills>(`${p}/worse_fills.json`, isWorseFills),
   realOrder: (p: Period) =>

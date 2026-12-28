@@ -35,6 +35,7 @@ import { Waiting } from "@/components/waiting"
 import { YourOwnTrade } from "@/components/your-trade"
 import { HOME, useChapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
+import { Foldable } from "@/lib/foldable"
 import { useDayLink } from "@/lib/use-day-link"
 import type { Index } from "@/lib/types"
 import { useData } from "@/lib/use-data"
@@ -119,8 +120,10 @@ function Book({ index }: { index: Index }) {
         <Dollar period={period} />
         <Risk period={period} />
         <FireDrill period={period} />
-        <Drills />
-        <Waiting period={period} />
+        <Foldable>
+          <Drills />
+          <Waiting period={period} />
+        </Foldable>
       </>
     ),
     five: (
@@ -132,7 +135,9 @@ function Book({ index }: { index: Index }) {
     checks: (
       <>
         <Peeking />
-        <Classrooms />
+        <Foldable>
+          <Classrooms />
+        </Foldable>
       </>
     ),
     lab: (

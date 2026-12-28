@@ -108,7 +108,7 @@ Verdict words for a factor, from the corrected fake rank `p`:
 
 ## Why we did not tune
 
-`afterwards/tuning.py` replays 729 mixes of six settings, with our own values in the middle. The best in practice made +15.6%, then lost 14.5% in the final test. The order of the mixes in the two periods hardly matches (rank correlation 0.09). Ours were fixed before the final test. They came 475th in practice and 13th in the final test, which is luck, not proof of skill. We tried two other sets of settings as well, and the page shows them because this one is the most dramatic. All of it was looked at after the result, and the final years can never be used to choose settings again. `afterwards try decision.enter_votes=3` replays the practice years with one or more changes. It writes nothing and refuses to change the years.
+`afterwards/tuning.py` replays 729 mixes of six settings, with our own values in the middle. The best in practice made +15.6%, then lost 14.5% in the final test. The order of the mixes in the two periods hardly matches (rank correlation 0.09). Ours were fixed before the final test. They came 475th in practice and 13th in the final test, which does not prove skill. We tried two other sets of settings as well, and the page shows them because this one is the most dramatic. All of it was looked at after the result, and the final years can never be used to choose settings again. `afterwards try decision.enter_votes=3` replays the practice years with one or more changes. It writes nothing and refuses to change the years.
 
 ## Locked final test
 

@@ -529,8 +529,8 @@ function Ours({ t }: { t: Facts }) {
           {ordinal(place(practice.returns, ours))} of {mixes}
         </strong>
         . In the final test they came{" "}
-        <strong>{ordinal(place(final.returns, ours))}</strong>. That is luck,
-        not proof of skill. Practice gave no sign of it, and{" "}
+        <strong>{ordinal(place(final.returns, ours))}</strong>. That does
+        not prove skill. Practice gave no sign of it, and{" "}
         {count(lost(final.returns))} of the {mixes} mixes lost money in the
         final test.
       </p>

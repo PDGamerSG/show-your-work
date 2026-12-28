@@ -86,16 +86,22 @@ export function Tour({
           >
             Back
           </Button>
+          {!last && (
+            <Button
+              ref={next}
+              aria-describedby="tour-step"
+              onClick={() => visit(step + 1)}
+            >
+              Next
+            </Button>
+          )}
           <Button
-            ref={next}
-            aria-describedby="tour-step"
-            disabled={last}
-            onClick={() => visit(step + 1)}
+            ref={end}
+            variant={last ? "default" : "ghost"}
+            aria-describedby={last ? "tour-step" : undefined}
+            onClick={finish}
           >
-            Next
-          </Button>
-          <Button ref={end} variant="ghost" onClick={finish}>
-            Close
+            {last ? "Finish" : "Close"}
           </Button>
         </div>
       </div>

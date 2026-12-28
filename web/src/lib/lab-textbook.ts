@@ -280,6 +280,7 @@ export function learnedAnswer(t: Textbook): string {
     ).length
   const said = (period: TestPeriod) => {
     const n = better(period)
+    if (n === learned.length && n === 2) return "both learned rules did better"
     const who = n === 0 ? "none" : n === learned.length ? "all" : count(n)
     return `${who} of the ${count(learned.length)} learned rules did better`
   }

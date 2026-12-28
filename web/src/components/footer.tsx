@@ -87,7 +87,7 @@ export function Footer({
               <p className="mt-2 max-w-[42rem] text-base leading-6 text-muted-foreground">
                 The system was built on the practice years.{" "}
                 {index.periods.includes("final")
-                  ? `The final years stayed locked until the rules were fixed. They were opened once, on ${OPENED}, India time.`
+                  ? `The final years stayed locked until the rules were fixed. The final test ran once, on ${OPENED}, India time. Anything we looked at after it says so.`
                   : "The final years stay locked until the rules are fixed."}
               </p>
             </div>

@@ -49,7 +49,9 @@ it("gives the day in the receipt, and the receipt has one run", () => {
 
 it("says the final years were opened, and calls the first years practice", () => {
   show(["development", "final"])
-  expect(screen.getByText(/They were opened once, on 28 Dec 2026/)).toBeTruthy()
+  expect(
+    screen.getByText(/The final test ran once, on 28 Dec 2026/)
+  ).toBeTruthy()
   expect(screen.getByRole("button", { name: "Practice" })).toBeTruthy()
   expect(document.body.textContent).not.toMatch(/development|stay locked/i)
 })

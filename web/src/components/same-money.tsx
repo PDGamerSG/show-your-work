@@ -16,8 +16,8 @@ import { cn } from "@/lib/utils"
 
 const NAMES: Record<Facts["rows"][number]["name"], [string, string]> = {
   system: ["This system", "Five factors and the risk check"],
-  bought: ["All nine bought", "Equal parts, held all the time"],
-  sold: ["All nine sold", "Equal parts, held all the time"],
+  bought: ["All nine bought", "Equal parts, only as much as we held"],
+  sold: ["All nine sold", "Equal parts, only as much as we held"],
   our_average: [
     "Our average, held still",
     "No timing, only our usual position",

@@ -26,6 +26,7 @@ import type {
   Peeking,
   Period,
   SameMoney,
+  Receipt,
   Story,
   Summary,
   Teams,
@@ -256,7 +257,7 @@ const isSameMoney: Check = (v) =>
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|same_money|teams|tuning|waiting|your_trade)\.json$/
+  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|receipt|same_money|teams|tuning|waiting|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -276,6 +277,22 @@ const isPeeking: Check = (v) => {
     listOf(has("fixings", "reach", "caught", "development", "final"))(cheats) &&
     cuts.length === prices.length &&
     cuts.every((cut, i) => cut.path.length === cuts.length - i - 1)
+  )
+}
+
+/** Every file needs a full fingerprint, or a match would mean nothing. */
+const isReceipt: Check = (v) => {
+  if (!labelled(v)) return false
+  const r = v as Receipt
+  return (
+    [r.run_url, r.started, r.finished, r.commit, r.system].every(
+      (text) => typeof text === "string"
+    ) &&
+    [r.bytes, r.zipped_under_mb].every(Number.isFinite) &&
+    listOf((name) => typeof name === "string")(r.not_served) &&
+    listOf(has("path", "sha256"))(r.files) &&
+    r.files.length > 0 &&
+    r.files.every((file) => /^[0-9a-f]{64}$/.test(file.sha256))
   )
 }
 
@@ -376,6 +393,7 @@ export const load = {
   tuning: () => once<Tuning>("tuning.json", isTuning),
   peeking: () => once<Peeking>("peeking.json", isPeeking),
   yourTrade: () => once<YourTrade>("your_trade.json", isYourTrade),
+  receipt: () => once<Receipt>("receipt.json", isReceipt),
   teams: () => once<Teams>("teams.json", isTeams),
   summary: (p: Period) =>
     once<Summary>(

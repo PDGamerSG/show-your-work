@@ -8,6 +8,7 @@ import {
   YAxis,
 } from "recharts"
 import { PassMark } from "@/components/marks"
+import { Receipt } from "@/components/receipt"
 import { Part, Section } from "@/components/section"
 import { Await } from "@/components/states"
 import { ChartContainer } from "@/components/ui/chart"
@@ -64,6 +65,7 @@ export function Peeking() {
           </>
         )}
       </Await>
+      <Receipt />
     </Section>
   )
 }

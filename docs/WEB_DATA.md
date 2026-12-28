@@ -373,3 +373,20 @@ Written by `uv run afterwards your_trade`, after the final result. It lets a vis
 - **Rules.** `planned_loss`, `stress_loss`, `position_cap`, `stop_moves`, `jump` and `cost` are `[sizing]` and `[costs]` in `rules.toml`. `cost` is a share of the order's value.
 - **Moves.** The engine's normal daily move for each currency on every traded day from 2005 to 2026: the 10th, 50th and 90th percentile.
 - **Checks.** The page works the rules out in the browser. These 54 trades come from the real engine on made-up prices, and the page's tests must get the same answers. `path` is the price change since the decision on each later day. `turn` is the first day the votes no longer agree. Interest is set to cancel the financing charge, and the account limits are off.
+
+## `receipt.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards receipt`, after the final result. It copies the one run in `final_receipt.json`, so that a browser can check the files the page serves. The command stops with an error if the receipt holds more than one run.
+```json
+{"label": "Looked at after the final result. ...",
+ "run_url": "https://github.com/PDGamerSG/show-your-work/actions/runs/52159333703",
+ "started": "2026-12-27T19:24:47.707615+00:00", "finished": "2026-12-27T19:26:50.870365+00:00",
+ "commit": "b6b0b7de5b4787a50b4ce8d9b977fb7de888f767", "system": "Linux",
+ "bytes": 13874402, "zipped_under_mb": 1,
+ "files": [{"path": "final/summary.json", "sha256": "fa67b34ca382e3c82079e3fb998d6981eed86163ca52de17facaf0d253d221ea"}],
+ "not_served": ["reports/final.md"]}
+```
+- **Files.** `path` is relative to `web/public/data/`. `sha256` is the fingerprint in the receipt. It is copied, never worked out again from the file.
+- **Not served** lists the files in the receipt that are not on the page. Their paths start at the top of the repository.
+- **Commit** is the one the rules and the code were frozen at.
+- **Sizes** cover the listed files together. `zipped_under_mb` is the zipped size, rounded up to a whole megabyte.
+- **What it cannot prove.** We host both the files and this receipt. The log at `run_url` is GitHub's copy of the same fingerprints. A match does not show when the test ran, or that nobody saw the data earlier.

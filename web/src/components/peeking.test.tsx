@@ -33,7 +33,11 @@ const data = (cuts = [cut(0, [3, 8]), cut(1, [0, 7]), cut(2, [4, 9])]) =>
   }) as PeekingData
 
 const show = (file: unknown) => {
-  vi.stubGlobal("fetch", async () => new Response(JSON.stringify(file)))
+  vi.stubGlobal("fetch", async (url: string) =>
+    url.endsWith("peeking.json")
+      ? new Response(JSON.stringify(file))
+      : new Response("", { status: 404 })
+  )
   return render(<Peeking />)
 }
 
@@ -86,6 +90,12 @@ it("shows what each cheat would have earned, and the label", async () => {
 it("refuses a file whose lines do not fit the cuts", async () => {
   show(data([cut(0, [1, 1])]))
   expect(await screen.findByText(/does not match/)).toBeTruthy()
+})
+
+it("still works when the receipt is missing", async () => {
+  show(data())
+  expect(await screen.findByText(/receipt\.json is not here/)).toBeTruthy()
+  expect(await screen.findByText("0 of 300")).toBeTruthy()
 })
 
 it("draws the real price up to the cut and the made-up one after it", () => {

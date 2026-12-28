@@ -200,11 +200,14 @@
     margin-inline: auto;
     width: 100%;
     max-width: 78rem;
-    padding-inline: 1rem;
+    /* Clear of the notch when a phone is held sideways. */
+    padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+      max(1rem, env(safe-area-inset-right, 0px));
   }
   @media (min-width: 40rem) {
     .shell {
-      padding-inline: 1.5rem;
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px))
+        max(1.5rem, env(safe-area-inset-right, 0px));
     }
   }
   /* Everything inside a panel that asks for the page's colour gets the panel's. */

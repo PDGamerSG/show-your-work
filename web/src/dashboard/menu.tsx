@@ -7,7 +7,7 @@ import type { Period } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { hrefOf } from "./route"
 import { useReading } from "./use-reading"
-import { VIEWS, type View } from "./views"
+import { GUIDE, TOOLS, type View } from "./views"
 import { warm } from "./warm"
 
 export function Brand() {
@@ -71,8 +71,8 @@ function Name({ first, last }: { first: string; last: string }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-5 first:mt-1 sm:max-lg:mt-2 sm:max-lg:border-t sm:max-lg:border-border sm:max-lg:pt-2 sm:max-lg:first:border-t-0 lg:[@media(height<58rem)]:mt-3">
-      <p className="px-2.5 pb-1.5 text-sm text-muted-foreground sm:max-lg:sr-only">
+    <div className="mt-5 sm:max-lg:mt-2 sm:max-lg:border-t sm:max-lg:border-border sm:max-lg:pt-2 lg:[@media(height<58rem)]:mt-1.5">
+      <p className="px-2.5 pb-1.5 text-sm text-muted-foreground sm:max-lg:sr-only lg:[@media(height<58rem)]:pb-0.5">
         {title}
       </p>
       <ul className="grid gap-0.5">{children}</ul>
@@ -113,8 +113,16 @@ export function Menu({
         aria-label="Dashboard"
         className="min-h-0 grow overflow-y-auto overscroll-contain [mask-image:linear-gradient(#000_calc(100%-1.25rem),transparent)] px-3 pb-4 sm:max-lg:px-1.5"
       >
+        <Item
+          href={hrefOf(GUIDE.id, period)}
+          onNear={() => void warm(GUIDE.id, period)}
+          icon={iconOf(GUIDE.id)}
+          current={view === GUIDE}
+        >
+          Start<span className="sm:max-lg:sr-only"> here</span>
+        </Item>
         <Group title="Tools">
-          {VIEWS.map((v) => (
+          {TOOLS.map((v) => (
             <li key={v.id}>
               <Item
                 href={v.id === "exchange" ? "#/exchange" : hrefOf(v.id, period)}
@@ -153,7 +161,7 @@ export function Menu({
                           data-slot="menu-section"
                           aria-current={id === reading ? "location" : undefined}
                           className={cn(
-                            "flex min-h-8 items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors active:bg-raised max-lg:min-h-10 pointer-coarse:min-h-10 lg:pointer-fine:[@media(height<58rem)]:min-h-7",
+                            "flex min-h-8 items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors active:bg-raised max-lg:min-h-10 pointer-coarse:min-h-10 lg:pointer-fine:[@media(height<58rem)]:min-h-6.5",
                             id === reading
                               ? "bg-series/14 text-foreground"
                               : "text-muted-foreground hover:bg-raised/60 hover:text-foreground"

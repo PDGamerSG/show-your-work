@@ -1,4 +1,5 @@
 import { Activity, Suspense, useState } from "react"
+import { ChapterBrief } from "@/components/chapter-brief"
 import { Contents, NextChapter } from "@/components/contents"
 import { Loader } from "@/components/loader"
 import type { Chapter } from "@/lib/chapters"
@@ -25,6 +26,7 @@ export function Chapters({
   if (open && !visited.includes(open.id)) setVisited([...visited, open.id])
   return (
     <>
+      {open && <ChapterBrief of={open} />}
       {open && <Contents open={open} />}
       {visited.map((id) => {
         const { Screen } = PARTS[id]

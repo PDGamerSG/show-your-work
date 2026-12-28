@@ -49,7 +49,7 @@ const ROWS: {
     colour: (n) => gain(n.total),
   },
   { name: "Yearly swing", show: (n) => percent(n.swing) },
-  { name: "Largest weekly fall", show: (n) => percent(n.fall) },
+  { name: "Largest fall, read weekly", show: (n) => percent(n.fall) },
   {
     name: "Worst year",
     show: (n) => signedPercent(n.worst_year[1]),

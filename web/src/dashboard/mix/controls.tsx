@@ -110,7 +110,7 @@ export function Picker({
             ? "This split uses no past results, so there is nothing to fit."
             : choice.yearly
               ? "Each January it is fitted again on all earlier years. In 2005 the parts are equal."
-              : "It is fitted on practice, so its practice result had help. The final test had none."}
+              : "It is fitted on practice, so its practice result had help. No final result was used to fit it."}
       </p>
     </section>
   )

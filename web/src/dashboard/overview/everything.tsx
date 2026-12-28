@@ -24,6 +24,12 @@ export const shortDetail = (text: string) =>
     .trim()
     .replace(/-(?=\d)/g, "−")
 
+/** A cut detail must not lose the part that says what the years never tested. */
+export const untested = (text: string) => {
+  const found = /Never needed, so not tested here: [^.]*\./.exec(text)
+  return found && !shortDetail(text).includes(found[0]) ? ` ${found[0]}` : ""
+}
+
 /** Each finding comes from the function that titles its section, so the two always agree. */
 const FINDINGS: Record<string, () => Promise<string>> = {
   textbook: () => loadTextbook().then(textbookTitle),
@@ -73,6 +79,7 @@ function Claims({ summary }: { summary: Summary }) {
               ? "Passed."
               : "Failed."}{" "}
           {shortDetail(c.detail)}
+          {untested(c.detail)}
         </Line>
       ))}
     </ul>

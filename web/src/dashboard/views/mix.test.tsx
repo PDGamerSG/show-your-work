@@ -116,7 +116,9 @@ it("keeps the final years of an own split closed until it is locked", async () =
   expect(final()).toBeTruthy()
   expect(document.activeElement?.id).toBe("period-final")
   expect(window.location.hash).toContain("locked=ours.50-sell.50")
-  expect(container.textContent).toContain("Locked before you saw this result.")
+  expect(container.textContent).toContain(
+    "Locked before this split's result was shown."
+  )
   expect(container.textContent).toContain("proves nothing")
 
   fireEvent.change(slider("Our system"), { target: { value: "70" } })
@@ -125,7 +127,9 @@ it("keeps the final years of an own split closed until it is locked", async () =
   )
   await press("Go back to it")
   expect(slider("Our system").value).toBe("50")
-  expect(container.textContent).toContain("Locked before you saw this result.")
+  expect(container.textContent).toContain(
+    "Locked before this split's result was shown."
+  )
   // Another reset rule is a change too.
   await press("Never")
   expect(container.textContent).toContain("Changed after looking.")

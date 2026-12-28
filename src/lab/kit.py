@@ -184,8 +184,27 @@ def _line(error: BaseException, path: Path) -> str:
     return f"{where}: {type(error).__name__}: {error}"
 
 
+_ours: set[str] = set()  # modules that were loaded before any rule ran
+
+
+def _forget_helpers() -> None:
+    """Unload what the last run imported, so a helper file also starts again on the new data.
+
+    Without this, a helper that loads the market once would keep the real prices, and a peek
+    through it would pass. Installed packages stay: they hold no market data.
+    """
+    installed = tuple({os.path.abspath(p) for p in (sys.prefix, sys.base_prefix)})
+    for name in set(sys.modules) - _ours:
+        file = getattr(sys.modules[name], "__file__", None)
+        if file and not os.path.abspath(file).startswith(installed):
+            del sys.modules[name]
+
+
 def _execute(code: CodeType, path: Path) -> dict:
     """Run the file from the top. A fresh start each time, so it cannot remember an earlier run."""
+    if not _ours:
+        _ours.update(sys.modules)
+    _forget_helpers()
     module = ModuleType("rule_file")
     module.__file__ = str(path)
     sys.modules["rule_file"] = module
@@ -659,7 +678,8 @@ def _luck(luck: dict) -> list[str]:
             "cannot tell skill from luck here.",
         ]
     beaten, count = luck["beaten"], luck["fakes"]
-    verdict = "That is rare for luck alone." if luck["p"] <= 0.05 else "Luck alone can do this."
+    rare = "For one try, that is rare. Look at your number of tries below."
+    verdict = rare if luck["p"] <= 0.05 else "Luck alone can do this."
     if 2 * beaten < count:
         verdict = "Most fakes did better."
     return [

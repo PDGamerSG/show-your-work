@@ -180,3 +180,10 @@ it("reads a typed percent", () => {
   expect(typedPercent("-")).toBeNull()
   expect(typedPercent("1e5")).toBeNull()
 })
+
+it("does not promise a pause for a month that is over", () => {
+  // 28 April 2005 is the first fixing after this day, and 29 April the last of its month.
+  const day = days.development.find((d) => d.date === "2005-04-27")!
+  const [first, second] = after(day, none, none, file.limits)
+  expect([first.monthOver, second.monthOver]).toEqual([false, true])
+})

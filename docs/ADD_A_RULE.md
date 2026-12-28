@@ -136,14 +136,14 @@ day and earlier days. Take everything from `view`.
 
 1. **Answers.** Nine whole numbers in the allowed range, at every fixing. If not, the message names the date, the currency and the fix.
 2. **Same answer twice.** The rule runs again on the same data and must say the same. Give random numbers a fixed seed.
-3. **Peeking.** At 40 dates we scramble all later data and start the rule again. No earlier signal may change. A rule that calls the project's own `load_market` gets the scrambled data too.
+3. **Peeking.** At 40 dates we scramble all later data and start the rule again. No earlier signal may change. A rule that calls the project's own `load_market` gets the scrambled data too, also through a helper file that it imports.
 4. **Costs and delay.** Twice the costs, and every signal one fixing late.
 5. **Fakes.** The same signals, moved in time by at least about a year, 300 times. A rule with good timing should beat most of them.
 
 What they cannot catch:
 
 - **What you already know.** `if view.date.year == 2008` passes every check. So does a number that you picked because it worked.
-- **Your own files.** A rule may read a file of yours. We cannot scramble it, so you get a note. Make sure that each row was public on its day. Reading our `data`, `reports` or `web` folder stops the test.
+- **Your own files.** A rule may read a file of yours. We cannot scramble it, so you get a note. Numbers typed into a `.py` file get no note. Make sure that each row was public on its day. Reading our `data`, `reports` or `web` folder stops the test.
 - **A small or rare peek.** We look at 40 dates, not at all of them.
 - **Someone who wants to fool it.** The checks find mistakes. They are not a lock.
 - **Tries that it did not see.** It counts only on this computer, and not the 68 rules that we tried on the same years.

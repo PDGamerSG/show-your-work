@@ -81,8 +81,9 @@ export function FinalNote({
         </p>
       ) : (
         <p>
-          <strong>Locked before you saw this result.</strong> Any change from
-          here is made after looking.
+          <strong>Locked before this split's result was shown.</strong> The
+          tables show the final years of each single system, so this is not a
+          blind test. Any change from here is made after looking.
         </p>
       )}
       <p className="mt-1.5 text-muted-foreground">

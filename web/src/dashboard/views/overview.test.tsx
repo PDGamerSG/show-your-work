@@ -1,3 +1,4 @@
+import { holdUntilNext } from "../overview/chart"
 import {
   act,
   cleanup,
@@ -422,4 +423,11 @@ it("keeps the desk when the comparisons cannot be read", async () => {
   await screen.findByRole("button", { name: "Next day" })
   expect(await screen.findByText(/answered with error 500/)).toBeTruthy()
   expect(screen.getByRole("button", { name: /^Euro/ })).toBeTruthy()
+})
+
+it("draws a weekly line that never leans towards a hidden day", () => {
+  expect(holdUntilNext([0, 5, 10], [1, 3, 2])).toEqual([
+    [0, 5, 5, 10, 10],
+    [1, 1, 3, 3, 2],
+  ])
 })

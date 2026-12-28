@@ -73,6 +73,20 @@ it("can be used without drawing", () => {
   expect(said()).toContain("On day 3 the price was past the stop line")
 })
 
+it("puts the price back when a touch turns into a scroll", () => {
+  const paper = screen.getByTestId("paper")
+  paper.setPointerCapture = () => {}
+  paper.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 200, height: 100 }) as DOMRect
+  const before = said()
+  fireEvent.pointerDown(paper, { clientX: 20, clientY: 90 })
+  expect(said()).not.toBe(before)
+  fireEvent.pointerCancel(paper)
+  expect(said()).toBe(before)
+  fireEvent.pointerDown(paper, { button: 2, clientX: 20, clientY: 90 })
+  expect(said()).toBe(before)
+})
+
 it("follows a finger across the paper", () => {
   const paper = screen.getByTestId("paper")
   paper.setPointerCapture = () => {}

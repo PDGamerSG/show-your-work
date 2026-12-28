@@ -48,6 +48,8 @@ export interface Outcome {
   noticed: number
   closed: number
   ending: Ending
+  /** The price was past the stop line on the last day, too late to act on. */
+  tooLate: boolean
   planned_loss: number
   costs: number
   net: number
@@ -64,10 +66,12 @@ export function follow(rules: YourTrade, plan: Plan): Outcome {
   const distance = move * rules.stop_moves
   const stop = entry * (1 - side * distance)
 
+  const pastStop = (day: number) => side * (price(day) - stop) <= 0
+
   let noticed = last
   let ending: Ending = "end"
   for (let day = 1; day < last; day++) {
-    if (side * (price(day) - stop) <= 0) ending = "stop"
+    if (pastStop(day)) ending = "stop"
     else if (turn !== null && day >= turn) ending = "votes"
     else continue
     noticed = day
@@ -84,6 +88,7 @@ export function follow(rules: YourTrade, plan: Plan): Outcome {
     noticed,
     closed,
     ending,
+    tooLate: ending === "end" && pastStop(last),
     planned_loss: units * entry * distance,
     costs,
     net: side * units * (exit - entry) - costs,
@@ -121,12 +126,15 @@ export function shapePath(
   })
 }
 
-/** How far up and down the chart goes: past the stop, and past the jump. */
-export const chartReach = (
+/** The furthest a price can be drawn: past the stop, and past the jump. */
+export const reachOf = (
   rules: YourTrade,
   currency: YourCurrency,
   move: number
-) => Math.max(currency.jump * 1.2, move * rules.stop_moves * 2)
+) => Math.max(currency.jump * 1.1, move * rules.stop_moves * 2)
+
+export const within = (reach: number, change: number) =>
+  Math.min(reach, Math.max(-reach, change))
 
 /** Draw from one day to another in a straight line, so a fast hand leaves no gaps. */
 export function drawLine(
@@ -167,7 +175,10 @@ const WHY: Record<Ending, (o: Outcome) => string> = {
     `On day ${o.noticed} the price was past the stop line. We got out at the next daily price, on day ${o.closed}.`,
   votes: (o) =>
     `On day ${o.noticed} the votes no longer agreed. We got out at the next daily price, on day ${o.closed}.`,
-  end: (o) => `Nothing told us to get out, so we held on to day ${o.closed}.`,
+  end: (o) =>
+    o.tooLate
+      ? `On day ${o.closed}, the last one, the price was past the stop line. The stop would get us out at the next price.`
+      : `Nothing told us to get out, so we held on to day ${o.closed}.`,
 }
 
 export const whySentence = (o: Outcome) => WHY[o.ending](o)
@@ -182,17 +193,20 @@ export function lesson(rules: YourTrade, plan: Plan, o: Outcome): string {
   const end = 1 + plan.path[plan.path.length - 1]
   if (o.ending === "stop") {
     const times = -o.net / o.planned_loss
+    const missed = plan.side * (end - o.exit) * o.size * rules.balance
     if (times > 1.2)
       return `That is ${times.toFixed(1)} times the plan. A stop line says when to get out. It does not promise the price. Size is what limits a jump.`
-    if (
-      plan.side * (end - o.exit) >
-      o.planned_loss / (o.size * rules.balance) / 2
-    )
+    if (missed > o.planned_loss / 2)
       return "The price then came back without us. That is what a stop costs."
+    if (times < 0.8)
+      return "The price turned back before we got out. We see one price a day, so the wait can help as well as hurt."
     return "The loss was close to the plan. That is the stop doing its job."
   }
   if (o.ending === "votes")
     return "Most trades end this way. We leave when the reason for the trade is gone, in profit or not."
+  if (o.tooLate) return "Until then, no rule had a reason to act."
+  if (o.net < 0)
+    return "A loss alone is no reason to leave. The votes still agreed, and the price never passed the stop."
   return "No rule takes a profit early. We hold a trade for as long as the votes agree."
 }
 

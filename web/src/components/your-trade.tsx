@@ -30,7 +30,6 @@ import type { Mood, Period, Trade, YourTrade } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 import { cn } from "@/lib/utils"
 import {
-  chartReach,
   drawLine,
   endings,
   follow,
@@ -38,12 +37,14 @@ import {
   overPlan,
   openEndSentence,
   planSentence,
+  reachOf,
   resultSentence,
   shapePath,
   SHAPES,
   sizeRules,
   smallest,
   whySentence,
+  within,
   type Outcome,
   type Plan,
   type Shape,
@@ -101,7 +102,7 @@ function Workbench({ rules }: { rules: YourTrade }) {
   const path =
     typeof prices === "string"
       ? shapePath(prices, rules, currency, side, move)
-      : prices
+      : prices.map((change) => within(reachOf(rules, currency, move), change))
   const turn = turns ? rules.days / 2 : null
   const plan: Plan = { currency, side, move, path, turn }
   const outcome = follow(rules, plan)
@@ -145,7 +146,7 @@ function Workbench({ rules }: { rules: YourTrade }) {
 
       <Step n={2} title="Three rules pick a size. The smallest wins">
         <Sizes rules={rules} plan={plan} sizes={sizes} />
-        <p className="mt-4 max-w-[42rem]">
+        <p className="mt-4 min-h-21 max-w-[42rem] sm:min-h-14">
           {planSentence(rules, plan, outcome)}
         </p>
       </Step>
@@ -172,6 +173,7 @@ function Workbench({ rules }: { rules: YourTrade }) {
           rules={rules}
           plan={plan}
           outcome={outcome}
+          prices={prices}
           onDraw={setPrices}
         />
       </Step>
@@ -179,7 +181,8 @@ function Workbench({ rules }: { rules: YourTrade }) {
       <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
         Charges on both orders are included ({money(outcome.costs)}). Interest
         is left out. So are the limits on the whole account, which can cut a new
-        position further or refuse it.
+        position further or refuse it. This follows one trade. After a stop, the
+        system waits before it can get back in.
       </p>
     </div>
   )
@@ -368,18 +371,23 @@ function Drawing({
   rules,
   plan,
   outcome,
+  prices,
   onDraw,
 }: {
   rules: YourTrade
   plan: Plan
   outcome: Outcome
-  onDraw: (path: number[]) => void
+  prices: Shape | number[]
+  onDraw: (prices: Shape | number[]) => void
 }) {
   const [day, setDay] = useState(8)
   const last = useRef<{ day: number; change: number } | null>(null)
+  const undo = useRef<Shape | number[]>([])
   const { path } = plan
-  const reach = chartReach(rules, plan.currency, plan.move)
-  const ticks = niceTicks([-reach, reach], 5)
+  const reach = reachOf(rules, plan.currency, plan.move)
+  // Room for the stop line too, wherever we get in.
+  const edge = reach + plan.move * rules.stop_moves * (1 + reach)
+  const ticks = niceTicks([-edge, edge], 5)
   const top = ticks[ticks.length - 1]
   const bottom = ticks[0]
   const change = (d: number) => (d === 0 ? 0 : path[d - 1])
@@ -394,13 +402,15 @@ function Drawing({
     const box = event.currentTarget.getBoundingClientRect()
     const across = (event.clientX - box.left) / box.width
     const down = (event.clientY - box.top) / box.height
-    const within = (x: number) => Math.min(1, Math.max(0, x))
+    const day = Math.round(across * path.length)
     return {
-      day: Math.max(1, Math.round(within(across) * path.length)),
-      change: top - within(down) * (top - bottom),
+      day: Math.min(path.length, Math.max(1, day)),
+      change: within(reach, top - down * (top - bottom)),
     }
   }
   const start = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return
+    undo.current = prices
     event.currentTarget.setPointerCapture(event.pointerId)
     last.current = at(event)
     setDay(last.current.day)
@@ -415,6 +425,11 @@ function Drawing({
   }
   const stop = () => {
     last.current = null
+  }
+  // The browser cancels a touch that turns out to be a scroll. Put the price back.
+  const cancel = () => {
+    if (last.current) onDraw(undo.current)
+    stop()
   }
 
   return (
@@ -495,7 +510,7 @@ function Drawing({
           onPointerDown={start}
           onPointerMove={draw}
           onPointerUp={stop}
-          onPointerCancel={stop}
+          onPointerCancel={cancel}
         />
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-base leading-6">
@@ -517,7 +532,7 @@ function Drawing({
         <Key mark={<Entry cx={12} cy={12} up={plan.side > 0} />}>We get in</Key>
         <Key mark={<Square cx={12} cy={12} />}>We get out</Key>
       </ul>
-      <div role="status" className="mt-6 min-h-52 sm:min-h-36">
+      <div role="status" className="mt-6 min-h-63 sm:min-h-42">
         <p className="font-heading text-3xl leading-tight font-extrabold sm:text-4xl">
           {resultSentence(outcome)}
         </p>
@@ -549,9 +564,10 @@ function Drawing({
           <Slider
             label={`Price change on day ${day}`}
             valueText={signedPercent(change(day))}
-            min={bottom}
-            max={top}
+            min={-reach}
+            max={reach}
             step={0.001}
+            largeStep={0.01}
             value={change(day)}
             onValueChange={(value) => {
               const here = { day, change: value }

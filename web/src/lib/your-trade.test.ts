@@ -13,6 +13,7 @@ import {
   shapePath,
   sizeRules,
   smallest,
+  whySentence,
   type Plan,
   type Side,
 } from "./your-trade"
@@ -115,4 +116,18 @@ it("adds up how the published trades ended", () => {
   expect(openEndSentence(final)).toContain("43% of all the profit")
   // Practice lost money, so a share of its profit would mean nothing.
   expect(openEndSentence(JSON.parse(practiceTrades))).not.toContain("%")
+})
+
+it("only says what is true of the drawn price", () => {
+  const told = (changes: Record<number, number>) => {
+    const path = Array.from({ length: 20 }, (_, i) => changes[i + 1] ?? 0)
+    const p = plan({ path })
+    const o = follow(rules, p)
+    return `${whySentence(o)} ${lesson(rules, p, o)}`
+  }
+  // Past the line for one day, then back in profit before we could act.
+  expect(told({ 5: -0.06, 6: 0.01 })).toContain("turned back before we got out")
+  expect(told({ 20: -0.09 })).toContain("get us out at the next price")
+  expect(told({ 20: -0.09 })).not.toContain("Nothing told us")
+  expect(told({ 20: -0.01 })).toContain("A loss alone is no reason")
 })

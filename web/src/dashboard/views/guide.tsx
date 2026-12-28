@@ -1,5 +1,8 @@
 import { createElement, type ReactNode } from "react"
-import { CHAPTERS } from "@/lib/chapters"
+import { PlayIcon } from "lucide-react"
+import { Screen } from "@/components/screen"
+import { buttonVariants } from "@/components/ui/button"
+import { CHAPTERS, TOUR } from "@/lib/chapters"
 import { ABOUT, ASKED, TESTS } from "@/lib/guide"
 import { iconOf } from "@/lib/icons"
 import { cn } from "@/lib/utils"
@@ -18,51 +21,80 @@ export default function Guide({ period }: ViewProps) {
   return (
     <>
       <Block id="guide-about" title="TradeMaster in one minute">
-        <div className="max-w-[44rem] space-y-3 text-muted-foreground [&_strong]:text-foreground">
-          <p>
-            Once a day, <strong>five factors vote</strong> on nine currencies
-            against the US dollar. The system then decides to BUY, SELL or STAY
-            OUT, and writes down why.
-          </p>
-          <p>
-            A good past result can be luck. So most of this site is about one
-            question: <strong>can you believe it?</strong> We test every factor
-            against 999 fakes of itself, and we show the answers we did not
-            want.
-          </p>
-        </div>
-        <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
-          {[
-            ["guide-sections", "What each section does"],
-            ["guide-tests", "How we tested it"],
-            ["guide-brief", "What the problem asks"],
-          ].map(([id, name]) => (
-            <li key={id}>
-              <button
-                type="button"
-                className="min-h-10 cursor-pointer font-medium underline underline-offset-4 hover:text-series"
-                onClick={() => {
-                  const title = document.getElementById(`${id}-title`)
-                  title?.scrollIntoView({ block: "start" })
-                  title?.focus({ preventScroll: true })
-                }}
+        <div className="grid gap-x-12 gap-y-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] xl:items-center">
+          <div>
+            <div className="max-w-[44rem] space-y-3 text-muted-foreground [&_strong]:text-foreground">
+              <p>
+                Once a day, <strong>five factors vote</strong> on nine
+                currencies against the US dollar. The system then decides to
+                BUY, SELL or STAY OUT, and writes down why.
+              </p>
+              <p>
+                A good past result can be luck. So most of this site is about
+                one question: <strong>can you believe it?</strong> We test every
+                factor against 999 fakes of itself, and we show the answers we
+                did not want.
+              </p>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={`#${TOUR}`}
+                data-slot="button"
+                className={buttonVariants()}
               >
-                {name}
-              </button>
-            </li>
-          ))}
-        </ul>
+                <PlayIcon aria-hidden="true" />
+                Take the one-minute tour
+              </a>
+              <a
+                href={hrefOf("overview", period)}
+                data-slot="button"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Open the overview
+              </a>
+            </div>
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-1">
+              {[
+                ["guide-sections", "What each section does"],
+                ["guide-tests", "How we tested it"],
+                ["guide-brief", "What the problem asks"],
+              ].map(([id, name]) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    className="min-h-10 cursor-pointer font-medium underline underline-offset-4 hover:text-series"
+                    onClick={() => {
+                      const title = document.getElementById(`${id}-title`)
+                      title?.scrollIntoView({ block: "start" })
+                      title?.focus({ preventScroll: true })
+                    }}
+                  >
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Screen
+            id="reason"
+            first
+            className="aspect-[2/1] w-full max-w-[36rem] rounded-xl border border-border"
+          />
+        </div>
       </Block>
 
       <Block id="guide-sections" title="What each section does">
-        <Group name="Tools" about="Try the system yourself.">
+        <h3 className="text-xl leading-tight">Tools</h3>
+        <p className="mt-1 text-muted-foreground">Try the system yourself.</p>
+        <ul className="mt-5 mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {TOOLS.map((v) => (
-            <Row key={v.id} id={v.id} name={v.name} href={hrefTo(v.id)} />
+            <ToolCard key={v.id} id={v.id} name={v.name} href={hrefTo(v.id)} />
           ))}
-        </Group>
+        </ul>
         {CHAPTERS.map((c) => (
           <Group
             key={c.id}
+            id={c.id}
             name={c.name}
             about={c.question}
             href={sectionHref(c.id)}
@@ -157,26 +189,75 @@ function Block({
   )
 }
 
+/** A tool as a picture you can press. */
+function ToolCard({
+  id,
+  name,
+  href,
+}: {
+  id: string
+  name: string
+  href: string
+}) {
+  return (
+    <li className="flex">
+      <a
+        href={href}
+        data-slot="tool"
+        className="group flex w-full flex-col overflow-hidden rounded-xl border border-border bg-raised/40 transition-colors hover:border-input hover:bg-raised"
+      >
+        <Screen
+          id={id}
+          className="h-44 w-full border-b border-border sm:h-40 xl:h-44"
+        />
+        <span className="flex gap-3 p-4">
+          {createElement(iconOf(id), {
+            "aria-hidden": true,
+            className: "mt-1 size-4.5 shrink-0 text-muted-foreground",
+          })}
+          <span>
+            <span className="block font-medium">{name}</span>
+            <span className="block text-muted-foreground">{ABOUT[id]}</span>
+          </span>
+        </span>
+      </a>
+    </li>
+  )
+}
+
+/** One part of the test: its picture, and what each of its sections does. */
 function Group({
+  id,
   name,
   about,
   href,
   children,
 }: {
+  id: string
   name: string
   about: string
-  href?: string
+  href: string
   children: ReactNode
 }) {
   return (
-    <div className="grid gap-x-8 gap-y-3 border-t border-border py-6 first-of-type:border-t-0 first-of-type:pt-2 lg:grid-cols-[minmax(0,3fr)_minmax(0,9fr)]">
+    <div className="grid gap-x-10 gap-y-4 border-t border-border py-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div>
         <h3 className="text-xl leading-tight">
-          {href ? <a href={href}>{name}</a> : name}
+          <a href={href}>{name}</a>
         </h3>
         <p className="mt-1 text-muted-foreground">{about}</p>
+        {/* The name above is the same link, so a keyboard and a screen reader skip this one. */}
+        <a
+          href={href}
+          data-slot="picture"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="mt-4 block max-w-[30rem] overflow-hidden rounded-xl border border-border transition-colors hover:border-input"
+        >
+          <Screen id={id} className="aspect-[8/5] w-full" />
+        </a>
       </div>
-      <ul className="grid gap-x-8 gap-y-1 xl:grid-cols-2">{children}</ul>
+      <ul className="grid content-start gap-x-8 gap-y-1">{children}</ul>
     </div>
   )
 }

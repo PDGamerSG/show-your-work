@@ -505,7 +505,7 @@ function Drawing({
         {/* A finger can still scroll the page up and down. */}
         <div
           data-testid="paper"
-          className="absolute cursor-crosshair touch-pan-y"
+          className="absolute cursor-crosshair touch-pan-y select-none"
           style={PLOT}
           onPointerDown={start}
           onPointerMove={draw}

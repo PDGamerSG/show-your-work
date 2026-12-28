@@ -56,6 +56,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 |---|---|
 | Is a factor better than luck? | [The lineup](https://showyourwork.pallabdas.me/#lineup): spot the real factor among its fakes |
 | Why did it do that? | [One day](https://showyourwork.pallabdas.me/#day): any day, any currency. Change a vote* and see the answer change |
+| Can I lose more than you planned? | [Your own trade](https://showyourwork.pallabdas.me/#your-trade)*: draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
 | Would I do better? | [Your call first](https://showyourwork.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
 | Why didn't you tune it until it made money? | [How to make the past look good](https://showyourwork.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
 | Did it see the future? | [Try to catch it peeking](https://showyourwork.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |

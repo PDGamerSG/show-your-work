@@ -22,6 +22,18 @@
 
 Two studies shaped how the games work. [Hase and Bansal](https://arxiv.org/abs/2005.01831) found that liking an explanation says little about whether it helped (checked). [Buçinca and others](https://arxiv.org/abs/2102.09692) found that people rely on a machine less blindly when they must think first (abstract). So the visitor always answers before we do, and nothing gives points.
 
+## What winners of other hackathons built
+
+Read on Devpost. These entries won prizes at other events. We took ideas and no code.
+
+| Entry | Event | What we took from it |
+|---|---|---|
+| Volana | WildHacks | Let the visitor bend a price and watch the result: Try to lose more than we planned |
+| Quote Gate | HackRU, Fall 2026 | Show the rule that decides each time |
+| Leash, Deflow, Autobelay, Killswitch Capital | Several | What a system refuses is worth showing: The trades we refused |
+
+We also read Mirage, Reading the fine print, Nabla and SEND, and took nothing directly from them.
+
 ## What we turned down
 
 | Idea | Why |
@@ -35,9 +47,10 @@ Two studies shaped how the games work. [Hase and Bansal](https://arxiv.org/abs/2
 | "We need about 21 years to be sure" | Worked out from our own result, it only repeats that result. For a good system with a Sharpe ratio of 0.5, chosen in advance, it is about 31 years |
 | A chat trader, a live account, today's signal | They need a server or a key, and today's signal is advice |
 | A score out of 100, a ranking of visitors | They hide the reasons, or reward luck |
+| Uploads, voice agents, live orders | They need a server, or real money |
 | A Hindi version | Nobody is lined up to check about 4,000 words |
 
 ## What this round could not do
 
-- Some sites refused automated reading, among them Devpost, Bloomberg and Dumroo. What judges reward is mostly a guess.
+- Some sites refused automated reading, among them Bloomberg and Dumroo. Devpost opened only in a normal browser. What judges reward is mostly a guess.
 - Much of this was chosen after we knew the result. That is why every new section says so, and why none of it changes the answer we promised beforehand.

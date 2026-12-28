@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import type { Trade } from "@/exchange/lib/rest"
-import { getTrades } from "@/exchange/lib/rest"
-import { feed } from "@/exchange/lib/feed"
+import { pricesOf } from "@/exchange/lib/prices"
 import {
   decimalsOf,
   formatPrice,
@@ -19,7 +18,9 @@ export function Trades({ market }: { market: string }) {
   const { fillFromBook } = useOrderForm()
 
   useEffect(() => {
-    getTrades(market)
+    const prices = pricesOf()
+    prices
+      .getTrades(market)
       .then((t) =>
         setTrades((live) => {
           // Trades that arrived on the live feed while we were asking are already here.
@@ -32,7 +33,7 @@ export function Trades({ market }: { market: string }) {
       )
       .catch(() => setTrades((live) => live ?? []))
 
-    return feed.on("trade", `trade.${market}`, (trade) => {
+    return prices.feed.on("trade", `trade.${market}`, (trade) => {
       setTrades((prev) => [trade, ...(prev ?? [])].slice(0, MAX_TRADES))
     })
   }, [market])

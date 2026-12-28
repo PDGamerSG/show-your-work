@@ -7,7 +7,8 @@ import {
   useState,
 } from "react"
 import { createPortal } from "react-dom"
-import { getTickers } from "@/exchange/lib/rest"
+import { pathTo } from "@/exchange/lib/modes"
+import { pricesOf } from "@/exchange/lib/prices"
 import { formatPercent, formatPrice } from "@/exchange/lib/format"
 import type { Ticker } from "@/exchange/lib/rest"
 import { useFavorites } from "@/exchange/lib/use-favorites"
@@ -41,7 +42,8 @@ export function MarketSelector({ market }: { market: string }) {
 
   useEffect(() => {
     if (!open || tickers) return
-    getTickers()
+    pricesOf()
+      .getTickers()
       .then(setTickers)
       .catch(() => {})
   }, [open, tickers])
@@ -103,7 +105,7 @@ export function MarketSelector({ market }: { market: string }) {
   const select = (symbol: string) => {
     setOpen(false)
     setQuery("")
-    window.location.hash = `/trade/${symbol}`
+    window.location.hash = pathTo(`/trade/${symbol}`)
   }
 
   return (

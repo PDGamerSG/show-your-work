@@ -36,7 +36,7 @@ const DEEPEST = 200
 const asText = (m: Market, levels: [number, number][]): Level[] =>
   levels.map(([ticks, lots]) => [showTicks(m, ticks), showLots(m, lots)])
 
-/** The real book, or the fake one with the visitor's orders in it. */
+/** The book from the prices, or the fake one with the visitor's orders in it. */
 export function Depth({ which }: { which: Which }) {
   const session = useSession()
   const { market, real, fake, status, symbol } = session
@@ -96,7 +96,7 @@ export function Depth({ which }: { which: Which }) {
   if (status === "failed")
     return (
       <Message>
-        <p>Real prices cannot be reached right now.</p>
+        <p>Prices cannot be reached right now.</p>
         <Button variant="outline" onClick={() => session.retry()}>
           Try again
         </Button>
@@ -106,8 +106,8 @@ export function Depth({ which }: { which: Which }) {
     return (
       <Message>
         <p>
-          Fake trading works for spot pairs priced in USDC. Pick one of those to
-          trade.
+          Fake trading works for spot pairs priced in dollars. Pick one of those
+          to trade.
         </p>
       </Message>
     )

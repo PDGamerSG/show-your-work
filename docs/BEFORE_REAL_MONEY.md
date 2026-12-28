@@ -4,7 +4,7 @@
 
 This is the bar we would hold any system to. Every row must read "met" first, and a row stays met only while it is still true. We wrote it on 28 December 2026, after both results were known. So it proves nothing new. It says plainly what is missing.
 
-The page shows the same list: [Before real money](https://showyourwork.pallabdas.me/#ready). Run `uv run lab ready` to work it out again.
+The page shows the same list: [Before real money](https://trademaster.pallabdas.me/#ready). Run `uv run lab ready` to work it out again.
 
 ## The checks
 
@@ -15,10 +15,10 @@ The page shows the same list: [Before real money](https://showyourwork.pallabdas
 | Check | How to see it | State | Where we are |
 |---|---|---|---|
 | The likely range of the yearly average is above zero, in both periods | [Final report](../reports/final.md) | not met | The range is -0.4% to +2.8% in the final test, and -2.0% to +0.9% in practice. |
-| The profit survives without its few best trades | [Leaving one out](https://showyourwork.pallabdas.me/#leaving-out) | not met | Without its 10 best of 382 trades, the final test lost $13,968. This is a hard check: without the 10 worst as well, it made $46,329. |
-| Every factor beats luck, with all five tries counted, in both periods | [The lineup](https://showyourwork.pallabdas.me/#lineup) | not met | 1 of 5 factors did in the final test (Value), and 0 of 5 in practice. |
+| The profit survives without its few best trades | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out) | not met | Without its 10 best of 382 trades, the final test lost $13,968. This is a hard check: without the 10 worst as well, it made $46,329. |
+| Every factor beats luck, with all five tries counted, in both periods | [The lineup](https://trademaster.pallabdas.me/#lineup) | not met | 1 of 5 factors did in the final test (Value), and 0 of 5 in practice. |
 | The final profit survives twice the costs | [Final report](../reports/final.md#if-trading-cost-more) | met | At twice the costs the final test returned +9.3%. The practice years lost money at our own costs, and returned -12.6% at twice. |
-| The final profit survives orders filled up to a week late | [Results](https://showyourwork.pallabdas.me/#results) | met | With orders 1 to 5 trading days late, the final test returned between +1.8% and +11.9%. At 9 days late it returned -0.3%. Stops still acted on time. |
+| The final profit survives orders filled up to a week late | [Results](https://trademaster.pallabdas.me/#results) | met | With orders 1 to 5 trading days late, the final test returned between +1.8% and +11.9%. At 9 days late it returned -0.3%. Stops still acted on time. |
 | The prices are ones we could really trade at | [What we know about fills](research/fills.md) | not met | We use 1 reference rate a day for each of 9 currencies. The central bank that publishes them advises against trading on them. |
 | A record of 12 new months that nobody had seen | A dated record, added to each day | not started | 0 of 12 months. This hackathon allows only past or made-up data. |
 
@@ -26,9 +26,9 @@ The page shows the same list: [Before real money](https://showyourwork.pallabdas
 
 | Check | How to see it | State | Where we are |
 |---|---|---|---|
-| No order breaks a risk limit | [Crashes and limits](https://showyourwork.pallabdas.me/#risk) | met | No order broke a limit in either period. Limits apply to new orders only: after a position closed, the bet on the dollar reached 94.1% of the balance, past its 75% limit. |
+| No order breaks a risk limit | [Crashes and limits](https://trademaster.pallabdas.me/#risk) | met | No order broke a limit in either period. Limits apply to new orders only: after a position closed, the bet on the dollar reached 94.1% of the balance, past its 75% limit. |
 | A practice account matches our record every day | The account beside the record | not started | 0 days compared. We have no practice account. |
-| The stop switch works on a practice account | [The order desk](https://showyourwork.pallabdas.me/#desk) | not started | 0 tests on a practice account. The order desk in the Lab uses only made-up orders. |
+| The stop switch works on a practice account | [The order desk](https://trademaster.pallabdas.me/#desk) | not started | 0 tests on a practice account. The order desk in the Lab uses only made-up orders. |
 
 ### The owner's own steps
 

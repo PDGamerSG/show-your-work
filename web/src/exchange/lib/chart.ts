@@ -29,7 +29,9 @@ export class ChartManager {
     container: HTMLElement,
     initialData: Candle[],
     theme: ChartTheme,
-    intraday: boolean
+    intraday: boolean,
+    /** After the point, in this market's own prices. */
+    digits: number
   ) {
     this.theme = theme
     this.chart = createLightWeightChart(container, {
@@ -79,6 +81,11 @@ export class ChartManager {
       wickUpColor: theme.up,
       wickDownColor: theme.down,
       borderVisible: false,
+      priceFormat: {
+        type: "price",
+        precision: digits,
+        minMove: 10 ** -digits,
+      },
     })
 
     // Volume rides in the bottom quarter on its own invisible scale so it

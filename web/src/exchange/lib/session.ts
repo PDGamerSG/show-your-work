@@ -7,23 +7,29 @@ import {
   type Outcome,
   type Ticket,
 } from "./fake"
-import { feed } from "./feed"
 import { canTrade, type Market } from "./market"
+import { currentMode, TRADING, type Mode } from "./modes"
+import { pricesOf } from "./prices"
 import { RealBook } from "./real-book"
-import { getDepth, getMarket } from "./rest"
 
-const KEY = "practice-exchange"
+const KEYS: Record<Mode, string> = {
+  dummy: "practice-exchange-dummy",
+  live: "practice-exchange",
+}
 
-function load(): Account {
+function load(mode: Mode): Account {
   try {
-    return readAccount(localStorage.getItem(KEY)) ?? newAccount()
+    return readAccount(localStorage.getItem(KEYS[mode])) ?? newAccount()
   } catch {
     return newAccount() // storage is switched off
   }
 }
 
-/** One fake account for the whole page. It lives in this browser and nowhere else. */
-let account = load()
+/** One fake account for each half of the page. They live in this browser and nowhere else. */
+const accounts: Record<Mode, Account> = {
+  dummy: load("dummy"),
+  live: load("live"),
+}
 /** The market on screen. Starting again must clear its fake book too. */
 const openSessions = new Set<Session>()
 const watchers = new Set<() => void>()
@@ -34,9 +40,9 @@ function changed() {
   watchers.forEach((tell) => tell())
 }
 
-function save() {
+function save(mode = currentMode()) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(account))
+    localStorage.setItem(KEYS[mode], JSON.stringify(accounts[mode]))
   } catch {
     // The account still works until the page is closed.
   }
@@ -49,9 +55,10 @@ export const subscribe = (tell: () => void) => {
   }
 }
 export const currentVersion = () => version
-export const currentAccount = () => account
+export const currentAccount = () => accounts[currentMode()]
 
 export function addMoney() {
+  const account = currentAccount()
   account.cash += START_MONEY
   account.deposited += START_MONEY
   save()
@@ -59,7 +66,7 @@ export function addMoney() {
 }
 
 export function startAgain() {
-  account = newAccount()
+  accounts[currentMode()] = newAccount()
   save()
   openSessions.forEach((s) => s.useAccount())
   changed()
@@ -67,9 +74,10 @@ export function startAgain() {
 
 export type Status = "loading" | "live" | "paused" | "failed"
 
-/** One open market: the real book, and the fake one around it. */
+/** One open market: the book from its prices, and the fake one around it. */
 export class Session {
   readonly symbol: string
+  readonly mode: Mode
   market: Market | null = null
   real: RealBook | null = null
   fake: FakeMarket | null = null
@@ -78,8 +86,13 @@ export class Session {
   private asking = false
   private stops: (() => void)[] = []
 
-  constructor(symbol: string) {
+  constructor(symbol: string, mode = currentMode()) {
     this.symbol = symbol
+    this.mode = mode
+  }
+
+  private get account() {
+    return accounts[this.mode]
   }
 
   open() {
@@ -103,12 +116,13 @@ export class Session {
     if (this.status !== "live" || !this.fake)
       return { ok: false, reason: "Trading is paused until prices are back." }
     const outcome = this.fake.place(ticket)
-    save()
+    save(this.mode)
     changed()
     return outcome
   }
 
   cancel(id: string) {
+    const { account } = this
     const order = account.orders.find((o) => o.id === id)
     if (!order) return
     if (order.symbol === this.symbol) this.fake?.cancel(id)
@@ -117,13 +131,13 @@ export class Session {
       const elsewhere = { ...this.market, symbol: order.symbol }
       new FakeMarket(elsewhere, account).cancel(id)
     }
-    save()
+    save(this.mode)
     changed()
   }
 
   useAccount() {
-    if (!this.market || !canTrade(this.symbol)) return
-    this.fake = new FakeMarket(this.market, account)
+    if (!this.market || !TRADING[this.mode] || !canTrade(this.symbol)) return
+    this.fake = new FakeMarket(this.market, this.account)
     if (this.real?.ready) this.fake.mirror(this.real)
   }
 
@@ -133,6 +147,7 @@ export class Session {
   }
 
   private async begin() {
+    const { feed, getMarket } = pricesOf(this.mode)
     try {
       const market = this.market ?? (await getMarket(this.symbol))
       if (this.closed || this.real) return this.closed ? undefined : this.sync()
@@ -164,7 +179,8 @@ export class Session {
     this.asking = true
     try {
       for (let attempt = 0; attempt < 12 && !this.closed; attempt++) {
-        if (real.start(await getDepth(this.symbol))) return this.draw()
+        if (real.start(await pricesOf(this.mode).getDepth(this.symbol)))
+          return this.draw()
         await new Promise((done) => setTimeout(done, 1_500))
       }
       throw new Error("The book could not be matched with its updates")
@@ -178,9 +194,9 @@ export class Session {
 
   private draw() {
     if (this.closed || !this.real) return
-    const fills = account.fills.length
+    const fills = this.account.fills.length
     this.fake?.mirror(this.real)
-    if (account.fills.length !== fills) save()
+    if (this.account.fills.length !== fills) save(this.mode)
     this.set("live")
   }
 }

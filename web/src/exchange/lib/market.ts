@@ -11,9 +11,10 @@ export interface Market {
 export const baseOf = (symbol: string) => symbol.split("_")[0]
 export const quoteOf = (symbol: string) => symbol.split("_")[1] ?? "USDC"
 export const isPerp = (symbol: string) => symbol.endsWith("_PERP")
-/** Fake money is USDC, so only these can be traded with it. */
-export const canTrade = (symbol: string) =>
-  !isPerp(symbol) && quoteOf(symbol) === "USDC"
+/** Fake money is dollars: "USD" for dummy prices, "USDC" for live ones. */
+export const inDollars = (symbol: string) =>
+  ["USD", "USDC"].includes(quoteOf(symbol))
+export const canTrade = (symbol: string) => !isPerp(symbol) && inDollars(symbol)
 
 export const toTicks = (m: Market, price: string | number) =>
   Math.round(Number(price) * 10 ** m.priceDigits)

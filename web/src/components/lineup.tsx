@@ -62,7 +62,7 @@ export function Lineup({ period }: { period: Period }) {
         ["Order", "new each visit"],
       ]}
     >
-      <Await from={data} what="the lineup" height={520}>
+      <Await from={data} what="the lineup" height={[640, 492]}>
         {({ lineups, factors }) =>
           lineups.length === 0 ? (
             <Nothing title="No lineup yet">
@@ -199,7 +199,7 @@ function Panels({ lineup, factor, guess, onGuess, next }: PanelsProps) {
                 "group relative rounded-xl border bg-raised p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 open
                   ? "cursor-default border-border"
-                  : "cursor-pointer border-input hover:border-foreground hover:bg-secondary",
+                  : "cursor-pointer border-input hover:border-foreground active:bg-secondary",
                 real && "border-foreground"
               )}
             >

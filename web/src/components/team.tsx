@@ -43,7 +43,7 @@ export function Team() {
           : []
       }
     >
-      <Await from={data} what="the teams" height={420}>
+      <Await from={data} what="the teams" height={[445, 287]}>
         {(teams) => <Picker data={teams} />}
       </Await>
     </Section>
@@ -88,7 +88,7 @@ function Picker({ data }: { data: Teams }) {
 
       <div
         aria-live="polite"
-        className="mt-6 grid max-w-4xl gap-x-10 gap-y-6 border-y border-border py-6 sm:grid-cols-2"
+        className="mt-6 grid max-w-4xl gap-x-10 gap-y-6 border-t border-border pt-6 sm:grid-cols-2"
       >
         <Score title="Practice" played={team.development} />
         {locked ? (

@@ -41,6 +41,7 @@ export function Waiting({ period }: { period: Period }) {
   return (
     <Section
       id="waiting"
+      lines={[2, 2]}
       title={facts ? waitingTitle(facts) : "How long would you have waited?"}
       intro={
         <p>
@@ -60,7 +61,7 @@ export function Waiting({ period }: { period: Period }) {
           : []
       }
     >
-      <Await from={data} what="the waits" height={640}>
+      <Await from={data} what="the waits" height={[1020, 880]}>
         {(w) =>
           w.starts.length === 0 ? (
             <Nothing title="No days to start on">

@@ -31,7 +31,7 @@ export function Money({ period }: { period: Period }) {
       intro={data.status === "ready" && <p>{data.data.answer}</p>}
       notes={[["Promised in advance", "No"]]}
     >
-      <Await from={data} what="the money" height={480}>
+      <Await from={data} what="the money" height={[4400, 2580]}>
         {(m) =>
           // Every trade pays a cost, so no costs means no trades.
           m.bridge.costs === 0 ? (

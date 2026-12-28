@@ -42,7 +42,7 @@ function comparison(event: Crash, threshold: number) {
   return (
     <Table
       aria-label="Balance changes with and without the jump rule"
-      className="table-fixed leading-snug sm:text-lg"
+      className="table-fixed leading-snug"
     >
       <TableHeader>
         <TableRow className="border-foreground/40">

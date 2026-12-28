@@ -52,7 +52,7 @@ export function OneTrade({
           : []
       }
     >
-      <Await from={data} what="the trades" height={900}>
+      <Await from={data} what="the trades" height={[2604, 1897]}>
         {() =>
           story ? (
             <>

@@ -17,7 +17,7 @@ export function Drills() {
         </p>
       }
     >
-      <Await from={data} what="the drills" height={480}>
+      <Await from={data} what="the drills" height={[2913, 1799]}>
         {(drills) =>
           drills.length === 0 ? (
             <Nothing title="No drills yet">

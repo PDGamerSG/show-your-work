@@ -106,7 +106,7 @@ export function FrontDoor({
         >
           Take the one-minute tour
         </a>
-        <span className="text-sm text-muted-foreground">
+        <span className="text-sm text-muted-foreground max-sm:w-full">
           Above cash after costs
         </span>
       </div>

@@ -20,6 +20,7 @@ export function Dollar({ period }: { period: Period }) {
   return (
     <Section
       id="dollar"
+      lines={[3, 2]}
       title={headline(share)}
       intro={
         <p>
@@ -28,7 +29,7 @@ export function Dollar({ period }: { period: Period }) {
         </p>
       }
     >
-      <Await from={facts} what="the dollar bet" height={640}>
+      <Await from={facts} what="the dollar bet" height={[1263, 970]}>
         {(d) =>
           d.share === null ? (
             <Nothing title="No bets to compare">
@@ -50,7 +51,7 @@ export function Dollar({ period }: { period: Period }) {
 function Shares({ d, share }: { d: Facts; share: number }) {
   return (
     <div className="max-w-4xl">
-      <dl className="grid grid-cols-2 gap-x-5 border-y border-border py-6 sm:gap-x-8">
+      <dl className="grid grid-cols-2 gap-x-5 sm:gap-x-8">
         <Figure
           name="Our trades"
           value={share}

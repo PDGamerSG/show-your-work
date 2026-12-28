@@ -33,7 +33,7 @@ export function Backers({ period }: { period: Period }) {
           : "Who made the trades?"
       }
     >
-      <Await from={data} what="who made the trades" height={420}>
+      <Await from={data} what="who made the trades" height={[620, 420]}>
         {(b) =>
           b.trades === 0 ? (
             <Nothing title="No trades to count">

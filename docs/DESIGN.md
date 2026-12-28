@@ -1,6 +1,6 @@
 # Design
 
-**Show Your Work** decides whether to BUY, SELL or STAY OUT of nine currencies against the US dollar, once a day. Five factors vote. A separate risk check can cut or refuse the trade. Every decision is written down with its reason.
+**TradeMaster** decides whether to BUY, SELL or STAY OUT of nine currencies against the US dollar, once a day. Five factors vote. A separate risk check can cut or refuse the trade. Every decision is written down with its reason.
 
 Then it asks the question most backtests skip: **would a fake version of this factor have done just as well?** Each factor is replayed 999 times with its timing moved. A factor counts as helpful only if the real one beats its fakes.
 

@@ -273,6 +273,8 @@ I ran quick web searches, several names to a query. I did **not** check trademar
 | 10 | **Tellback** | Explain it back to me | None seen |
 
 **Pick: Show Your Work.** It says what the product does and speaks to a K-12 company.
+
+*Renamed TradeMaster on 28 December 2026.*
 Rejected: Quorum (a TradingView script and a swing-trade agent use it), Verity (research platform), Candor (finance firms), Null (crypto protocol), FairTest (from memory, a US testing-reform group).
 
 ---

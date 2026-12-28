@@ -35,8 +35,9 @@ void main() {
   light += mix(cold, vec3(0.75, 1.0, 0.9), real) * (core * 0.9 + halo * 0.35) * pulse * mix(0.6, 1.0, real);
   float drawn = smoothstep(along - 0.06, along, shown);
   light *= drawn * smoothstep(0.0, 0.10, along);
-  // No alpha: the light is added to whatever is behind the picture.
-  gl_FragColor = vec4(light, 0.0);
+  // Colour without alpha is dropped by some graphics cards, and the picture stays empty.
+  light = min(light, 1.0);
+  gl_FragColor = vec4(light, max(light.r, max(light.g, light.b)));
 }`
 
 const DRAW_SECONDS = 1.8
@@ -61,7 +62,47 @@ export interface View {
   glow: number
 }
 
-/** Lines of light from one point. Null where there is no WebGL: the page is complete without it. */
+type Point = [x: number, y: number]
+
+/** Where each value of a line stands. The right edge is nearer to you, so lines spread on the way. */
+function spotsOf(values: number[], { width, from: [x0, y0], scale }: View) {
+  return values.map((v, i): Point => {
+    const along = i / (values.length - 1)
+    return [
+      x0 + (width * 1.03 - x0) * along ** 1.25,
+      y0 - v * scale * (0.35 + 0.65 * along),
+    ]
+  })
+}
+
+/** The same lines, standing still, for a browser without WebGL. */
+export function plainTrails(canvas: HTMLCanvasElement, trails: Trail[]) {
+  const pen = canvas.getContext("2d")
+  if (!pen) return null
+  return {
+    fit(view: View) {
+      const ratio = Math.min(window.devicePixelRatio, 2)
+      canvas.width = view.width * ratio
+      canvas.height = view.height * ratio
+      pen.scale(ratio, ratio)
+      for (const { values, real } of trails) {
+        const light = pen.createLinearGradient(view.from[0], 0, view.width, 0)
+        light.addColorStop(0, real ? "#2fc58d00" : "#4a68b800")
+        light.addColorStop(0.2, real ? "#2fc58d99" : "#4a68b866")
+        light.addColorStop(1, real ? "#38f2a8" : "#4a68b8")
+        pen.strokeStyle = light
+        pen.lineWidth = real ? 2.5 : 1.25
+        pen.beginPath()
+        for (const [x, y] of spotsOf(values, view)) pen.lineTo(x, y)
+        pen.stroke()
+      }
+    },
+    watch() {},
+    stop() {},
+  }
+}
+
+/** Lines of light from one point. Null where there is no WebGL. */
 export function trailsScene(
   canvas: HTMLCanvasElement,
   trails: Trail[],
@@ -113,7 +154,8 @@ export function trailsScene(
   }
 
   return {
-    fit({ width, height, from: [x0, y0], scale, glow }: View) {
+    fit(view: View) {
+      const { width, height, glow } = view
       const ratio = Math.min(window.devicePixelRatio, 2)
       canvas.width = width * ratio
       canvas.height = height * ratio
@@ -122,15 +164,7 @@ export function trailsScene(
       const data = new Float32Array(trails.length * points * 12)
       let at = 0
       trails.forEach(({ values, real }, number) => {
-        // The right edge is nearer to you, so lines spread and widen on the way.
-        const spots = values.map((v, i) => {
-          const along = i / (points - 1)
-          const near = 0.35 + 0.65 * along
-          return [
-            x0 + (width * 1.03 - x0) * along ** 1.25,
-            y0 - v * scale * near,
-          ]
-        })
+        const spots = spotsOf(values, view)
         spots.forEach(([x, y], i) => {
           const along = i / (points - 1)
           const [ax, ay] = spots[Math.max(0, i - 4)]

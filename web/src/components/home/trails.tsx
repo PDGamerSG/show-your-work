@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useReducedMotion } from "motion/react"
 import { load } from "@/lib/data"
 import { trailsOf } from "@/lib/trails"
@@ -13,6 +13,8 @@ export function Trails({ period }: { period: Period }) {
     load.lineup(period).then((lineups) => trailsOf(lineups))
   )
   const trails = data.status === "ready" ? data.data : null
+  // A graphics card may drop a picture, for example after sleep. Then draw it on a new canvas.
+  const [lost, setLost] = useState(0)
 
   useEffect(() => {
     const here = canvas.current
@@ -20,8 +22,10 @@ export function Trails({ period }: { period: Period }) {
     let stop = () => {}
     let gone = false
     import("@/components/home/trails-scene")
-      .then(({ trailsScene }) => {
-        const scene = gone ? null : trailsScene(here, trails, still)
+      .then(({ plainTrails, trailsScene }) => {
+        if (gone) return
+        const scene =
+          trailsScene(here, trails, still) ?? plainTrails(here, trails)
         if (!scene) return
         const fit = () => {
           const { clientWidth: width, clientHeight: height } = here
@@ -52,14 +56,18 @@ export function Trails({ period }: { period: Period }) {
       })
       // The headline says everything. The picture may be missing.
       .catch(() => {})
+    const again = () => setLost((n) => n + 1)
+    here.addEventListener("webglcontextlost", again)
     return () => {
+      here.removeEventListener("webglcontextlost", again)
       gone = true
       stop()
     }
-  }, [trails, still])
+  }, [trails, still, lost])
 
   return (
     <canvas
+      key={lost}
       ref={canvas}
       aria-hidden="true"
       className="size-full print:hidden"

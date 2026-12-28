@@ -16,6 +16,8 @@ import { count, date, percent, signedPercent } from "@/lib/format"
 import { niceTicks } from "@/lib/results"
 import { smallestAt, stretches, type Day } from "./sums"
 import { plainPercent } from "./words"
+import { noUprightLines } from "../grid"
+import { Later } from "../later"
 
 const LEFT = 60
 const RIGHT = 12
@@ -45,9 +47,13 @@ export function EveryDay({
   )
   const januaries = useMemo(
     () =>
-      days.flatMap(({ date }, i) =>
-        i && date.slice(0, 4) !== days[i - 1].date.slice(0, 4) ? [i] : []
-      ),
+      // At most six, so that they fit a phone. The chart need not measure them then, and
+      // measuring made the first picture slow.
+      days
+        .flatMap(({ date }, i) =>
+          i && date.slice(0, 4) !== days[i - 1].date.slice(0, 4) ? [i] : []
+        )
+        .filter((_, i, all) => i % Math.ceil(all.length / 6) === 0),
     [days]
   )
   // The axis always holds the limit, so an empty chart keeps its shape.
@@ -93,75 +99,78 @@ export function EveryDay({
         </Button>
       </div>
       <div className="mt-3 cursor-pointer" onClick={press}>
-        <ChartContainer
-          config={{}}
-          role="img"
-          aria-label={`Result of the same move on ${count(costs.length)} days, as a share of the balance. On ${date(days[at].date)} it is ${signedPercent(costs[at], 2)}.`}
-          className="pointer-events-none aspect-auto h-56 w-full"
-          initialDimension={{ width: 900, height: 224 }}
-        >
-          <AreaChart
-            accessibilityLayer={false}
-            data={points}
-            margin={{ top: 12, right: RIGHT, bottom: 0, left: 0 }}
+        <Later what="the result on every day" className="h-56">
+          <ChartContainer
+            config={{}}
+            role="img"
+            aria-label={`Result of the same move on ${count(costs.length)} days, as a share of the balance. On ${date(days[at].date)} it is ${signedPercent(costs[at], 2)}.`}
+            className="pointer-events-none aspect-auto h-56 w-full"
+            initialDimension={{ width: 900, height: 224 }}
           >
-            <CartesianGrid vertical={false} stroke="var(--grid)" />
-            <XAxis
-              dataKey="day"
-              type="number"
-              domain={[0, last]}
-              ticks={januaries}
-              tickFormatter={(i: number) => days[i]?.date.slice(0, 4) ?? ""}
-              tickLine={false}
-              axisLine={false}
-              minTickGap={16}
-              height={24}
-            />
-            <YAxis
-              width={LEFT}
-              tickFormatter={(x: number) => signedPercent(x)}
-              tickLine={false}
-              axisLine={false}
-              ticks={ticks}
-              domain={[ticks[0], ticks[ticks.length - 1]]}
-            />
-            <Area
-              dataKey="high"
-              baseValue={0}
-              stroke="none"
-              fill="var(--for)"
-              fillOpacity={1}
-              isAnimationActive={false}
-            />
-            <Area
-              dataKey="low"
-              baseValue={0}
-              stroke="none"
-              fill="var(--against)"
-              fillOpacity={1}
-              isAnimationActive={false}
-            />
-            <ReferenceLine y={0} stroke="var(--rule)" />
-            <ReferenceLine
-              y={-limit}
-              stroke="var(--foreground)"
-              strokeDasharray="3 4"
-            />
-            <ReferenceLine x={at} stroke="var(--pen)" strokeWidth={1.5} />
-            {!none && (
-              <ReferenceDot
-                x={worst}
-                y={costs[worst]}
-                shape={(p) => <Square {...p} />}
+            <AreaChart
+              accessibilityLayer={false}
+              data={points}
+              margin={{ top: 12, right: RIGHT, bottom: 0, left: 0 }}
+            >
+              <CartesianGrid {...noUprightLines} stroke="var(--grid)" />
+              <XAxis
+                interval={0}
+                dataKey="day"
+                type="number"
+                domain={[0, last]}
+                ticks={januaries}
+                tickFormatter={(i: number) => days[i]?.date.slice(0, 4) ?? ""}
+                tickLine={false}
+                axisLine={false}
+                height={24}
               />
-            )}
-            <ReferenceDot
-              x={at}
-              y={costs[at]}
-              shape={(p) => <Diamond {...p} />}
-            />
-          </AreaChart>
-        </ChartContainer>
+              <YAxis
+                interval={0}
+                width={LEFT}
+                tickFormatter={(x: number) => signedPercent(x)}
+                tickLine={false}
+                axisLine={false}
+                ticks={ticks}
+                domain={[ticks[0], ticks[ticks.length - 1]]}
+              />
+              <Area
+                dataKey="high"
+                baseValue={0}
+                stroke="none"
+                fill="var(--for)"
+                fillOpacity={1}
+                isAnimationActive={false}
+              />
+              <Area
+                dataKey="low"
+                baseValue={0}
+                stroke="none"
+                fill="var(--against)"
+                fillOpacity={1}
+                isAnimationActive={false}
+              />
+              <ReferenceLine y={0} stroke="var(--rule)" />
+              <ReferenceLine
+                y={-limit}
+                stroke="var(--foreground)"
+                strokeDasharray="3 4"
+              />
+              <ReferenceLine x={at} stroke="var(--pen)" strokeWidth={1.5} />
+              {!none && (
+                <ReferenceDot
+                  x={worst}
+                  y={costs[worst]}
+                  shape={(p) => <Square {...p} />}
+                />
+              )}
+              <ReferenceDot
+                x={at}
+                y={costs[at]}
+                shape={(p) => <Diamond {...p} />}
+              />
+            </AreaChart>
+          </ChartContainer>
+        </Later>
       </div>
       <div style={{ marginLeft: LEFT, marginRight: RIGHT }}>
         <Slider

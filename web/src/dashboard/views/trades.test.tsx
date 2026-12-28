@@ -8,7 +8,9 @@ import { count, money, percent, signedMoney } from "@/lib/format"
 import type { Period, Summary } from "@/lib/types"
 import practiceSummary from "../../../public/data/development/summary.json?raw"
 import finalSummary from "../../../public/data/final/summary.json?raw"
-import file from "../../../public/data/lab/blotter.json?raw"
+import practiceHalf from "../../../public/data/lab/blotter/development.json?raw"
+import finalHalf from "../../../public/data/lab/blotter/final.json?raw"
+import { joined } from "../joined"
 import { inOrder, nextSort, readOrder } from "../trades/columns"
 import { text, toCsv } from "../trades/csv"
 import { isBlotter, readBook, type Trade } from "../trades/data"
@@ -24,6 +26,8 @@ import {
 } from "../trades/totals"
 import { PAGE } from "../trades/trade-table"
 import Trades from "./trades"
+
+const file = joined(practiceHalf, finalHalf)
 
 const saved = JSON.parse(file)
 const books = {

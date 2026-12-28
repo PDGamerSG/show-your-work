@@ -109,8 +109,8 @@ export const isBlotter: Check = (v) => {
   return (
     FACTORS.every(({ id }, i) => factors[i] === id) &&
     isObject(periods) &&
-    isPeriod(periods.development) &&
-    isPeriod(periods.final)
+    Object.values(periods).length > 0 &&
+    Object.values(periods).every(isPeriod)
   )
 }
 
@@ -158,6 +158,7 @@ export function readBook(saved: Saved, period: Period): Book {
 }
 
 export const loadBook = (period: Period) =>
-  once<Saved>("lab/blotter.json", isBlotter).then((saved) =>
-    readBook(saved, period)
-  )
+  once<Saved>(
+    `lab/blotter/${period}.json`,
+    (v) => isBlotter(v) && period in (v as Saved).periods
+  ).then((saved) => readBook(saved, period))

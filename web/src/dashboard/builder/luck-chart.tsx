@@ -12,6 +12,8 @@ import { niceTicks } from "@/lib/results"
 import { luckOf } from "./luck"
 import type { Try } from "./session"
 import { score } from "./words"
+import { noUprightLines } from "../grid"
+import { Later } from "../later"
 
 const axis = { tickLine: false, tickMargin: 8 }
 /** Room for this many tries from the start, so the first ones do not jump around. */
@@ -70,71 +72,74 @@ export const LuckChart = memo(function LuckChart({
   }))
   const ticks = niceTicks(rows.flatMap((r) => [r.mark ?? 0, r.score ?? 0]))
   return (
-    <ChartContainer
-      config={{}}
-      role="group"
-      aria-label="Chart of the score of every try in order, with the mark that the best of so many lucky systems would reach. The list gives the scores."
-      className="aspect-auto h-60 w-full text-sm"
-    >
-      <ComposedChart
-        accessibilityLayer={false}
-        data={rows}
-        margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+    <Later what="the chart of your tries" className="h-60">
+      <ChartContainer
+        config={{}}
+        role="group"
+        aria-label="Chart of the score of every try in order, with the mark that the best of so many lucky systems would reach. The list gives the scores."
+        className="aspect-auto h-60 w-full text-sm"
       >
-        <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis
-          dataKey="n"
-          type="number"
-          domain={[1, last]}
-          ticks={wholeTicks(last)}
-          padding={{ left: 8, right: 8 }}
-          axisLine={{ stroke: "var(--rule)" }}
-          {...axis}
-        />
-        <YAxis
-          domain={[ticks[0], ticks[ticks.length - 1]]}
-          ticks={ticks}
-          tickFormatter={score}
-          width={48}
-          interval={0}
-          axisLine={false}
-          {...axis}
-        />
-        <ReferenceLine y={0} stroke="var(--pencil)" />
-        <ChartTooltip
-          isAnimationActive={false}
-          cursor={{ stroke: "var(--pencil)" }}
-          content={({ active, payload }) => {
-            const row = payload?.[0]?.payload as Row | undefined
-            return active && row ? (
-              <div className="rounded-lg border border-input bg-popover px-3 py-2 text-sm leading-5 text-foreground">
-                <p className="font-semibold">Try {row.n}</p>
-                {row.score !== undefined && <p>Scored {score(row.score)}</p>}
-                {row.mark !== undefined && (
-                  <p>Mark for luck {score(row.mark)}</p>
-                )}
-              </div>
-            ) : null
-          }}
-        />
-        <Line
-          dataKey="mark"
-          type="linear"
-          stroke="var(--foreground)"
-          strokeWidth={1.75}
-          strokeDasharray="5 4"
-          dot={false}
-          activeDot={false}
-          isAnimationActive={false}
-        />
-        <Line
-          dataKey="score"
-          stroke="none"
-          dot={<Dot />}
-          activeDot={false}
-          isAnimationActive={false}
-        />
-      </ComposedChart>
-    </ChartContainer>
+        <ComposedChart
+          accessibilityLayer={false}
+          data={rows}
+          margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
+        >
+          <CartesianGrid {...noUprightLines} stroke="var(--grid)" />
+          <XAxis
+            interval={0}
+            dataKey="n"
+            type="number"
+            domain={[1, last]}
+            ticks={wholeTicks(last)}
+            padding={{ left: 8, right: 8 }}
+            axisLine={{ stroke: "var(--rule)" }}
+            {...axis}
+          />
+          <YAxis
+            domain={[ticks[0], ticks[ticks.length - 1]]}
+            ticks={ticks}
+            tickFormatter={score}
+            width={48}
+            interval={0}
+            axisLine={false}
+            {...axis}
+          />
+          <ReferenceLine y={0} stroke="var(--pencil)" />
+          <ChartTooltip
+            isAnimationActive={false}
+            cursor={{ stroke: "var(--pencil)" }}
+            content={({ active, payload }) => {
+              const row = payload?.[0]?.payload as Row | undefined
+              return active && row ? (
+                <div className="rounded-lg border border-input bg-popover px-3 py-2 text-sm leading-5 text-foreground">
+                  <p className="font-semibold">Try {row.n}</p>
+                  {row.score !== undefined && <p>Scored {score(row.score)}</p>}
+                  {row.mark !== undefined && (
+                    <p>Mark for luck {score(row.mark)}</p>
+                  )}
+                </div>
+              ) : null
+            }}
+          />
+          <Line
+            dataKey="mark"
+            type="linear"
+            stroke="var(--foreground)"
+            strokeWidth={1.75}
+            strokeDasharray="5 4"
+            dot={false}
+            activeDot={false}
+            isAnimationActive={false}
+          />
+          <Line
+            dataKey="score"
+            stroke="none"
+            dot={<Dot />}
+            activeDot={false}
+            isAnimationActive={false}
+          />
+        </ComposedChart>
+      </ChartContainer>
+    </Later>
   )
 })

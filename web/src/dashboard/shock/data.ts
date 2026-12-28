@@ -110,9 +110,14 @@ export const isShock: Check = (v) => {
     ) &&
     listOf(has("id", "currency", "fixings", "start", "end"))(s.shocks) &&
     s.shocks.every((shock) => numbers(n)(shock.moves)) &&
-    isPeriod(s.periods.development) &&
-    isPeriod(s.periods.final)
+    Object.values(s.periods).length > 0 &&
+    Object.values(s.periods).every(isPeriod)
   )
 }
 
-export const loadShock = () => once<ShockFile>("lab/shock.json", isShock)
+/** One file for each period. The view shows one at a time. */
+export const loadShock = (period: Period) =>
+  once<ShockFile>(
+    `lab/shock/${period}.json`,
+    (v) => isShock(v) && period in (v as ShockFile).periods
+  )

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from lab import LABEL
+from lab.cli import saved as saved_file
 from lab.shock import CLOSE, HALVE, KEEP, Day, after, days, history, page, real_moves
 from showwork.concentration import held_books
 from showwork.engine import run
@@ -16,7 +17,7 @@ from showwork.types import CURRENCIES, Gate, Order, Votes
 
 RULES = load_rules()
 LIMITS = RULES["limits"]
-SAVED = json.loads((WEB_DATA / "lab" / "shock.json").read_text(encoding="utf-8"))
+SAVED = saved_file("shock")
 PERIODS = ("development", "final")
 
 

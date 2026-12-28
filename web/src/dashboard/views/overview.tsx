@@ -25,7 +25,8 @@ import { Year } from "../overview/year"
 import type { ViewProps } from "../views"
 
 export default function Overview(props: ViewProps) {
-  const file = useData("lab/board", loadBoard)
+  const { period } = props
+  const file = useData(`lab/board/${period}`, () => loadBoard(period))
   return (
     <>
       <Await from={file} what="every day of the test" height={[2600, 1180]}>

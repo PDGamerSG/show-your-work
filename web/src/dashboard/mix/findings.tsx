@@ -101,6 +101,7 @@ function RandomSplits({ mix }: { mix: Mix }) {
               accessibilityLayer={false}
             >
               <XAxis
+                interval={0}
                 dataKey="x"
                 type="number"
                 domain={[low, high]}
@@ -109,7 +110,7 @@ function RandomSplits({ mix }: { mix: Mix }) {
                 tickLine={false}
                 axisLine={{ stroke: "var(--rule)" }}
               />
-              <YAxis hide domain={[0, most]} />
+              <YAxis interval={0} hide domain={[0, most]} />
               <Area
                 dataKey="count"
                 type="stepAfter"

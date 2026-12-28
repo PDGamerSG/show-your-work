@@ -9,6 +9,7 @@ import pytest
 
 from lab import LABEL, PERIODS
 from lab.board import balances_again, fullest, limit_events, orders_of, page, position
+from lab.cli import saved as saved_file
 from showwork.export import WEB_DATA
 from showwork.rules import load_rules
 from showwork.types import CURRENCIES, FACTORS, Action, Decision, Gate, Order, Trade
@@ -189,6 +190,6 @@ def same(a, b):
 
 
 def test_the_saved_file_is_what_the_code_writes(board):
-    file = WEB_DATA / "lab/board.json"
-    assert file.stat().st_size < 1_050_000
-    assert same({"label": LABEL, **board}, json.loads(file.read_text()))
+    for period in PERIODS:
+        assert (WEB_DATA / f"lab/board/{period}.json").stat().st_size < 650_000
+    assert same({"label": LABEL, **board}, saved_file("board"))

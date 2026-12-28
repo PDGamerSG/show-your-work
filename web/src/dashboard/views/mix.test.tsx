@@ -151,7 +151,8 @@ it("closes the final years as soon as a fixed way is changed", async () => {
 it("shows the links of one system, or of all", async () => {
   await show()
   await ready()
-  const grid = screen.getByRole("table", { name: /final test/ })
+  // The lower half is drawn after the first picture.
+  const grid = await screen.findByRole("table", { name: /final test/ })
   expect(within(grid).getAllByRole("row")).toHaveLength(15)
   await userEvent.selectOptions(screen.getByLabelText("Links of"), "Always buy")
   const list = screen.getByRole("table", { name: "Links of Always buy" })

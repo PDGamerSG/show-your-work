@@ -6,10 +6,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from importlib import import_module
 
-from lab import LABEL
+from lab import LABEL, PERIODS
 from showwork.export import WEB_DATA, write_json
 from showwork.freeze import check
 from showwork.rules import ROOT, load_rules
@@ -19,15 +20,43 @@ TESTS = ("textbook", "selling", "calendar", "desk", "news", "ready")
 # The same for the dashboard at web/dashboard/.
 DASHBOARD = ("board", "blotter", "pack", "shock", "mix")
 FILES = (*TESTS, *DASHBOARD)
+# These views show one period at a time, so each period has a file of its own: lab/board/final.json
+BY_PERIOD = ("board", "blotter", "shock")
+
+
+def one_period(content: dict, period: str) -> dict:
+    """The same content without the other period."""
+    if "periods" in content:
+        return {**content, "periods": {period: content["periods"][period]}}
+    return {name: value for name, value in content.items() if name == period or name not in PERIODS}
+
+
+def saved(name: str) -> dict:
+    """What is on file, with both periods back together."""
+    folder = WEB_DATA / "lab"
+    if name not in BY_PERIOD:
+        return json.loads((folder / f"{name}.json").read_text(encoding="utf-8"))
+    first, second = (
+        json.loads((folder / name / f"{period}.json").read_text(encoding="utf-8"))
+        for period in PERIODS
+    )
+    if "periods" in first:
+        return {**first, "periods": first["periods"] | second["periods"]}
+    return first | second
 
 
 def write(names: list[str]) -> None:
     check(ROOT)  # stop if a rule, a data file or the engine has changed since the freeze
     rules = load_rules()
     for name in names:
-        path = WEB_DATA / "lab" / f"{name}.json"
-        write_json(path, {"label": LABEL, **import_module(f"lab.{name}").page(rules)})
-        print(f"Wrote {path.relative_to(ROOT)}")
+        content = {"label": LABEL, **import_module(f"lab.{name}").page(rules)}
+        parts = {f"{name}.json": content}
+        if name in BY_PERIOD:
+            parts = {f"{name}/{period}.json": one_period(content, period) for period in PERIODS}
+        for file, part in parts.items():
+            path = WEB_DATA / "lab" / file
+            write_json(path, part)
+            print(f"Wrote {path.relative_to(ROOT)}")
 
 
 def main() -> None:

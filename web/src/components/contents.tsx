@@ -13,8 +13,8 @@ export function TopBar({
 }) {
   return (
     <div className="sticky -top-13 z-20 border-b border-border bg-background/92 backdrop-blur-md lg:top-0 print:hidden">
-      <div className="shell grid grid-cols-[auto_1fr] items-center gap-x-10 lg:h-(--bar) lg:grid-cols-[auto_1fr_auto]">
-        <h1 className="flex h-13 items-center gap-2.5 text-lg whitespace-nowrap max-sm:text-base">
+      <div className="shell grid grid-cols-[auto_1fr] items-center gap-x-3 sm:gap-x-10 lg:h-(--bar) lg:grid-cols-[auto_1fr_auto]">
+        <h1 className="flex h-13 items-center gap-2 text-lg whitespace-nowrap max-sm:text-base sm:gap-2.5 [@media(max-width:22rem)]:[&_svg]:hidden">
           <Logo />
           Show Your Work
         </h1>
@@ -29,7 +29,7 @@ export function TopBar({
                   href={`#${chapter.id}`}
                   aria-current={chapter === open ? "true" : undefined}
                   className={cn(
-                    "relative flex h-(--bar) items-center px-2 text-[0.9375rem] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 sm:px-3 sm:after:inset-x-3",
+                    "relative flex h-(--bar) items-center px-2 text-[clamp(0.8125rem,4vw,0.9375rem)] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 sm:px-3 sm:after:inset-x-3",
                     chapter === open
                       ? "text-foreground after:bg-foreground"
                       : "text-muted-foreground hover:text-foreground"

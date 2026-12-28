@@ -131,6 +131,8 @@
   }
   a:not([data-slot]) {
     @apply underline decoration-pencil underline-offset-4 hover:decoration-foreground;
+    /* Room for a finger, without moving the lines around it. */
+    padding-block: 0.15em;
   }
   a:not([data-slot]):focus-visible,
   summary:focus-visible {

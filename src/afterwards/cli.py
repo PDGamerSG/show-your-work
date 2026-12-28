@@ -7,6 +7,7 @@ import sys
 from collections.abc import Callable
 
 from afterwards import LABEL
+from afterwards.backing import backers
 from showwork.export import WEB_DATA, write_json
 from showwork.freeze import check
 from showwork.rules import ROOT, load_rules
@@ -15,7 +16,9 @@ from showwork.study import Replay, replay_period
 PERIODS = ("development", "final")
 
 # One line for each file: its name, and the function that fills it from one replay.
-FILES: dict[str, Callable[[Replay, dict], object]] = {}
+FILES: dict[str, Callable[[Replay, dict], object]] = {
+    "backers": backers,
+}
 
 
 def write(names: list[str], periods: tuple[str, ...] = PERIODS) -> None:

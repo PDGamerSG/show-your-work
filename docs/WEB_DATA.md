@@ -118,6 +118,20 @@ Where the money went, and whether the safety rules helped. All of it was added a
 - **System.** All five votes are moved together, by the same shifts as the factor fakes, without the account limits. `beaten` counts fakes with a lower net result.
 - **Rules.** `stop`, `drawdown` (the 6% halving and the 12% pause) and `daily_monthly`. Each is switched off alone in a full replay. The 20% stop for good stays on. `effect_low` and `effect_high` are the 95% range, by block bootstrap, for `return_with - return_without`. `word` is `never used` if `times_used` is 0, `helped` if `effect_low` is above 0, `hurt` if `effect_high` is below 0, and `can't tell` otherwise.
 - **Storms.** One entry for each unbroken run of days on which Storm voted. `gain` is the result with Storm minus the result without it, in dollars, without the account limits. It is counted from the fixing after the first stormy day to two fixings after the last, because a vote fills one fixing later and earns one after that. The gains and `between` add up to `total`. The list is empty when there were no storms.
+
+## `backers.json`
+Who made the trades. Written by `afterwards backers`, after the final test.
+```json
+{"label": "Looked at after the final result. It changed no rule, trade or verdict.",
+ "trades": 382, "enter_votes": 2,
+ "rows": [{"factor": "trend", "had_view": 382, "backed": 380, "needed": 360, "against": 2, "with_one_other": 309}]}
+```
+Each number counts opened trades, by the votes on the day the trade was decided.
+- `had_view`: the factor voted either way, so `had_view = backed + against`.
+- `backed`: it voted for the side that was traded. `against`: it voted for the other side.
+- `needed`: it backed the trade, and without its vote that day's lead would have been below `enter_votes`. This looks at one day and does not replay the account. Several factors can be needed for one trade.
+- `with_one_other`: it backed the trade with exactly one other factor.
+
 ## `stories.json`
 Up to three trades, told from start to finish. The rules below pick them, never a person. A trade is told once, so a period with few trades can have fewer stories, and a period without trades has `[]`.
 

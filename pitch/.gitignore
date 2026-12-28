@@ -1,0 +1,4 @@
+# Sources and check renders stay on the machine that builds them
+check/
+deck-src/
+one-page-src/

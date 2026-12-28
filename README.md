@@ -13,7 +13,7 @@ A five-factor currency trading system that must beat its own fakes. Once a day, 
 
 This repository holds the trading engine, the official data files it reads, the locked final test with its receipt, the reports, and the website with its dashboard. It was built for Dumroo Hackathon 2026, Problem 1. The system and its test use past data only. No real money, not advice.
 
-Start here: [the final report](reports/final.md) · [one-page summary](submission/one-page.pdf) · [the brief, line by line](docs/BRIEF.md) · [design](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
+Start here: [one-page proposal](pitch/TradeMaster-One-Page-Proposal.pdf) · [the final report](reports/final.md) · [one-page summary](submission/one-page.pdf) · [the brief, line by line](docs/BRIEF.md) · [design](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
 
 ## The result
 
@@ -105,6 +105,34 @@ The dashboard in its dark theme, at a width of 1600 pixels.
   <tr>
     <td><em>One day: five votes for each currency, the answer and the size.</em></td>
     <td><em>Tuning: the best settings in practice came almost last in the final test.</em></td>
+  </tr>
+</table>
+
+## Proposal
+
+What we made, how it scales, how a company could use it, how to put it in place, what we need and what we build next. No company uses it yet, and the months in the plan are our estimates.
+
+| File | What it is |
+| --- | --- |
+| [One-page proposal](pitch/TradeMaster-One-Page-Proposal.pdf) (PDF) | Everything on one A4 page |
+| [Full proposal](pitch/TradeMaster-Proposal.pdf) (PDF) | 30 slides, with every diagram |
+| [Full proposal](pitch/TradeMaster-Proposal.pptx) (PowerPoint) | The same slides, to edit, with speaker notes. GitHub downloads this one |
+| [Diagrams](pitch/diagrams) | Architecture, user interaction, deployment, scaling, monitoring and a day in a company. Each is a picture and an Excalidraw file |
+
+<table>
+  <tr>
+    <td width="42%" rowspan="2"><a href="pitch/TradeMaster-One-Page-Proposal.pdf"><img src="docs/images/proposal-one-page.png"
+         alt="The one-page proposal: how it works, five factors, the result, company use, a five-step plan, scaling, needs, next steps, limits and the AI log"></a></td>
+    <td width="58%"><a href="pitch/TradeMaster-Proposal.pdf"><img src="docs/images/proposal-scaling.png"
+         alt="Slide 20, the scaling diagram: a static site for visitors today, and a planned API, job queue, worker pool, record store and autoscaler"></a></td>
+  </tr>
+  <tr>
+    <td><a href="pitch/TradeMaster-Proposal.pdf"><img src="docs/images/proposal-teams.png"
+         alt="Slide 23, a table of four teams that could use it: teachers and students, education AI product teams, finance research and risk, and compliance"></a></td>
+  </tr>
+  <tr>
+    <td><em>The one-page proposal.</em></td>
+    <td><em>From the full proposal: how it scales, and who could use it. In the diagrams, solid boxes run today and dashed boxes are planned.</em></td>
   </tr>
 </table>
 
@@ -247,6 +275,7 @@ npm run build
 | `reports/` | [The practice report](reports/development.md) and [the final report](reports/final.md) |
 | `freeze.json`, `final_receipt.json` | The fingerprints taken before the final test, and its receipt |
 | `submission/` | The one-page summary |
+| `pitch/` | [The proposal](#proposal): one page, the full slides and the diagrams |
 | `docs/` | The documents listed below |
 
 The project was called Show Your Work until 28 December 2026. The `showwork` command and the files frozen before the final test keep the old name. The old address still works.

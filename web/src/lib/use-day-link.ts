@@ -24,11 +24,22 @@ export function readDay(hash: string, index: Index): Page | undefined {
   return { period, choice: { date: match[1], currency: match[2] } }
 }
 
+/** A tool of the dashboard has the years in its address too: "#/trades?period=final". */
+function readTool(hash: string, index: Index): Page | undefined {
+  if (!hash.startsWith("#/")) return
+  const asked = new URLSearchParams(hash.split("?")[1]).get("period")
+  const period = index.periods.find((p) => p === asked)
+  return period && { period }
+}
+
+const readPage = (index: Index) =>
+  readTool(location.hash, index) ?? readDay(location.hash, index)
+
 /** A plain section link scrolls as usual. Keep the selection with its history entry for Back. */
 export function useDayLink(index: Index) {
   const [page, setPage] = useState<Page>(
     () =>
-      readDay(location.hash, index) ?? {
+      readPage(index) ?? {
         period: index.periods.includes(index.default)
           ? index.default
           : index.periods[0],
@@ -37,7 +48,7 @@ export function useDayLink(index: Index) {
 
   useEffect(() => {
     function restore() {
-      const linked = readDay(location.hash, index)
+      const linked = readPage(index)
       const saved = history.state?.book
       if (linked || saved) setPage(linked ?? saved)
     }

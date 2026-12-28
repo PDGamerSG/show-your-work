@@ -65,9 +65,10 @@ export function TradePanel(props: Props) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/60 max-md:hidden" />
         <Dialog.Popup
           finalFocus={() => document.getElementById(rowId(trade.id))}
-          className="panel fixed inset-0 z-50 overflow-y-auto overscroll-contain rounded-none! border-0! outline-none"
+          className="panel fixed inset-0 z-50 overflow-y-auto overscroll-contain rounded-none! border-0! outline-none md:left-auto md:w-[30rem] md:border-l!"
         >
           <Head
             {...props}
@@ -97,20 +98,20 @@ function Head({
     onClick: () => change({ trade: String(trades[at + by].id), page: null }),
   })
   return (
-    <div className="sticky top-0 z-10 border-b border-border bg-panel px-4 py-2 xl:static">
+    <div className="sticky top-0 z-10 border-b border-border bg-panel px-4 py-2 roomy:static">
       <div className="flex items-center gap-2">
         <p className="mr-auto text-sm leading-5 text-muted-foreground">
           {at < 0
             ? "Outside your filters"
             : `${count(at + 1)} of ${count(trades.length)} in this order`}
         </p>
-        <Button variant="outline" className="px-3 xl:min-h-9" {...step(-1)}>
+        <Button variant="outline" className="px-3 roomy:min-h-9" {...step(-1)}>
           Previous
         </Button>
-        <Button variant="outline" className="px-3 xl:min-h-9" {...step(1)}>
+        <Button variant="outline" className="px-3 roomy:min-h-9" {...step(1)}>
           Next
         </Button>
-        <Button variant="ghost" className="px-3 xl:min-h-9" onClick={close}>
+        <Button variant="ghost" className="px-3 roomy:min-h-9" onClick={close}>
           Close
         </Button>
       </div>
@@ -163,9 +164,12 @@ function Body({ trade, book, period }: Props) {
           See {date(trade.decided)}, the day of the votes, in the overview
         </a>
         <a
-          href={`../${dayHash(period, { date: trade.decided, currency: trade.currency })}`}
+          href={dayHash(period, {
+            date: trade.decided,
+            currency: trade.currency,
+          })}
         >
-          See the full decision on the main page
+          See the full decision
         </a>
       </p>
     </div>

@@ -1,55 +1,5 @@
-import type { ReactNode } from "react"
 import { ArrowRightIcon } from "lucide-react"
-import { CHAPTERS, HOME, type Chapter } from "@/lib/chapters"
-import { cn } from "@/lib/utils"
-
-/** The bar that stays at the top. On a phone only the chapters stay. */
-export function TopBar({
-  open,
-  children,
-}: {
-  open: Chapter
-  children: ReactNode
-}) {
-  return (
-    <div className="sticky -top-13 z-20 border-b border-border bg-background lg:top-0 print:hidden">
-      <div className="shell grid grid-cols-[auto_1fr] items-center gap-x-3 sm:gap-x-10 lg:h-(--bar) lg:grid-cols-[auto_1fr_auto]">
-        <h1 className="text-lg whitespace-nowrap max-sm:text-base">
-          <a
-            href={`#${HOME.id}`}
-            className="flex h-13 w-fit items-center gap-2 no-underline! sm:gap-2.5 [@media(max-width:22rem)]:[&_svg]:hidden"
-          >
-            <Logo />
-            TradeMaster
-          </a>
-        </h1>
-        <div className="text-right text-sm leading-5 text-muted-foreground lg:order-last">
-          {children}
-        </div>
-        <nav aria-label="Contents" className="max-lg:col-span-2">
-          <ul className="flex max-lg:-mx-2 max-lg:justify-between max-[28rem]:-mx-1 sm:gap-1 max-lg:sm:justify-start">
-            {CHAPTERS.filter((c) => c !== HOME).map((chapter) => (
-              <li key={chapter.id}>
-                <a
-                  href={`#${chapter.id}`}
-                  aria-current={chapter === open ? "true" : undefined}
-                  className={cn(
-                    "relative flex h-(--bar) items-center px-2 text-[clamp(0.8125rem,4vw,0.9375rem)] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 max-[28rem]:px-0.5 max-[28rem]:after:inset-x-0.5 sm:px-3 sm:after:inset-x-3",
-                    chapter === open
-                      ? "text-foreground after:bg-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {chapter.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </div>
-    </div>
-  )
-}
+import { CHAPTERS, type Chapter } from "@/lib/chapters"
 
 /** Six bars. One is real. */
 export function Logo() {
@@ -70,10 +20,10 @@ export function Logo() {
   )
 }
 
-/** The sections of the open chapter. */
+/** The sections of the open chapter, for a screen with no room for the side menu. */
 export function Contents({ open }: { open: Chapter }) {
   return (
-    <nav aria-label="Sections">
+    <nav aria-label="Sections" className="mt-5 xl:hidden">
       <ul className="flex flex-wrap gap-2">
         {open.sections.map(([id, name]) => (
           <li key={id}>
@@ -93,7 +43,7 @@ export function Contents({ open }: { open: Chapter }) {
 /** At the end of a chapter: where to read on. */
 export function NextChapter({ after }: { after: Chapter }) {
   const next = CHAPTERS[CHAPTERS.indexOf(after) + 1]
-  if (!next || after === HOME) return null
+  if (!next) return null
   return (
     <a
       href={`#${next.id}`}

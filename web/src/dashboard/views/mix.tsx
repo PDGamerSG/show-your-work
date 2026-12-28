@@ -79,7 +79,7 @@ function Tool({
         </div>
         <div className="border-t lg:row-span-2 lg:border-r">
           <PartsPanel mix={mix} choice={choice} change={change} set={set}>
-            <p className="sticky top-24.5 z-10 -mx-4 grid grid-cols-2 gap-3 border-y border-border bg-raised px-4 py-1.5 text-sm leading-4.5 lg:hidden">
+            <p className="sticky top-(--bar) z-10 -mx-4 grid grid-cols-2 gap-3 border-y border-border bg-raised px-4 py-1.5 text-sm leading-4.5 lg:hidden">
               {PERIODS.map((p) => (
                 <span key={p}>
                   <span className="block text-muted-foreground">

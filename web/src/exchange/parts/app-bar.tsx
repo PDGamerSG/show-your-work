@@ -59,11 +59,11 @@ export function AppBar({ path }: { path: string }) {
       <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-4 lg:gap-7">
           <a
-            href="../#book"
+            href="../dashboard/#book"
             data-slot="link"
             className="text-xs whitespace-nowrap text-muted-foreground hover:text-foreground"
           >
-            ←<span className="max-sm:sr-only"> TradeMaster</span>
+            ←<span className="max-sm:sr-only"> Dashboard</span>
           </a>
           <strong className="text-base tracking-tight whitespace-nowrap max-[26rem]:hidden">
             Practice exchange

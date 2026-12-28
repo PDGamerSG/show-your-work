@@ -9,8 +9,11 @@ export const PERIOD_NAMES: Record<Period, string> = {
 /** The day the one final test ran, from final_receipt.json. footer.test.tsx compares the two. */
 export const OPENED = "28 Dec 2026"
 
-const REPOSITORY = "https://github.com/PDGamerSG/trademaster"
+export const REPOSITORY = "https://github.com/PDGamerSG/trademaster"
 const FILES = REPOSITORY + "/blob/main"
+export const AI_LOG = `${FILES}/docs/AI_LOG.md`
+export const REPORT = `${FILES}/reports/final.md`
+export const SUMMARY = `${FILES}/submission/one-page.pdf`
 const logs = Object.keys(import.meta.glob("../../../docs/*_LOG.md"))
 
 const SOURCES = [
@@ -41,7 +44,7 @@ export function Footer({
   onPeriod: (p: Period) => void
 }) {
   return (
-    <footer className="mt-16 border-t border-border bg-panel">
+    <footer id="sources" className="mt-16 border-t border-border bg-panel">
       <div className="shell grid gap-x-20 gap-y-10 py-12 lg:grid-cols-2">
         <div>
           <p className="text-2xl font-semibold tracking-tight">
@@ -60,8 +63,8 @@ export function Footer({
                 </a>
               )
             })}
-            <a href={`${FILES}/reports/final.md`}>Final report</a>
-            <a href={`${FILES}/submission/one-page.pdf`}>One-page summary</a>
+            <a href={REPORT}>Final report</a>
+            <a href={SUMMARY}>One-page summary</a>
           </nav>
 
           {index.periods.length > 1 && (

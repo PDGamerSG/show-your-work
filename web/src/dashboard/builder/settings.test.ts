@@ -78,7 +78,7 @@ it("keeps the closing votes a visitor chose while the opening votes move", () =>
   expect([4, 2, 4].map((n) => complete(ours, at(n)).leave)).toEqual([3, 1, 3])
 })
 
-it("calls a system published only if the main page has its final result", () => {
+it("calls a system published only if this site has its final result", () => {
   const desk = new Desk(pack)
   const { rules } = JSON.parse(book) as Textbook
   const claimed = [

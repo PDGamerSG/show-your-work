@@ -31,8 +31,21 @@ export function hrefOf(
   return `#/${view}?${all}`
 }
 
-/** A section of the main page, for example sectionHref("risk"). */
-export const sectionHref = (section: string) => `../#${section}`
+/** These name a day, a trade or a year, so they mean nothing in the other years. */
+const OF_ONE_PERIOD = ["day", "trade", "page", "year"]
+
+/** The same screen with the same settings, in the other years. */
+export function inYears(
+  view: string,
+  period: Period,
+  params: URLSearchParams
+): string {
+  const kept = [...params].filter(([key]) => !OF_ONE_PERIOD.includes(key))
+  return hrefOf(view, period, new URLSearchParams(kept))
+}
+
+/** A section of a part of the test, for example sectionHref("risk"). */
+export const sectionHref = (section: string) => `#${section}`
 
 const listeners = new Set<() => void>()
 const tell = () => listeners.forEach((listener) => listener())

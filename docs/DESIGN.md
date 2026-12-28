@@ -181,7 +181,8 @@ src/lab/blotter.py       the dashboard's list of all trades
 src/lab/shock.py         positions and past moves, for trying a price shock
 src/lab/mix.py           15 accounts side by side, and six ways to split the money
 src/lab/pack.py          the market for the engine that runs in the browser
-web/src/dashboard/       the dashboard: a shell, and one folder for each view
+web/src/App.tsx          the homepage: one screen that leads to the dashboard
+web/src/dashboard/       the dashboard: a side menu, one folder for each tool, and chapters.tsx for the parts of the test
 web/src/dashboard/builder/  our engine again in TypeScript, checked against the Python one
 examples/rules/          four rule files to start from, one of them a cheat
 web/                     the page, reads web/public/data/*.json

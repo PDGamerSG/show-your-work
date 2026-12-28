@@ -124,7 +124,7 @@ function Log({ book, period, params, setParams }: ViewProps & { book: Book }) {
         <a href={sectionHref("tuning")}>the same trap as tuning</a>.
       </p>
 
-      <div className="panel mt-4 overflow-hidden xl:grid xl:grid-cols-[minmax(0,1fr)_26rem] xl:grid-rows-[auto_1fr]">
+      <div className="panel mt-4 overflow-hidden roomy:grid roomy:grid-cols-[minmax(0,1fr)_26rem] roomy:grid-rows-[auto_1fr]">
         <div className="min-w-0">
           {sorted.length ? (
             <TradeTable
@@ -144,7 +144,7 @@ function Log({ book, period, params, setParams }: ViewProps & { book: Book }) {
           )}
         </div>
         {open && (
-          <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:border-l xl:border-border">
+          <div className="roomy:col-start-2 roomy:row-span-2 roomy:row-start-1 roomy:border-l roomy:border-border">
             <TradePanel
               trade={open}
               book={book}
@@ -158,7 +158,7 @@ function Log({ book, period, params, setParams }: ViewProps & { book: Book }) {
           className={cn(
             "grid content-start gap-5 border-t border-border p-4",
             // An open trade takes the side, and the charts move under the table.
-            open ? "xl:grid-cols-2" : "xl:border-t-0 xl:border-l"
+            open ? "roomy:grid-cols-2" : "roomy:border-t-0 roomy:border-l"
           )}
         >
           <div className="min-w-0 space-y-5">

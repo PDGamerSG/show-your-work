@@ -405,7 +405,7 @@ it("sets the whole test apart, with a finding and a link for each part of the La
     .getAllByRole("link")
     .map((a) => a.getAttribute("href"))
   for (const id of ["textbook", "selling", "calendar", "desk", "news", "ready"])
-    expect(links).toContain(`../#${id}`)
+    expect(links).toContain(`#${id}`)
   for (const view of ["trades", "builder", "shock", "mix"])
     expect(links).toContain(`#/${view}?period=final`)
   expect(links).toContain("../exchange/")

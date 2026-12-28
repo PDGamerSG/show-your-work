@@ -25,16 +25,20 @@ export function Markets({ period }: { period: Period }) {
     load.trades(period).then(marketsOf)
   )
   return (
-    <section aria-labelledby="markets-title" className="panel overflow-hidden">
+    <section
+      id="markets"
+      aria-labelledby="markets-title"
+      className="panel mt-4 scroll-mt-4 overflow-hidden lg:mt-5"
+    >
       <div className="flex items-baseline justify-between gap-4 px-4 pt-4 pb-3 sm:px-5">
         <h2 id="markets-title" className="text-lg">
           Nine currencies
         </h2>
         <p className="text-sm text-muted-foreground">Profit after costs</p>
       </div>
-      <Await from={data} what="the currencies" height={[513, 513]}>
+      <Await from={data} what="the currencies" height={[513, 171]}>
         {(markets) => (
-          <ul>
+          <ul className="grid gap-px border-t border-border bg-border md:grid-cols-3">
             {markets.map((m) => (
               <Row key={m.currency} market={m} period={period} />
             ))}
@@ -75,7 +79,7 @@ function Row({ market: m, period }: { market: Market; period: Period }) {
   const grid =
     "grid h-14 grid-cols-[auto_minmax(0,1fr)_3.5rem_5.25rem] sm:grid-cols-[auto_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-3 px-4 sm:px-5"
   return (
-    <li className="border-t border-border">
+    <li className="bg-panel">
       {m.last ? (
         <a
           href={dayHash(period, { date: m.last, currency: m.currency })}

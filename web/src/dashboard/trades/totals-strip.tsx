@@ -71,7 +71,7 @@ export function TotalsStrip({
         aria-label={
           filtered ? "Totals of the matching trades" : "Totals of all trades"
         }
-        className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4 xl:grid-cols-8"
+        className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-4 roomy:grid-cols-8"
       >
         {CELLS.map(({ name, show, note, colour }) => (
           <div key={name} className="bg-panel px-3 py-2">

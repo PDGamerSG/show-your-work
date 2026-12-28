@@ -54,7 +54,7 @@ export function Result({
         <p className="mt-1 line-clamp-2 min-h-11 text-base leading-5.5 text-pen">
           {name}
         </p>
-        <div className="mt-2 grid gap-x-8 gap-y-5 xl:grid-cols-[21rem_1fr]">
+        <div className="mt-2 grid gap-x-8 gap-y-5 roomy:grid-cols-[21rem_1fr]">
           <FactsTable
             label={`Results in practice, ${years}`}
             columns={[

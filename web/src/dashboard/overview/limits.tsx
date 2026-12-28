@@ -59,7 +59,7 @@ export function Limits({ book, clock }: { book: Book; clock: Clock }) {
         <span>Size of new positions</span>
         <strong>{STEP_WORDS[step]}</strong>
       </p>
-      <p className="min-h-10 text-sm leading-5 text-muted-foreground lg:min-h-15 xl:min-h-10">
+      <p className="min-h-10 text-sm leading-5 text-muted-foreground lg:min-h-15 roomy:min-h-10">
         {stepSentence(book, step, fallOn(book, row))}
       </p>
       <p className="mt-2 min-h-20 text-sm leading-5 text-muted-foreground">

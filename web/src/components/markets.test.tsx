@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { cleanup, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { Markets } from "@/components/home/markets"
+import { Markets } from "@/components/markets"
 import { forgetAll } from "@/lib/data"
 import { signedMoney } from "@/lib/format"
 import { marketsOf } from "@/lib/markets"

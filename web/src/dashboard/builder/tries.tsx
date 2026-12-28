@@ -49,7 +49,7 @@ export function Tries({
       {!session.kept && (
         <p className="mt-2 text-base leading-5.5">{NO_STORAGE}</p>
       )}
-      <div className="mt-4 grid gap-x-8 gap-y-5 xl:grid-cols-2">
+      <div className="mt-4 grid gap-x-8 gap-y-5 roomy:grid-cols-2">
         <div className="min-w-0">
           <ul className="mb-2 flex flex-wrap gap-x-5 text-sm leading-6 text-muted-foreground">
             <li className="flex items-center gap-2">
@@ -160,7 +160,7 @@ function List({
       role="region"
       aria-label="List of tries"
       tabIndex={0}
-      className="relative max-h-80 overflow-auto border-t border-border outline-none focus-visible:ring-2 focus-visible:ring-ring xl:h-68"
+      className="relative max-h-80 overflow-auto border-t border-border outline-none focus-visible:ring-2 focus-visible:ring-ring roomy:h-68"
     >
       <table className="w-full text-base">
         <thead className="sticky top-0 z-10 bg-panel text-sm">

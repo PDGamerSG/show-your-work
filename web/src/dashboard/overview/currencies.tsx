@@ -79,7 +79,7 @@ const Row = memo(function Row({
           }}
         >
           <span className="font-semibold">{currency}</span>
-          <span className="hidden font-normal text-muted-foreground 2xl:inline">
+          <span className="hidden font-normal text-muted-foreground roomy:inline">
             {CURRENCY_NAMES[currency]}
           </span>
         </button>

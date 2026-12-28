@@ -120,7 +120,7 @@ export function DayBar({
           </Button>
         ))}
       </div>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 max-sm:w-full sm:flex sm:flex-wrap xl:ml-auto">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-2 max-sm:w-full sm:flex sm:flex-wrap roomy:ml-auto">
         {facts.map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm leading-5 text-muted-foreground">{label}</dt>

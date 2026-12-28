@@ -79,9 +79,11 @@ function Tester({
           again={settings.again}
           setAgain={(again) => commit({ next: again ? null : "none" })}
         />
-        <StopNote className="px-4 py-3 sm:px-5 xl:hidden" />
-        <div className="border-t border-border xl:grid xl:grid-cols-[21rem_minmax(0,1fr)]">
-          <div className={`${cell} border-border max-xl:border-b xl:border-r`}>
+        <StopNote className="px-4 py-3 sm:px-5 roomy:hidden" />
+        <div className="border-t border-border roomy:grid roomy:grid-cols-[21rem_minmax(0,1fr)]">
+          <div
+            className={`${cell} border-border roomy:border-r max-roomy:border-b`}
+          >
             <RealMoves
               file={file}
               settings={settings}
@@ -148,7 +150,7 @@ function Tester({
           </li>
         </ul>
         <p className="mt-3 text-muted-foreground">
-          We built this after the final result. The main page puts{" "}
+          We built this after the final result. The Risk page puts{" "}
           <a href={sectionHref("risk")}>five fixed crashes</a> against every
           other day. To see why these positions were open, look at{" "}
           <a href={hrefOf("overview", period, { day: day.date })}>

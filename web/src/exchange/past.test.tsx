@@ -67,19 +67,19 @@ it("shows a real price, how far it moved, and the decision of that day", async (
   expect(screen.getByText(`$${price.toFixed(digits)}`)).toBeTruthy()
   const move = Math.abs((price / before - 1) * 100).toFixed(2)
   expect(screen.getByText(`−${move}%`)).toBeTruthy()
-  expect(link()).toBe("../#day=2008-10-08-AUD&period=development")
+  expect(link()).toBe("../dashboard/#day=2008-10-08-AUD&period=development")
 })
 
 it("uses the last price before a weekend, and says so", async () => {
   await open("/past/EUR")
   pick("2020-03-15")
   expect(screen.getByText(/Friday 13 Mar 2020, the last price/)).toBeTruthy()
-  expect(link()).toBe("../#day=2020-03-13-EUR&period=final")
+  expect(link()).toBe("../dashboard/#day=2020-03-13-EUR&period=final")
 })
 
 it("opens on a day with a decision, for a currency it knows", async () => {
   await open("/past/XYZ")
-  expect(link()).toBe("../#day=2020-02-19-JPY&period=final")
+  expect(link()).toBe("../dashboard/#day=2020-02-19-JPY&period=final")
 })
 
 it("has no decision on the last day, and cannot go beyond it", async () => {

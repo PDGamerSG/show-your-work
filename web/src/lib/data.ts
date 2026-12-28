@@ -435,17 +435,19 @@ const isYourTrade: Check = (v) => {
   )
 }
 
+/** A page in a folder of its own says where the data is. */
+export const dataUrl = (path: string) =>
+  `${document.documentElement.dataset.root ?? import.meta.env.BASE_URL}data/${path}`
+
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
   try {
-    // A page in a folder of its own says where the data is.
-    const root = document.documentElement.dataset.root
-    response = await fetch(`${root ?? import.meta.env.BASE_URL}data/${path}`)
+    response = await fetch(dataUrl(path))
   } catch {
     throw new DataError(
       "network",
       path,
-      `Could not reach data/${path}. Check that the page is served by a web server.`
+      `The file data/${path} could not be loaded. Check your connection, then try again.`
     )
   }
   if (response.status === 404) {

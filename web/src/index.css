@@ -4,6 +4,9 @@
 @import "@fontsource-variable/ibm-plex-sans";
 
 @custom-variant dark (&:is(.dark *));
+/* Room for two columns of a tool beside the side menu of the dashboard. */
+@custom-variant roomy (@media (width >= 94.5rem));
+@custom-variant max-roomy (@media (width < 94.5rem));
 
 @theme inline {
   --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
@@ -100,6 +103,8 @@
   --square: 1.625rem;
   /* The bar that stays at the top. */
   --bar: 3.5rem;
+  /* The width of the side menu, on a page and a screen that have one. */
+  --side: 0rem;
 }
 
 @layer base {
@@ -123,7 +128,7 @@
     font-variant-numeric: tabular-nums;
   }
   :is(section h2, #day-detail) {
-    scroll-margin-top: calc(var(--bar) + 2rem);
+    scroll-margin-top: 2rem;
   }
   [data-tour-control] {
     scroll-margin-bottom: 0.75rem;

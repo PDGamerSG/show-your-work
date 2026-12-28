@@ -5,6 +5,7 @@ import { signedPercent } from "@/lib/format"
 import type { Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 import { PartsPanel, Picker } from "../mix/controls"
+import { Later } from "../later"
 import { loadMix, PERIODS, type Mix, type Numbers } from "../mix/data"
 import {
   mixed,
@@ -107,18 +108,20 @@ function Tool({
           final: pick("final"),
         })}
       </p>
-      <div className="panel mt-6">
-        <Findings mix={mix} />
-      </div>
-      <div className="panel mt-6">
-        <Links mix={mix} params={params} set={setParams} />
-      </div>
-      <div className="panel mt-6">
-        <Systems mix={mix} />
-        <div className="border-t">
-          <Notes mix={mix} />
+      <Later what="the findings" className="mt-6 h-svh">
+        <div className="panel mt-6">
+          <Findings mix={mix} />
         </div>
-      </div>
+        <div className="panel mt-6">
+          <Links mix={mix} params={params} set={setParams} />
+        </div>
+        <div className="panel mt-6">
+          <Systems mix={mix} />
+          <div className="border-t">
+            <Notes mix={mix} />
+          </div>
+        </div>
+      </Later>
     </>
   )
 }

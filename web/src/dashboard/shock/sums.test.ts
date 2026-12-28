@@ -3,7 +3,9 @@ import crashesFinal from "../../../public/data/final/crashes.json?raw"
 import crashesPractice from "../../../public/data/development/crashes.json?raw"
 import dollarFinal from "../../../public/data/final/dollar.json?raw"
 import dollarPractice from "../../../public/data/development/dollar.json?raw"
-import text from "../../../public/data/lab/shock.json?raw"
+import practiceHalf from "../../../public/data/lab/shock/development.json?raw"
+import finalHalf from "../../../public/data/lab/shock/final.json?raw"
+import { joined } from "../joined"
 import type { Crashes, Dollar, Period } from "@/lib/types"
 import { isShock, type LimitName, type ShockFile } from "./data"
 import { movesFor, readSettings, setOne, typedPercent } from "./settings"
@@ -17,6 +19,8 @@ import {
   stretches,
   unpack,
 } from "./sums"
+
+const text = joined(practiceHalf, finalHalf)
 
 const file: ShockFile = JSON.parse(text)
 const days = {

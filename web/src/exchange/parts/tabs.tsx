@@ -4,6 +4,13 @@ export type TabOption<T extends string> = {
   activeClass?: string
 }
 
+const SIZES = {
+  // Tall enough for a finger. A mouse needs less, so the panels stay compact there.
+  sm: "min-h-10 text-xs lg:min-h-8",
+  md: "min-h-10 text-sm",
+}
+
+/** One of a few. The open one is filled, and each shows that it can be pressed. */
 export function Tabs<T extends string>({
   options,
   value,
@@ -15,15 +22,17 @@ export function Tabs<T extends string>({
   options: readonly TabOption<T>[]
   value: T
   onChange: (value: T) => void
-  size?: "sm" | "md"
+  size?: keyof typeof SIZES
   className?: string
   label: string
 }) {
-  // Taller on touch screens, back to the compact desktop height at lg.
-  const sizing =
-    size === "md"
-      ? "py-2 text-sm font-semibold lg:py-1.5"
-      : "py-1.5 text-xs font-medium lg:py-1"
+  // A single choice is a title, not a button.
+  if (options.length === 1)
+    return (
+      <p className={`px-1 text-sm font-semibold ${className}`}>
+        {options[0].label}
+      </p>
+    )
   return (
     <div
       role="group"
@@ -38,10 +47,10 @@ export function Tabs<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`rounded-md text-center transition-colors duration-200 ${sizing} ${
+            className={`rounded-md px-1.5 text-center leading-tight font-semibold transition-[background-color,color,scale] active:scale-[0.97] ${SIZES[size]} ${
               active
-                ? (option.activeClass ?? "bg-foreground/10 text-foreground")
-                : "text-muted-foreground hover:text-foreground"
+                ? (option.activeClass ?? "bg-foreground text-background")
+                : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
             }`}
           >
             {option.label}

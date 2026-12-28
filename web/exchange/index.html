@@ -1,23 +1,18 @@
 <!doctype html>
+<!-- The exchange is a part of the dashboard now. This page only sends old links there. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0B0D11" />
-    <meta name="color-scheme" content="dark light" />
-    <meta
-      name="description"
-      content="Practise trading at simulated prices with fake money, look through real past prices, or watch the latest ones. No order is ever sent. Not advice."
-    />
+    <meta name="color-scheme" content="dark" />
     <title>Practice exchange</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <noscript>This page needs JavaScript to make its prices.</noscript>
     <script type="module" src="/src/exchange/main.tsx"></script>
+  </head>
+  <body style="background: #0b0d11">
+    <noscript>
+      <a href="../dashboard/#/exchange">Open the practice exchange</a>
+    </noscript>
   </body>
 </html>

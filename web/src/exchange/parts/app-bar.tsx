@@ -1,4 +1,14 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { AlertDialog } from "@base-ui/react/alert-dialog"
+import {
+  ChartCandlestickIcon,
+  CheckIcon,
+  ListIcon,
+  PlusIcon,
+  RotateCcwIcon,
+} from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { START_MONEY } from "@/exchange/lib/fake"
 import { MICRO } from "@/exchange/lib/market"
 import {
   FIRST,
@@ -8,15 +18,12 @@ import {
   TRADING,
   type Section,
 } from "@/exchange/lib/modes"
-import { START_MONEY } from "@/exchange/lib/fake"
 import { addMoney, startAgain } from "@/exchange/lib/session"
+import { cn } from "@/lib/utils"
 import { Link } from "./link"
 import { ModeSwitch } from "./mode-switch"
-import { ThemeToggle } from "./theme-toggle"
 
 const extra = `$${(START_MONEY / MICRO).toLocaleString("en-US")}`
-const quiet =
-  "h-9 rounded-lg border border-border px-3 text-xs font-medium whitespace-nowrap transition-colors hover:bg-foreground/5"
 
 const ABOUT: Record<Section, [title: string, text: string]> = {
   dummy: [
@@ -34,7 +41,6 @@ const ABOUT: Record<Section, [title: string, text: string]> = {
 }
 
 export function AppBar({ path }: { path: string }) {
-  const [asking, setAsking] = useState(false)
   const mode = modeOf(path)
   const section = sectionOf(path)
   const trades = section !== "past" && TRADING[mode]
@@ -45,102 +51,120 @@ export function AppBar({ path }: { path: string }) {
       : [
           {
             label: "Markets",
+            icon: ListIcon,
             href: pathTo("/markets", mode),
             open: path.includes("/markets"),
           },
           {
             label: trades ? "Trade" : "Watch",
+            icon: ChartCandlestickIcon,
             href: pathTo(`/trade/${FIRST[mode]}`, mode),
             open: path.includes("/trade"),
           },
         ]
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-4 lg:gap-7">
-          <a
-            href="../dashboard/#book"
-            data-slot="link"
-            className="text-xs whitespace-nowrap text-muted-foreground hover:text-foreground"
-          >
-            ←<span className="max-sm:sr-only"> Dashboard</span>
-          </a>
-          <strong className="text-base tracking-tight whitespace-nowrap max-[26rem]:hidden">
-            Practice exchange
-          </strong>
-          <nav aria-label="Exchange" className="flex gap-4">
-            {links.map(({ label, href, open }) => (
+    <header className="border-b border-border">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-3 py-3 max-sm:gap-x-1 sm:px-4">
+        <ModeSwitch open={section} />
+        {links.length > 0 && (
+          <nav aria-label="Exchange" className="flex gap-1">
+            {links.map(({ label, icon: Icon, href, open }) => (
               <Link
                 key={href}
                 href={href}
                 aria-current={open ? "page" : undefined}
-                className={`relative flex h-14 items-center text-sm ${open ? "font-semibold after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={cn(
+                  "flex h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold transition-colors max-sm:gap-1.5 max-sm:px-2 max-sm:text-sm",
+                  open
+                    ? "bg-raised text-foreground"
+                    : "text-muted-foreground hover:bg-raised/60 hover:text-foreground active:bg-raised"
+                )}
               >
+                <Icon aria-hidden="true" className="size-4.5" />
                 {label}
               </Link>
             ))}
           </nav>
-        </div>
-        <div className="flex items-center gap-2">
-          {trades && (
-            <>
-              <button
-                type="button"
-                className={quiet}
-                onClick={addMoney}
-                aria-label={`Add ${extra} of fake money`}
-              >
-                + {extra}
-                <span className="max-md:hidden"> fake</span>
-              </button>
-              <button
-                type="button"
-                className={`${quiet} max-sm:hidden`}
-                onClick={() => setAsking(true)}
-              >
-                Start again
-              </button>
-            </>
-          )}
-          <ThemeToggle />
-        </div>
-      </div>
-      {asking && (
-        <div
-          role="alertdialog"
-          aria-label="Start again"
-          className="bg-elevated absolute top-[calc(100%+8px)] right-4 w-[min(20rem,calc(100vw-2rem))] rounded-xl border border-border p-4 text-sm shadow-xl"
-        >
-          <p>This clears your fake money, orders and trades.</p>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              autoFocus
-              className={quiet}
-              onClick={() => {
-                startAgain()
-                setAsking(false)
-              }}
-            >
-              Clear and start again
-            </button>
-            <button
-              type="button"
-              className={quiet}
-              onClick={() => setAsking(false)}
-            >
-              Keep it
-            </button>
+        )}
+        {trades && (
+          <div className="ml-auto flex gap-1 sm:gap-2">
+            <AddMoney />
+            <StartAgain />
           </div>
-        </div>
-      )}
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 border-t border-border bg-raised px-3 py-1.5">
-        <ModeSwitch open={section} />
-        <p className="max-w-2xl text-xs leading-4 text-muted-foreground max-sm:text-center">
-          <strong className="text-foreground">{ABOUT[section][0]}</strong>{" "}
-          {ABOUT[section][1]}
-        </p>
+        )}
       </div>
+      <p className="border-t border-border bg-panel px-3 py-1.5 text-sm leading-5 text-muted-foreground sm:px-4">
+        <strong className="text-foreground">{ABOUT[section][0]}</strong>{" "}
+        {ABOUT[section][1]}
+      </p>
     </header>
+  )
+}
+
+/** It answers in its own place, so nobody has to look for the balance to know that it worked. */
+function AddMoney() {
+  const [added, setAdded] = useState(0)
+  useEffect(() => {
+    if (!added) return
+    const timer = setTimeout(() => setAdded(0), 1600)
+    return () => clearTimeout(timer)
+  }, [added])
+  return (
+    <Button
+      variant="outline"
+      className="px-3 max-sm:px-2.5 max-sm:text-sm"
+      onClick={() => {
+        addMoney()
+        setAdded((n) => n + 1)
+      }}
+    >
+      {added ? (
+        <CheckIcon aria-hidden="true" className="text-for" />
+      ) : (
+        <PlusIcon aria-hidden="true" />
+      )}
+      <span aria-live="polite" className="text-left sm:min-w-22">
+        {added ? (
+          "Added"
+        ) : (
+          <>
+            <span className="max-sm:sr-only">Add </span>
+            {extra}
+          </>
+        )}
+        <span className="sr-only"> of fake money</span>
+      </span>
+    </Button>
+  )
+}
+
+function StartAgain() {
+  return (
+    <AlertDialog.Root>
+      <AlertDialog.Trigger render={<Button variant="ghost" className="px-3" />}>
+        <RotateCcwIcon aria-hidden="true" />
+        <span className="max-sm:sr-only">Start again</span>
+      </AlertDialog.Trigger>
+      <AlertDialog.Portal>
+        <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-black/60 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 w-[min(24rem,calc(100vw-2rem))] -translate-1/2 rounded-xl border border-input bg-popover p-5 shadow-2xl transition duration-150 outline-none data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none">
+          <AlertDialog.Title className="text-lg leading-6">
+            Start again?
+          </AlertDialog.Title>
+          <AlertDialog.Description className="mt-2 text-muted-foreground">
+            This clears your fake money, orders and trades. You get {extra} to
+            start with.
+          </AlertDialog.Description>
+          <div className="mt-5 flex justify-end gap-2">
+            <AlertDialog.Close render={<Button variant="outline" />}>
+              Keep it
+            </AlertDialog.Close>
+            <AlertDialog.Close render={<Button />} onClick={startAgain}>
+              Clear and start again
+            </AlertDialog.Close>
+          </div>
+        </AlertDialog.Popup>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
   )
 }

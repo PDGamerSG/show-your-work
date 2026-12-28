@@ -24,7 +24,19 @@ export const sectionOf = (path: string): Section =>
 /** "/live/trade/BTC_USDC" -> "live". Everything else is dummy, so nobody lands on live by accident. */
 export const modeOf = (path: string): Mode =>
   /^\/live(\/|$)/.test(path) ? "live" : "dummy"
-export const currentMode = () => modeOf(window.location.hash.slice(1))
+
+/** The exchange is one part of the dashboard, so its addresses start with this. */
+const ROOT = "#/exchange"
+
+/** "#/exchange/past/JPY" -> "/past/JPY". It opens on the first simulated market. */
+export const pathNow = (): string => {
+  const { hash } = window.location
+  const path = hash.startsWith(ROOT) ? hash.slice(ROOT.length) : hash.slice(1)
+  return path.split("?")[0] || `/trade/${FIRST.dummy}`
+}
+export const addressOf = (path: string) => ROOT + path
+
+export const currentMode = () => modeOf(pathNow())
 
 export const pathTo = (screen: string, mode = currentMode()) =>
   mode === "live" ? `/live${screen}` : screen

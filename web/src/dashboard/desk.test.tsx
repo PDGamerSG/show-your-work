@@ -11,11 +11,15 @@ import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest"
 import { CHAPTERS, chapterOf, placeIn } from "@/lib/chapters"
 import { forgetAll } from "@/lib/data"
 import { Dashboard } from "./app"
+import { PARTS } from "./chapters"
 import { VIEWS } from "./views"
 
 // The first load of a screen may be slow, and it is not what these tests check.
 beforeAll(async () => {
-  await Promise.all([import("./chapters"), import("./views/trades")])
+  await Promise.all([
+    ...Object.values(PARTS).map((part) => part.load()),
+    import("./views/trades"),
+  ])
 }, 60_000)
 
 const asked: string[] = []
@@ -78,8 +82,10 @@ it("lists every tool, every part of the test and the exchange in one menu", asyn
     .getAllByRole("link")
     .map((a) => [a.textContent, a.getAttribute("href")])
   expect(links).toEqual([
-    ...VIEWS.map((v) => [v.name, `#/${v.id}?period=development`]),
-    ["Practice exchange", "../exchange/"],
+    ...VIEWS.map((v) => [
+      v.name,
+      v.id === "exchange" ? "#/exchange" : `#/${v.id}?period=development`,
+    ]),
     ...CHAPTERS.map((c) => [c.name, `#${c.id}`]),
   ])
   expect(

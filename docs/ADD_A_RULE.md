@@ -235,7 +235,7 @@ export default function Years({ period }: ViewProps) {
     name: "Years",
     what: "See what each year made",
     usesPeriod: true,
-    Screen: lazy(() => import("./views/years")),
+    load: () => import("./views/years"),
   },
 ```
 

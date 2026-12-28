@@ -2,7 +2,7 @@ import { has, isObject, listOf, once, type Check } from "@/lib/data"
 import { FACTORS } from "@/lib/day"
 import type { Period } from "@/lib/types"
 
-// lab/board.json, written by src/lab/board.py. The rows are the fixings of one period.
+// lab/board/<period>.json, written by src/lab/board.py. The rows are the fixings of one period.
 
 export type Side = 1 | -1
 export type Step = "full" | "half" | "paused" | "stopped"
@@ -89,17 +89,24 @@ const isPeriodFile = (v: unknown, currencies: number) => {
   )
 }
 
+const PERIODS: Period[] = ["development", "final"]
+
 export const isBoard: Check = (v) => {
   if (!has("label", "currencies", "limits", "target")(v)) return false
   const b = v as BoardFile
   return (
     Array.isArray(b.currencies) &&
-    isPeriodFile(b.development, b.currencies.length) &&
-    isPeriodFile(b.final, b.currencies.length)
+    PERIODS.some((p) => p in b) &&
+    PERIODS.every((p) => !(p in b) || isPeriodFile(b[p], b.currencies.length))
   )
 }
 
-export const loadBoard = () => once<BoardFile>("lab/board.json", isBoard)
+/** One file for each period. The view shows one at a time. */
+export const loadBoard = (period: Period) =>
+  once<BoardFile>(
+    `lab/board/${period}.json`,
+    (v) => isBoard(v) && period in (v as BoardFile)
+  )
 
 export interface Order {
   currency: string

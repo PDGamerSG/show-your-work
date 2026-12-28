@@ -1,5 +1,6 @@
 import { ArrowRightIcon } from "lucide-react"
 import { CHAPTERS, type Chapter } from "@/lib/chapters"
+import { iconOf } from "@/lib/icons"
 
 /** Six bars. One is real. */
 export function Logo() {
@@ -26,16 +27,20 @@ export function Contents({ open }: { open: Chapter }) {
   return (
     <nav aria-label="Sections" className="mb-5 lg:hidden">
       <ul className="flex gap-2 max-sm:-mx-4 max-sm:[scrollbar-width:none] max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 sm:flex-wrap">
-        {open.sections.map(([id, name]) => (
-          <li key={id}>
-            <a
-              href={`#${id}`}
-              className="flex min-h-10 items-center rounded-lg border border-border bg-panel px-3 text-base whitespace-nowrap text-muted-foreground no-underline! transition-colors hover:border-input hover:text-foreground"
-            >
-              {name}
-            </a>
-          </li>
-        ))}
+        {open.sections.map(([id, name]) => {
+          const Icon = iconOf(id)
+          return (
+            <li key={id}>
+              <a
+                href={`#${id}`}
+                className="flex min-h-10 items-center gap-2 rounded-lg border border-border bg-raised px-3 text-base font-medium whitespace-nowrap text-muted-foreground no-underline! transition-colors hover:border-input hover:text-foreground active:scale-[0.98]"
+              >
+                <Icon aria-hidden="true" className="size-4" />
+                {name}
+              </a>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/ibm-plex-sans";
+@import "./exchange/exchange.css";
 
 @custom-variant dark (&:is(.dark *));
 /* The tools of the dashboard stand beside a side menu, so they go to two columns (split)
@@ -149,6 +150,11 @@
     user-select: none;
     -webkit-user-select: none;
   }
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
   summary {
     list-style: none;
   }
@@ -243,6 +249,35 @@
   }
   [data-slot="chart"] .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);
+  }
+  .loader {
+    animation: loader-in 200ms 140ms ease-out both;
+  }
+  .loader-bar {
+    animation: loader-bar 1s ease-in-out infinite both;
+  }
+  @keyframes loader-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes loader-bar {
+    0%,
+    60%,
+    100% {
+      transform: scaleY(0.45);
+      opacity: 0.35;
+    }
+    30% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loader-bar {
+      animation: none;
+      opacity: 0.7;
+    }
   }
   .marker {
     background: var(--highlight);

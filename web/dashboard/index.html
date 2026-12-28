@@ -15,9 +15,72 @@
       content="Walk through 22 years of the system day by day, search every trade, build your own rules and test a shock. Past data only. Not advice."
     />
     <title>Dashboard · TradeMaster</title>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2"
+    />
+    <script vite-ignore src="../early.js" async></script>
+    <link rel="preload" as="fetch" crossorigin href="../data/index.json" />
+    <style>
+      body {
+        margin: 0;
+        background: #0b0d11;
+      }
+      .start {
+        display: flex;
+        min-height: 100vh;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .start i {
+        width: 4px;
+        height: 28px;
+        border-radius: 9px;
+        background: #eef0f4;
+        animation: start 1s ease-in-out infinite both;
+      }
+      .start i:nth-child(2) {
+        animation-delay: 0.11s;
+      }
+      .start i:nth-child(3) {
+        animation-delay: 0.22s;
+      }
+      .start i:nth-child(4) {
+        animation-delay: 0.33s;
+      }
+      .start i:nth-child(5) {
+        animation-delay: 0.44s;
+      }
+      @keyframes start {
+        0%,
+        60%,
+        100% {
+          transform: scaleY(0.4);
+          opacity: 0.35;
+        }
+        30% {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .start i {
+          animation: none;
+          opacity: 0.7;
+        }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="start" role="status" aria-label="Loading">
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </div>
     <noscript>This page needs JavaScript to read its data files.</noscript>
     <script type="module" src="/src/dashboard/main.tsx"></script>
   </body>

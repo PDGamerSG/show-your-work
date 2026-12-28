@@ -15,7 +15,7 @@ export function readRoute(hash: string): {
   const asked = params.get("period") as Period
   params.delete("period")
   return {
-    view: VIEWS.find((v) => v.id === path) ?? VIEWS[0],
+    view: VIEWS.find((v) => v.id === path.split("/")[0]) ?? VIEWS[0],
     period: PERIODS.includes(asked) ? asked : "final",
     params,
   }

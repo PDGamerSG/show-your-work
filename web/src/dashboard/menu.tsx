@@ -1,44 +1,14 @@
 import { useEffect, useRef, type ReactNode } from "react"
-import {
-  ArrowLeftRightIcon,
-  BookOpenIcon,
-  ChartLineIcon,
-  FlaskConicalIcon,
-  LayersIcon,
-  LayoutDashboardIcon,
-  ListChecksIcon,
-  PlayIcon,
-  ReceiptTextIcon,
-  ScanSearchIcon,
-  ShieldAlertIcon,
-  SlidersHorizontalIcon,
-  SquareStackIcon,
-  VoteIcon,
-  ZapIcon,
-  type LucideIcon,
-} from "lucide-react"
+import { PlayIcon, type LucideIcon } from "lucide-react"
 import { Logo } from "@/components/contents"
 import { CHAPTERS, TOUR, type Chapter } from "@/lib/chapters"
+import { iconOf } from "@/lib/icons"
 import type { Period } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { hrefOf } from "./route"
 import { useReading } from "./use-reading"
 import { VIEWS, type View } from "./views"
-
-const ICONS: Record<string, LucideIcon> = {
-  overview: LayoutDashboardIcon,
-  trades: ReceiptTextIcon,
-  builder: SlidersHorizontalIcon,
-  shock: ZapIcon,
-  mix: LayersIcon,
-  five: VoteIcon,
-  decisions: ListChecksIcon,
-  result: ChartLineIcon,
-  risks: ShieldAlertIcon,
-  checks: ScanSearchIcon,
-  lab: FlaskConicalIcon,
-  book: BookOpenIcon,
-}
+import { warm } from "./warm"
 
 export function Brand() {
   return (
@@ -57,17 +27,22 @@ function Item({
   href,
   icon: Icon,
   current = false,
+  onNear,
   children,
 }: {
   href: string
   icon: LucideIcon
   current?: boolean
+  /** The pointer or the keyboard is on it, so a click may follow. */
+  onNear?: () => void
   children: ReactNode
 }) {
   return (
     <a
       href={href}
       data-slot="menu-item"
+      onPointerEnter={onNear}
+      onFocus={onNear}
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-base font-medium transition-colors active:bg-raised sm:max-lg:h-12 sm:max-lg:flex-col sm:max-lg:justify-center sm:max-lg:gap-0.5 sm:max-lg:px-0 sm:max-lg:text-[0.6875rem] sm:max-lg:leading-4 lg:pointer-fine:h-9 sm:max-lg:[@media(height<54rem)]:h-11 lg:pointer-fine:[@media(height<58rem)]:h-8",
@@ -142,49 +117,60 @@ export function Menu({
           {VIEWS.map((v) => (
             <li key={v.id}>
               <Item
-                href={hrefOf(v.id, period)}
-                icon={ICONS[v.id] ?? SquareStackIcon}
+                href={v.id === "exchange" ? "#/exchange" : hrefOf(v.id, period)}
+                onNear={() => void warm(v.id, period)}
+                icon={iconOf(v.id)}
                 current={v === view}
               >
-                {v.name}
+                {v.id === "exchange" ? (
+                  <Name first="Practice" last="exchange" />
+                ) : (
+                  v.name
+                )}
               </Item>
             </li>
           ))}
-          <li>
-            <Item href="../exchange/" icon={ArrowLeftRightIcon}>
-              <Name first="Practice" last="exchange" />
-            </Item>
-          </li>
         </Group>
         <Group title="The test">
           {CHAPTERS.map((c) => (
             <li key={c.id}>
               <Item
                 href={`#${c.id}`}
-                icon={ICONS[c.id]}
+                onNear={() => void warm(c.id, period)}
+                icon={iconOf(c.id)}
                 current={c === chapter}
               >
                 {c.name}
               </Item>
               {c === chapter && c.sections.length > 1 && (
-                <ul className="my-1 ml-4.75 border-l border-border sm:max-lg:hidden">
-                  {c.sections.map(([id, name]) => (
-                    <li key={id}>
-                      <a
-                        href={`#${id}`}
-                        data-slot="menu-section"
-                        aria-current={id === reading ? "location" : undefined}
-                        className={cn(
-                          "-ml-px flex min-h-7.5 items-center border-l pl-4.5 text-sm transition-colors max-lg:min-h-10 pointer-coarse:min-h-10 lg:pointer-fine:[@media(height<58rem)]:min-h-7",
-                          id === reading
-                            ? "border-foreground text-foreground"
-                            : "border-transparent text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        {name}
-                      </a>
-                    </li>
-                  ))}
+                <ul className="my-1 grid gap-0.5 pl-4 sm:max-lg:hidden">
+                  {c.sections.map(([id, name]) => {
+                    const Icon = iconOf(id)
+                    return (
+                      <li key={id}>
+                        <a
+                          href={`#${id}`}
+                          data-slot="menu-section"
+                          aria-current={id === reading ? "location" : undefined}
+                          className={cn(
+                            "flex min-h-8 items-center gap-2 rounded-lg px-2.5 text-sm font-medium transition-colors active:bg-raised max-lg:min-h-10 pointer-coarse:min-h-10 lg:pointer-fine:[@media(height<58rem)]:min-h-7",
+                            id === reading
+                              ? "bg-series/14 text-foreground"
+                              : "text-muted-foreground hover:bg-raised/60 hover:text-foreground"
+                          )}
+                        >
+                          <Icon
+                            aria-hidden="true"
+                            className={cn(
+                              "size-4 shrink-0",
+                              id === reading && "text-series"
+                            )}
+                          />
+                          {name}
+                        </a>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </li>

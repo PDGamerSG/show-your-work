@@ -439,10 +439,31 @@ const isYourTrade: Check = (v) => {
 export const dataUrl = (path: string) =>
   `${document.documentElement.dataset.root ?? import.meta.env.BASE_URL}data/${path}`
 
+declare global {
+  interface Window {
+    /** Filled by public/early.js, before this script runs. */
+    earlyFiles?: Record<string, Promise<Response>>
+  }
+}
+
+/** Files asked for before a part of the page needs them. */
+const early = new Map<string, Promise<Response>>()
+
+/** Fetch a file ahead of the click that needs it. A failure is left for the real read to report. */
+export function fetchEarly(path: string) {
+  if (kept.has(path) || early.has(path) || window.earlyFiles?.[path]) return
+  const answer = fetch(dataUrl(path), { priority: "low" })
+  early.set(path, answer)
+  answer.catch(() => early.delete(path))
+}
+
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
   try {
-    response = await fetch(dataUrl(path))
+    const ahead = early.get(path) ?? window.earlyFiles?.[path]
+    early.delete(path)
+    delete window.earlyFiles?.[path]
+    response = await (ahead ?? fetch(dataUrl(path)))
   } catch {
     throw new DataError(
       "network",
@@ -493,8 +514,13 @@ export function once<T>(path: string, check: Check): Promise<T> {
   return promise
 }
 
+/** What useData has already shown. A part that opens again is drawn at once, with no loader. */
+export const settled = new Map<string, unknown>()
+
 export function forgetAll() {
   kept.clear()
+  early.clear()
+  settled.clear()
 }
 
 export const load = {

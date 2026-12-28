@@ -8,6 +8,8 @@ import {
   formatTime,
 } from "@/exchange/lib/format"
 import { baseOf } from "@/exchange/lib/market"
+import { currentMode, TRADING } from "@/exchange/lib/modes"
+import { Pressable } from "./pressable"
 import { Skeleton } from "./skeleton"
 import { useOrderForm } from "./order-form"
 
@@ -16,6 +18,7 @@ const MAX_TRADES = 60
 export function Trades({ market }: { market: string }) {
   const [trades, setTrades] = useState<Trade[]>()
   const { fillFromBook } = useOrderForm()
+  const pick = TRADING[currentMode()] ? fillFromBook : null
 
   useEffect(() => {
     const prices = pricesOf()
@@ -48,7 +51,7 @@ export function Trades({ market }: { market: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-none items-center px-3 py-1.5 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+      <div className="flex flex-none items-center px-3 py-1.5 text-xs text-muted-foreground">
         <span className="flex-1 text-left">Price</span>
         <span className="flex-1 text-right">Size ({baseOf(market)})</span>
         <span className="flex-1 text-right">Time</span>
@@ -73,7 +76,7 @@ export function Trades({ market }: { market: string }) {
             trade={t}
             fresh={index === 0}
             sizeDecimals={sizeScale}
-            onSelect={fillFromBook}
+            onSelect={pick}
           />
         ))}
       </div>
@@ -90,16 +93,15 @@ function TradeRow({
   trade: Trade
   fresh: boolean
   sizeDecimals: number
-  onSelect: (price: string) => void
+  onSelect: ((price: string) => void) | null
 }) {
   // isBuyerMaker means the aggressor sold into a resting bid, so paint it red.
   const sold = trade.isBuyerMaker
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(trade.price)}
-      title="Fill this price into the order form"
-      className={`flex w-full items-center px-3 py-[3px] transition-colors duration-150 hover:bg-foreground/[0.06] ${fresh ? (sold ? "flash-down" : "flash-up") : ""}`}
+    <Pressable
+      onPress={onSelect && (() => onSelect(trade.price))}
+      title={`Use ${formatPrice(trade.price)} in your order`}
+      className={`flex w-full items-center px-3 py-[3px] ${fresh ? (sold ? "flash-down" : "flash-up") : ""}`}
     >
       <span
         className={`flex-1 text-left font-mono text-xs tabular-nums ${sold ? "text-down" : "text-up"}`}
@@ -112,6 +114,6 @@ function TradeRow({
       <span className="flex-1 text-right font-mono text-xs text-muted-foreground tabular-nums">
         {formatTime(trade.timestamp)}
       </span>
-    </button>
+    </Pressable>
   )
 }

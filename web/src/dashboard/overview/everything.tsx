@@ -198,22 +198,24 @@ export function Everything({ period }: { period: Period }) {
           className="split:col-span-3"
         >
           <ul className="grid gap-x-8 gap-y-2 sm:grid-cols-2 split:grid-cols-5">
-            {VIEWS.filter((v) => v.id !== "overview").map((v) => (
-              <li key={v.id}>
-                <a
-                  href={hrefOf(v.id, period)}
-                  className="font-medium pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center"
-                >
-                  {v.name}
-                </a>
-                <p className="text-sm leading-5 text-muted-foreground">
-                  {v.what}
-                </p>
-              </li>
-            ))}
+            {VIEWS.filter((v) => !["overview", "exchange"].includes(v.id)).map(
+              (v) => (
+                <li key={v.id}>
+                  <a
+                    href={hrefOf(v.id, period)}
+                    className="font-medium pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center"
+                  >
+                    {v.name}
+                  </a>
+                  <p className="text-sm leading-5 text-muted-foreground">
+                    {v.what}
+                  </p>
+                </li>
+              )
+            )}
             <li>
               <a
-                href="../exchange/"
+                href="#/exchange"
                 className="font-medium pointer-coarse:inline-flex pointer-coarse:min-h-10 pointer-coarse:items-center"
               >
                 Practice exchange

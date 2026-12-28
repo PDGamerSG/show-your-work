@@ -52,7 +52,7 @@ export function decisionLink(
   const day = past.dates[row]
   if (past.no_decision.includes(day)) return null
   const period = day <= past.no_decision[0] ? "development" : "final"
-  return `../dashboard/#day=${day}-${currency}&period=${period}`
+  return `#day=${day}-${currency}&period=${period}`
 }
 
 /** Five figures that count, so a yen and a pound are equally exact. */

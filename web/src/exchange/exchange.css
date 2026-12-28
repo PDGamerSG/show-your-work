@@ -1,81 +1,8 @@
-@import "tailwindcss";
-@import "@fontsource-variable/ibm-plex-sans";
-
+/* What only the practice exchange needs. Its colours are the site's own. */
 @theme inline {
-  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
-  --font-mono: var(--font-sans);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-elevated: var(--elevated);
-  --color-raised: var(--elevated);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
+  --color-elevated: var(--raised);
   --color-up: var(--for);
   --color-down: var(--against);
-  --color-pen: var(--pen);
-  --color-primary: var(--foreground);
-  --color-primary-foreground: var(--background);
-}
-
-/* The same colours as the rest of the site. Green and red are for prices and sides only.
-   Magenta (--pen) marks what is the visitor's own, or fake. */
-:root {
-  color-scheme: dark;
-  --background: #0b0d11;
-  --foreground: #eef0f4;
-  --card: #12151b;
-  --elevated: #1b2029;
-  --muted: #1b2029;
-  --muted-foreground: #98a1b0;
-  --border: #242a34;
-  --ring: #6c9cff;
-  --for: #2fc58d;
-  --against: #f8657a;
-  --pen: #f283cf;
-}
-:root.light {
-  color-scheme: light;
-  --background: #f3f5f8;
-  --foreground: #14171d;
-  --card: #ffffff;
-  --elevated: #ffffff;
-  --muted: #e6e9ee;
-  --muted-foreground: #555e6d;
-  --border: #d3d8e0;
-  --ring: #2f62d8;
-  --for: #08734c;
-  --against: #bd2740;
-  --pen: #a3126b;
-}
-
-@layer base {
-  * {
-    border-color: var(--border);
-  }
-  html {
-    -webkit-text-size-adjust: 100%;
-  }
-  body {
-    @apply bg-background font-sans text-foreground antialiased;
-    font-variant-numeric: tabular-nums;
-    -webkit-tap-highlight-color: transparent;
-  }
-  button,
-  a,
-  select {
-    touch-action: manipulation;
-  }
-  button:not(:disabled),
-  select {
-    cursor: pointer;
-  }
-  :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 .market-cell {
@@ -183,11 +110,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  :is(.flash-up, .flash-down, .animate-rise, .animate-fade, .skeleton::after) {
+    animation: none;
   }
 }

@@ -31,18 +31,18 @@ export function Sheet({
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col justify-end lg:hidden">
+    <div className="fixed inset-0 z-[60] flex flex-col justify-end min-[1180px]:hidden">
       <div
-        className="animate-fade absolute inset-0 bg-background/70 backdrop-blur-sm"
+        className="absolute inset-0 animate-fade bg-background/70 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="animate-rise bg-elevated thin-scrollbar relative max-h-[88dvh] overflow-y-auto rounded-t-2xl border-t border-border pb-[env(safe-area-inset-bottom)] shadow-2xl"
+        className="relative max-h-[88dvh] animate-rise thin-scrollbar overflow-y-auto rounded-t-2xl border-t border-border bg-elevated pb-[env(safe-area-inset-bottom)] shadow-2xl"
       >
-        <div className="bg-elevated sticky top-0 z-10 flex items-center justify-between border-b border-border px-4 py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-elevated px-4 py-3">
           <p className="text-sm font-semibold">{title}</p>
           <button
             type="button"

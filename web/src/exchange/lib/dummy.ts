@@ -290,15 +290,17 @@ const known = (symbol: string) => {
   return symbol
 }
 
+export const dummyMarket = (symbol: string): Market => ({
+  symbol: known(symbol),
+  base: baseOf(symbol),
+  quote: "USD",
+  priceDigits: CURRENCIES[baseOf(symbol)].digits,
+  sizeDigits: 0,
+})
+
 export const dummy: Prices = {
   getTickers: async () => SYMBOLS.map(ticker),
-  getMarket: async (symbol): Promise<Market> => ({
-    symbol: known(symbol),
-    base: baseOf(symbol),
-    quote: "USD",
-    priceDigits: CURRENCIES[baseOf(symbol)].digits,
-    sizeDigits: 0,
-  }),
+  getMarket: async (symbol) => dummyMarket(symbol),
   getDepth: async (symbol) => feed.snapshot(known(symbol)),
   getTrades: async (symbol) => {
     const now = Math.floor(Date.now() / TRADE_EVERY)

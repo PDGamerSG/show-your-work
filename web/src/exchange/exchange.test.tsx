@@ -132,6 +132,7 @@ it("never sends anything but requests to listen", async () => {
 
 it("marks a waiting order, fills it when the real price arrives, and frees the rest", async () => {
   await open()
+  press("Limit")
   type("Price", "58.50")
   type("Amount", "2")
   press("Buy fake SOL")
@@ -195,6 +196,7 @@ it("says so when there are no prices, and can try again", async () => {
 
 it("starts again with a clean account and an empty line", async () => {
   await open()
+  press("Limit")
   type("Price", "50")
   type("Amount", "2")
   press("Buy fake SOL")

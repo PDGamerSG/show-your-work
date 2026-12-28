@@ -8,13 +8,17 @@ import {
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import text from "../../../public/data/lab/shock.json?raw"
+import practiceHalf from "../../../public/data/lab/shock/development.json?raw"
+import finalHalf from "../../../public/data/lab/shock/final.json?raw"
+import { joined } from "../joined"
 import { forgetAll } from "@/lib/data"
 import { date, signedMoney, signedPercent } from "@/lib/format"
 import type { Period } from "@/lib/types"
 import type { ShockFile } from "../shock/data"
 import { after, unpack } from "../shock/sums"
 import View from "./shock"
+
+const text = joined(practiceHalf, finalHalf)
 
 const file: ShockFile = JSON.parse(text)
 const days = unpack(file, "final")

@@ -21,7 +21,7 @@ const SECTIONS: { id: Section; name: string; about: string; href: string }[] = [
 export const ModeSwitch = ({ open }: { open: Section }) => (
   <nav
     aria-label="Which prices"
-    className="grid grid-cols-3 gap-1 rounded-xl bg-foreground/5 p-1"
+    className="grid grid-cols-3 gap-1 rounded-xl bg-foreground/5 p-1 max-sm:w-full"
   >
     {SECTIONS.map(({ id, name, about, href }) => (
       <Link

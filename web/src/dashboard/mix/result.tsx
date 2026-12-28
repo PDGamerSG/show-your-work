@@ -14,6 +14,8 @@ import { niceTicks, yearTicks } from "@/lib/results"
 import type { Period } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import type { Numbers } from "./data"
+import { noUprightLines } from "../grid"
+import { Later } from "../later"
 
 export interface Run {
   id: "pick" | "ours" | "equal"
@@ -187,73 +189,77 @@ const BalanceChart = memo(function BalanceChart({
     ...Object.fromEntries(runs.map((run) => [run.id, run.balance[i] - 1])),
   }))
   return (
-    <ChartContainer
-      config={{}}
-      role="group"
-      aria-label={`Line chart of the gain or loss since the start, ${PERIOD_NAMES[period]}. The table above gives the numbers.`}
-      className="absolute inset-0 aspect-auto h-full w-full text-sm"
-    >
-      <LineChart
-        accessibilityLayer={false}
-        data={rows}
-        margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+    <Later what="the balance chart" className="absolute inset-0 h-full">
+      <ChartContainer
+        config={{}}
+        role="group"
+        aria-label={`Line chart of the gain or loss since the start, ${PERIOD_NAMES[period]}. The table above gives the numbers.`}
+        className="absolute inset-0 aspect-auto h-full w-full text-sm"
       >
-        <CartesianGrid vertical={false} stroke="var(--grid)" />
-        <XAxis
-          dataKey="day"
-          type="number"
-          domain={["dataMin", "dataMax"]}
-          ticks={yearTicks(dates).map(time)}
-          tickFormatter={(ms: number) => String(new Date(ms).getUTCFullYear())}
-          axisLine={{ stroke: "var(--rule)" }}
-          interval="preserveStart"
-          {...axis}
-        />
-        <YAxis
-          domain={[ticks[0], ticks[ticks.length - 1]]}
-          ticks={ticks}
-          width={48}
-          interval={0}
-          tickFormatter={(v: number) => signedPercent(v, 0)}
-          axisLine={false}
-          {...axis}
-        />
-        <ReferenceLine y={0} stroke="var(--pencil)" />
-        <ChartTooltip
-          isAnimationActive={false}
-          cursor={{ stroke: "var(--pencil)" }}
-          content={({ active, payload, label }) =>
-            active && payload?.length ? (
-              <div className="rounded-lg border border-input bg-popover px-3 py-2 text-sm leading-5 text-foreground">
-                <p className="font-semibold">
-                  {date(new Date(Number(label)).toISOString().slice(0, 10))}
-                </p>
-                {runs.map((run) => (
-                  <p key={run.id} className="flex items-center gap-2">
-                    <LineMark id={run.id} />
-                    <span className="grow pr-4">{run.name}</span>
-                    {signedPercent(
-                      (payload[0].payload as Record<string, number>)[run.id]
-                    )}
-                  </p>
-                ))}
-              </div>
-            ) : null
-          }
-        />
-        {(["ours", "equal", "pick"] as const).map((id) => (
-          <Line
-            key={id}
-            dataKey={id}
-            type="linear"
-            {...LINES[id]}
-            dot={false}
-            activeDot={{ r: 3 }}
-            isAnimationActive={false}
+        <LineChart
+          accessibilityLayer={false}
+          data={rows}
+          margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+        >
+          <CartesianGrid {...noUprightLines} stroke="var(--grid)" />
+          <XAxis
+            interval={0}
+            dataKey="day"
+            type="number"
+            domain={["dataMin", "dataMax"]}
+            ticks={yearTicks(dates).map(time)}
+            tickFormatter={(ms: number) =>
+              String(new Date(ms).getUTCFullYear())
+            }
+            axisLine={{ stroke: "var(--rule)" }}
+            {...axis}
           />
-        ))}
-      </LineChart>
-    </ChartContainer>
+          <YAxis
+            domain={[ticks[0], ticks[ticks.length - 1]]}
+            ticks={ticks}
+            width={48}
+            interval={0}
+            tickFormatter={(v: number) => signedPercent(v, 0)}
+            axisLine={false}
+            {...axis}
+          />
+          <ReferenceLine y={0} stroke="var(--pencil)" />
+          <ChartTooltip
+            isAnimationActive={false}
+            cursor={{ stroke: "var(--pencil)" }}
+            content={({ active, payload, label }) =>
+              active && payload?.length ? (
+                <div className="rounded-lg border border-input bg-popover px-3 py-2 text-sm leading-5 text-foreground">
+                  <p className="font-semibold">
+                    {date(new Date(Number(label)).toISOString().slice(0, 10))}
+                  </p>
+                  {runs.map((run) => (
+                    <p key={run.id} className="flex items-center gap-2">
+                      <LineMark id={run.id} />
+                      <span className="grow pr-4">{run.name}</span>
+                      {signedPercent(
+                        (payload[0].payload as Record<string, number>)[run.id]
+                      )}
+                    </p>
+                  ))}
+                </div>
+              ) : null
+            }
+          />
+          {(["ours", "equal", "pick"] as const).map((id) => (
+            <Line
+              key={id}
+              dataKey={id}
+              type="linear"
+              {...LINES[id]}
+              dot={false}
+              activeDot={{ r: 3 }}
+              isAnimationActive={false}
+            />
+          ))}
+        </LineChart>
+      </ChartContainer>
+    </Later>
   )
 })
 

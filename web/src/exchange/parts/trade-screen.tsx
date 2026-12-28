@@ -1,0 +1,187 @@
+import { useEffect, useState } from "react"
+import { baseOf } from "@/exchange/lib/market"
+import { Session } from "@/exchange/lib/session"
+import { useMediaQuery } from "@/exchange/lib/use-media-query"
+import { SessionContext, useSession } from "@/exchange/lib/use-session"
+import { Account } from "./account"
+import { ChartPanel } from "./chart-panel"
+import { Depth } from "./depth"
+import { MarketBar } from "./market-bar"
+import { OrderFormProvider, useOrderForm, type Side } from "./order-form"
+import { Panel } from "./panel"
+import { Sheet } from "./sheet"
+import { Tabs } from "./tabs"
+import { Ticket } from "./ticket"
+import { Trades } from "./trades"
+
+/** `symbol` never changes in here: the page gives a new market a new screen. */
+export function TradeScreen({ symbol }: { symbol: string }) {
+  const [session] = useState(() => new Session(symbol))
+  useEffect(() => session.open(), [session])
+  return (
+    <SessionContext value={session}>
+      <OrderFormProvider>
+        <Screen symbol={symbol} />
+      </OrderFormProvider>
+    </SessionContext>
+  )
+}
+
+const BOOKS = [
+  { value: "fake", label: "Fake book" },
+  { value: "real", label: "Real book" },
+  { value: "trades", label: "Real trades" },
+] as const
+const PHONE = [
+  { value: "chart", label: "Chart" },
+  ...BOOKS,
+  { value: "account", label: "You" },
+] as const
+
+function Screen({ symbol }: { symbol: string }) {
+  const wide = useMediaQuery("(min-width: 768px)")
+  const ticketBeside = useMediaQuery("(min-width: 1024px)")
+  const bothBooks = useMediaQuery("(min-width: 1360px)")
+  return (
+    <main
+      id="main"
+      className="flex h-[calc(100dvh-5.5rem)] min-h-[34rem] flex-col gap-3 overflow-hidden p-3 max-sm:h-[calc(100dvh-6.5rem)] lg:flex-row"
+    >
+      <h1 className="sr-only">Trade fake {baseOf(symbol)} at real prices</h1>
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+        <MarketBar market={symbol} />
+        {wide ? (
+          <div className="flex min-h-0 flex-1 gap-3">
+            <div className="flex min-w-0 flex-1 flex-col gap-3">
+              <ChartPanel market={symbol} className="min-h-0 flex-1" />
+              <Account className="h-56 flex-none" />
+            </div>
+            {bothBooks ? (
+              <>
+                <Panel
+                  label="Fake book, with your orders"
+                  className="w-[270px] flex-none"
+                >
+                  <Depth which="fake" />
+                </Panel>
+                <Books symbol={symbol} options={BOOKS.slice(1)} />
+              </>
+            ) : (
+              <Books symbol={symbol} options={BOOKS} />
+            )}
+          </div>
+        ) : (
+          <Phone symbol={symbol} />
+        )}
+      </div>
+      {ticketBeside ? (
+        <Panel className="w-[300px] flex-none">
+          <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto">
+            <Ticket />
+          </div>
+        </Panel>
+      ) : (
+        <TicketSheet symbol={symbol} />
+      )}
+    </main>
+  )
+}
+
+type Book = (typeof BOOKS)[number]
+
+function Books({
+  symbol,
+  options,
+}: {
+  symbol: string
+  options: readonly Book[]
+}) {
+  const [tab, setTab] = useState(options[0].value)
+  const open = options.some((o) => o.value === tab) ? tab : options[0].value
+  return (
+    <Panel
+      className="w-[270px] flex-none"
+      header={
+        <Tabs
+          className="w-full"
+          label="Which book"
+          options={options}
+          value={open}
+          onChange={setTab}
+        />
+      }
+    >
+      {open === "trades" ? (
+        <Trades market={symbol} />
+      ) : (
+        <Depth key={open} which={open} />
+      )}
+    </Panel>
+  )
+}
+
+function Phone({ symbol }: { symbol: string }) {
+  const [tab, setTab] = useState<(typeof PHONE)[number]["value"]>("chart")
+  const fill = "min-h-0 flex-1"
+  return (
+    <>
+      <Tabs
+        className="flex-none"
+        label="What to show"
+        options={PHONE}
+        value={tab}
+        onChange={setTab}
+      />
+      {tab === "chart" ? (
+        <ChartPanel market={symbol} className={fill} />
+      ) : tab === "account" ? (
+        <Account className={fill} />
+      ) : (
+        <Panel className={fill}>
+          {tab === "trades" ? (
+            <Trades market={symbol} />
+          ) : (
+            <Depth key={tab} which={tab} />
+          )}
+        </Panel>
+      )}
+    </>
+  )
+}
+
+/** Where there is no room beside the chart, the ticket slides up. */
+function TicketSheet({ symbol }: { symbol: string }) {
+  const { side, setSide } = useOrderForm()
+  const { market, fake } = useSession()
+  const [open, setOpen] = useState(false)
+  if (market && !fake) return null
+  const start = (next: Side) => () => {
+    setSide(next)
+    setOpen(true)
+  }
+  const big =
+    "h-12 rounded-xl text-base font-semibold text-background transition-opacity hover:opacity-90"
+  return (
+    <>
+      <div className="grid flex-none grid-cols-2 gap-2 pb-[env(safe-area-inset-bottom)]">
+        <button type="button" onClick={start("buy")} className={`${big} bg-up`}>
+          Buy fake {baseOf(symbol)}
+        </button>
+        <button
+          type="button"
+          onClick={start("sell")}
+          className={`${big} bg-down`}
+        >
+          Sell fake {baseOf(symbol)}
+        </button>
+      </div>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={side === "buy" ? "Buy" : "Sell"}
+      >
+        <Ticket />
+      </Sheet>
+    </>
+  )
+}

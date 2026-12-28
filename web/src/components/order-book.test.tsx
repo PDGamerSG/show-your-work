@@ -5,15 +5,52 @@ import {
   screen,
   within,
 } from "@testing-library/react"
-import { afterEach, beforeEach, expect, it } from "vitest"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { forgetAll } from "@/lib/data"
 import { OrderBook } from "./order-book"
 
-beforeEach(() => render(<OrderBook />))
-afterEach(cleanup)
+const FILES: Record<string, unknown> = {
+  "real_order.json": {
+    label: "After",
+    filled: "2021-04-14",
+    side: "SELL",
+    euros: 226155.96,
+    price: 1.1964,
+    dollars: 270572.99,
+    charge_bp: 2,
+    charge: 54.11,
+    largest_any: 274651.24,
+  },
+  "worse_fills.json": {
+    label: "After",
+    charged: 2.5,
+    traded: 142301463,
+    rows: [0.12, 0.1, 0.08, 0.05, 0.03, 0.01, -0.02].map((r, extra) => ({
+      extra,
+      total_return: r,
+    })),
+    gone_at: 6,
+  },
+}
+
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    async (url: string) =>
+      new Response(JSON.stringify(FILES[url.split("/").at(-1)!]))
+  )
+  Element.prototype.scrollIntoView = vi.fn()
+  render(<OrderBook period="final" />)
+})
+afterEach(() => {
+  cleanup()
+  forgetAll()
+  vi.unstubAllGlobals()
+})
 
 const press = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole("button", { name }))
-const happened = () => screen.getByRole("status").textContent
+const happened = () => document.querySelector("[data-story]")!.textContent
 const line = (name: string) =>
   within(screen.getByRole("list", { name }))
     .getAllByRole("listitem")
@@ -78,4 +115,25 @@ it("refuses a size or price that makes no sense", () => {
       .getByRole("button", { name: "Place my order" })
       .hasAttribute("disabled")
   ).toBe(true)
+})
+
+it("sends the real order into a fresh book, beside what the test charged", async () => {
+  press("Buy a lot")
+  press("Place my order")
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Send it into a fresh book" })
+  )
+  expect(happened()).toContain("You sell 3 to Cara at 1.1000.")
+  expect(line("Waiting to sell at 1.1001")).toEqual(["Ana 5", "Ben 10"])
+  expect(screen.getByText("$54.11")).toBeTruthy()
+  expect(screen.getByText("$12.30")).toBeTruthy()
+})
+
+it("says how much worse fills could get", async () => {
+  expect(
+    await screen.findByText(
+      "Final test: the profit is gone when every order is 6 worse."
+    )
+  ).toBeTruthy()
+  expect(screen.getByText("+1.0%")).toBeTruthy()
 })

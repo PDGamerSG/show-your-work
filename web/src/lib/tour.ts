@@ -6,6 +6,11 @@ export const STOPS = [
     note: "Read the reason for this decision.",
   },
   {
+    id: "factors",
+    target: "factors-title",
+    note: "See why we chose each factor, and how it did.",
+  },
+  {
     id: "lineup",
     target: "lineup-title",
     note: "Pick a curve to see if it beat luck.",

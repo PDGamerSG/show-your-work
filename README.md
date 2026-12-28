@@ -10,7 +10,7 @@ Once a day, five factors vote on nine currencies against the US dollar. The syst
 
 The project was called Show Your Work until 28 December 2026. The address, the `showwork` command and the files frozen before the final test keep the old name.
 
-Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.
+Built for Dumroo Hackathon 2026, Problem 1. The system and its test use past data only. No real money, not advice.
 
 ## The result
 
@@ -26,6 +26,8 @@ The final test ran once, on ten years we had kept locked.
 In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. Four trades were still open when the test ended. Closing them at the last price made $53,698, which is 43% of the profit. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
 
 **Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The same thing happened on 7 February 2019, up to 89.4%. The 75% limit applies to new positions. Exits are always allowed.
+
+**Second correction.** [Our promises](docs/PREREGISTRATION.md) say they were written "before any result was computed". That is true for this system only. Before we wrote the rules, a research agent tried another idea, trading dollar-yen inside the Tokyo day, on 2008 to 2017. It lost 1.4% and we dropped it. One of those years, 2017, is also in our final test. The file is frozen, so we correct it here.
 
 ## How one decision is made
 
@@ -69,7 +71,9 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Did the risk rules save you? | [Crashes and limits](https://showyourwork.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
 | Do the big loss limits work? | [Bigger bets](https://showyourwork.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://showyourwork.pallabdas.me/#money): price, interest and costs, for each factor |
-| Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one and see who you trade with |
+| Did it choose the right currencies? | [One bet or many](https://showyourwork.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
+| What if your prices were worse? | [Worse fills](https://showyourwork.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
+| Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one, or send one of our real orders, and see who you trade with |
 | Would a textbook rule do better? | [Textbook rules](https://showyourwork.pallabdas.me/#textbook)*: the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
 | Is there a better time to sell? | [When to sell](https://showyourwork.pallabdas.me/#selling)*: 13 other ways, none clearly better or worse than ours |
 | Do currencies have good months? | [Seasons and rate news](https://showyourwork.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
@@ -82,7 +86,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 ## Set up
 
 ```bash
-git clone https://github.com/PDGamerSG/show-your-work && cd show-your-work
+git clone https://github.com/PDGamerSG/trademaster && cd trademaster
 ```
 
 You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). No account, API key or internet is needed after this.
@@ -117,6 +121,7 @@ cd web && npm ci && npm run dev
 - [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
 - [The experiment register](docs/EXPERIMENTS.md): every test in the Lab, failures included
 - [Before any real money](docs/BEFORE_REAL_MONEY.md), and [how to read the results](docs/HOW_TO_READ_RESULTS.md)
+- [The practice exchange](docs/EXCHANGE.md): real crypto prices, fake money. A side room, not part of the test
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
 - [Data and sources](data/README.md)

@@ -36,6 +36,17 @@ Three choices a judge may ask about:
 
 Sources are in [the research note](research/order-book.md).
 
+## One real order
+
+The page can send one order from the backtest into the made-up book. On 14 April 2021 the system sold 226,156 euros, worth $270,573. That is its largest euro order in the final test.
+
+- **Our test charged $54.11:** 2 hundredths of a percent, at any size.
+- **The made-up book charges $12.30:** 0.45 hundredths of a percent, for this size, rounded up to 3 lots.
+
+This does not show that our charge is fair. We made the book up.
+
+Our test fills every order at one European Central Bank rate a day. Such a rate has no line and no size, so it cannot show that a larger order pays more. The bank [strongly discourages](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) trading on it. So the page also asks how much worse our fills could get. In the final test the profit is gone at 9 hundredths of a percent on every order, on top of the 2.5 we charge on average.
+
 ## How it is built
 
 | Part | What it holds | Why |
@@ -93,4 +104,4 @@ These numbers are for made-up orders in memory. They leave out the journal and a
 - A standby copy that takes over at once. After a crash we replay the journal, which takes time.
 - Moving a symbol's saved orders between workers. `exchange.py` decides who gets it, but nothing moves the files.
 - Protection against sending the same order twice. An id can be used again once its order is finished.
-- Real depth. [Our note on fills](research/fills.md) says what we found: $300,000, our largest order, is small beside the euro's best price in 2012.
+- Real depth. [Our note on fills](research/fills.md) says what we found: our largest order in the final test, $274,651, is small beside the euro's best price in 2012.

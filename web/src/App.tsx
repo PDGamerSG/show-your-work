@@ -145,7 +145,7 @@ function Book({ index }: { index: Index }) {
         <Ready />
       </>
     ),
-    book: <OrderBook />,
+    book: <OrderBook period={period} />,
   }
   return (
     <>

@@ -23,7 +23,7 @@ it("links to the repository and its three published documents", () => {
   const [code, ...files] = within(nav).getAllByRole(
     "link"
   ) as HTMLAnchorElement[]
-  expect(code.href).toBe("https://github.com/PDGamerSG/show-your-work")
+  expect(code.href).toBe("https://github.com/PDGamerSG/trademaster")
   expect(files).toHaveLength(3)
   expect(files.map((link) => link.textContent)).toEqual([
     expect.stringMatching(/ log$/),

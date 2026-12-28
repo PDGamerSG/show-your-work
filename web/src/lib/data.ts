@@ -3,6 +3,7 @@ import type {
   Backers,
   CallDay,
   CallPool,
+  Choosing,
   Classroom,
   Crash,
   CrashCase,
@@ -27,6 +28,7 @@ import type {
   Peeking,
   Period,
   SameMoney,
+  RealOrder,
   Receipt,
   Refused,
   RefusedRun,
@@ -36,6 +38,7 @@ import type {
   Tuning,
   Trade,
   Waiting,
+  WorseFills,
   Year,
   YourTrade,
 } from "./types"
@@ -307,13 +310,38 @@ const isEntries: Check = (v) => {
   )
 }
 
+const isChoosing: Check = (v) => {
+  if (!labelled(v) || !has("dollar", "choosing", "charges", "net")(v))
+    return false
+  const { dollar, choosing, hat } = v as Choosing
+  return (
+    [dollar, choosing].every(has("total", "low", "high")) &&
+    has("tries", "middle", "as_good")(hat)
+  )
+}
+
+const isWorseFills: Check = (v) =>
+  labelled(v) &&
+  has("charged", "gone_at")(v) &&
+  listOf(has("extra", "total_return"))((v as WorseFills).rows) &&
+  (v as WorseFills).rows.length > 1
+
+const isRealOrder = has(
+  "filled",
+  "side",
+  "euros",
+  "dollars",
+  "charge",
+  "charge_bp",
+  "largest_any"
+)
 const isSameMoney: Check = (v) =>
   labelled(v) &&
   listOf(has("name", "exposure", "total_return"))((v as SameMoney).rows)
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|entries|fire_drill|late|leaving_out|limits|peeking|receipt|refused|same_money|teams|tuning|waiting|your_trade)\.json$/
+  /(backers|calls|choosing|crashes|entries|fire_drill|late|leaving_out|limits|peeking|real_order|receipt|refused|same_money|teams|tuning|waiting|worse_fills|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -493,6 +521,11 @@ export const load = {
     ),
   fireDrill: (p: Period) =>
     once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
+  choosing: (p: Period) => once<Choosing>(`${p}/choosing.json`, isChoosing),
+  worseFills: (p: Period) =>
+    once<WorseFills>(`${p}/worse_fills.json`, isWorseFills),
+  realOrder: (p: Period) =>
+    once<RealOrder>(`${p}/real_order.json`, isRealOrder),
   sameMoney: (p: Period) =>
     once<SameMoney>(`${p}/same_money.json`, isSameMoney),
   refused: (p: Period) => once<Refused>(`${p}/refused.json`, isRefused),

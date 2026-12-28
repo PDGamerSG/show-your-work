@@ -1,7 +1,8 @@
-import { useId, useState, type FormEvent } from "react"
+import { useId, useRef, useState, type FormEvent } from "react"
+import { RealOrderBill, WorseFills } from "@/components/fills"
 import { actionColour, VoteShape } from "@/components/marks"
 import { Part, Section } from "@/components/section"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Field,
   FieldDescription,
@@ -41,13 +42,15 @@ import {
   VISITOR,
   type Form,
 } from "@/lib/order-book-lesson"
+import type { Period } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const GUIDE =
-  "https://github.com/PDGamerSG/show-your-work/blob/main/docs/ORDER_BOOK.md"
+  "https://github.com/PDGamerSG/trademaster/blob/main/docs/ORDER_BOOK.md"
 const LARGEST = 1000
 
-export function OrderBook() {
+export function OrderBook({ period }: { period: Period }) {
+  const top = useRef<HTMLDivElement>(null)
   // The commands are the whole truth. The book is worked out from them, so a step back is easy.
   const [commands, setCommands] = useState<Command[]>([])
   const [form, setForm] = useState<Form>(TRIES[0].form)
@@ -80,7 +83,10 @@ export function OrderBook() {
         trading has no single book either: banks match most of their customers’
         trades themselves.
       </p>
-      <div className="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]">
+      <div
+        ref={top}
+        className="mt-6 grid scroll-mt-24 gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:grid-rows-[auto_1fr]"
+      >
         <Ladder book={book} />
         <OrderForm
           form={form}
@@ -153,8 +159,46 @@ export function OrderBook() {
           <li>The order that was waiting sets the price.</li>
         </ol>
       </Part>
+      <Part title="What would our real order pay?">
+        <RealOrderBill
+          period={period}
+          book={book}
+          onSend={(side, size) => {
+            const sent: Form = { side, size, kind: "market", price: 11001 }
+            setForm(sent)
+            setAsk("")
+            setCommands([
+              {
+                ...sent,
+                type: "new",
+                id: "you-1",
+                owner: VISITOR,
+                price: null,
+              },
+            ])
+            top.current?.scrollIntoView()
+          }}
+        />
+      </Part>
       <Part title="A larger order pays a worse price">
         <Prices book={book} />
+      </Part>
+      <Part title="How much worse could our fills get?">
+        <WorseFills period={period} />
+      </Part>
+      <Part title="Try it with real prices">
+        <p className="max-w-[42rem]">
+          The practice exchange puts a real order book beside a fake one. You
+          trade in the fake one, with fake money. It shows crypto prices from
+          today, so it is not part of our test.
+        </p>
+        <a
+          href="exchange/"
+          data-slot="button"
+          className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
+        >
+          Open the practice exchange
+        </a>
       </Part>
       <Part title="What if millions of orders arrive?">
         <p className="max-w-[42rem]">
@@ -434,7 +478,11 @@ function PriceInput({
 function Story({ commands }: { commands: Command[] }) {
   if (commands.length === 0)
     return (
-      <p role="status" className="min-h-28 border-t border-foreground/30 pt-3">
+      <p
+        role="status"
+        data-story=""
+        className="min-h-28 border-t border-foreground/30 pt-3"
+      >
         Nothing has happened yet. Place an order to see who trades.
       </p>
     )
@@ -450,7 +498,11 @@ function Story({ commands }: { commands: Command[] }) {
   const mine = last.type === "new" && last.owner === VISITOR
   const bill = mine ? paid(happened, before) : null
   return (
-    <div role="status" className="min-h-28 border-t border-foreground/30 pt-3">
+    <div
+      role="status"
+      data-story=""
+      className="min-h-28 border-t border-foreground/30 pt-3"
+    >
       <p className="text-muted-foreground">
         Step {commands.length}.{" "}
         {mine
@@ -486,9 +538,8 @@ function Prices({ book }: { book: Book }) {
   return (
     <div className="max-w-2xl">
       <p>
-        The largest order in our test is about $300,000, close to size 3 here.
-        Our test charges 2 to 5 hundredths of a percent for each order, and
-        twice that before 2010.
+        Our test charges 2 to 5 hundredths of a percent for each order, however
+        large it is. Before 2010 it charges twice that.
       </p>
       <Table className="mt-3">
         <TableCaption>

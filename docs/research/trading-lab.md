@@ -52,4 +52,4 @@ We ran ten web searches for this round. *Checked*: we opened the page. *Second h
 
 ## What people build at trading hackathons in 2026
 
-From search summaries, so second hand. Entries at [lablab.ai](https://lablab.ai/ai-articles/lablab-hackathon-success-stories-part-2) and on GitHub often share four parts: a risk check with the last word, a written reason for each decision, a list of refused trades, and pretend trading on live prices. We had the first three. The fourth is outside the brief.
+From search summaries, so second hand. Entries at [lablab.ai](https://lablab.ai/ai-articles/lablab-hackathon-success-stories-part-2) and on GitHub often share four parts: a risk check with the last word, a written reason for each decision, a list of refused trades, and pretend trading on live prices. We had the first three. The fourth is outside the brief for the system itself. The [practice exchange](../EXCHANGE.md), a side room of the page, lets a visitor try it with made-up money.

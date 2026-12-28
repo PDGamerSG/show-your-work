@@ -9,6 +9,7 @@ services:
       - key: NODE_VERSION
         value: "22"
     domains:
+      - trademaster.pallabdas.me
       - showyourwork.pallabdas.me
       - dataheads.pallabdas.me
     headers:

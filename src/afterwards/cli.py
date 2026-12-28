@@ -13,6 +13,9 @@ from pathlib import Path
 from afterwards import LABEL, tuning
 from afterwards.backing import backers
 from afterwards.calls import calls
+from afterwards.crashes import crashes
+from afterwards.late import late
+from afterwards.limits import limits
 from afterwards.whatif import try_changes
 from showwork.export import WEB_DATA, write_json
 from showwork.freeze import check
@@ -25,6 +28,9 @@ PERIODS = ("development", "final")
 FILES: dict[str, Callable[[Replay, dict], object]] = {
     "backers": backers,
     "calls": calls,
+    "crashes": crashes,
+    "limits": limits,
+    "late": late,
 }
 
 # The same for a file that covers both periods. Its function reads the raw data itself.

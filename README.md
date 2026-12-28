@@ -17,6 +17,11 @@ The final test ran once, on ten years we had kept locked.
 
 In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. [Full report](reports/final.md) · [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
 
+**Correction to the [report](reports/final.md), looked at after the result.**
+On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%.
+Price changes alone would have left it below 75%.
+The 75% limit applies to new positions. Exits are always allowed.
+
 Live page: https://showyourwork.pallabdas.me
 
 Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.

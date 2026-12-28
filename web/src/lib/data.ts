@@ -1,16 +1,23 @@
-import { AHEAD } from "./day"
+import { AHEAD, CURRENCY_NAMES } from "./day"
 import type {
   Backers,
   CallDay,
   CallPool,
   Classroom,
+  Crash,
+  CrashCase,
+  Crashes,
   Days,
+  Delay,
   Dollar,
   Drill,
   Envelope,
   Equity,
   Factor,
   Index,
+  Late,
+  Limit,
+  Limits,
   Lineup,
   Money,
   Month,
@@ -128,6 +135,88 @@ const isTrade: Check = (value) => {
   )
 }
 
+const isDate = (v: unknown) =>
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)
+const isWeights: Check = (v) =>
+  isObject(v) &&
+  Object.entries(v as object).every(
+    ([code, value]) =>
+      Object.hasOwn(CURRENCY_NAMES, code) && Number.isFinite(value)
+  )
+
+const isCase: Check = (v) => {
+  if (!isObject(v)) return false
+  const c = v as CrashCase
+  return (
+    isWeights(c.held) &&
+    isWeights(c.worst_positions) &&
+    isDate(c.worst_date) &&
+    Number.isInteger(c.days) &&
+    c.days > 0 &&
+    [c.actual, c.middle, c.worst, c.over].every(Number.isFinite) &&
+    c.over >= 0 &&
+    c.over <= 1
+  )
+}
+
+const isCrash: Check = (v) => {
+  if (!isObject(v)) return false
+  const e = v as Crash
+  return (
+    typeof e.name === "string" &&
+    typeof e.currency === "string" &&
+    (e.period === "final" || e.period === "development") &&
+    isDate(e.start) &&
+    isDate(e.end) &&
+    isWeights(e.moves) &&
+    Object.keys(e.moves).length === Object.keys(CURRENCY_NAMES).length &&
+    Number.isFinite(e.moves[e.currency]) &&
+    isCase(e.on) &&
+    isCase(e.off)
+  )
+}
+
+const isLimit: Check = (v) => {
+  if (!isObject(v)) return false
+  const r = v as Limit
+  return (
+    typeof r.name === "string" &&
+    typeof r.note === "string" &&
+    isDate(r.date) &&
+    [r.limit, r.peak, r.used].every(Number.isFinite) &&
+    r.limit > 0 &&
+    r.used >= 0
+  )
+}
+
+const isDelay: Check = (v) => {
+  if (!isObject(v)) return false
+  const s = v as Delay
+  return (
+    Number.isInteger(s.first) &&
+    Number.isInteger(s.last) &&
+    s.first >= 0 &&
+    s.last >= s.first &&
+    Number.isFinite(s.total)
+  )
+}
+
+const labelled = (v: unknown) =>
+  has("label")(v) && typeof (v as { label: unknown }).label === "string"
+
+/** Files that were added after the final test, by another command. */
+const ADDED_LATER =
+  /(backers|calls|crashes|late|leaving_out|limits|peeking|teams|tuning|waiting)\.json$/
+
+function missing(path: string) {
+  const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
+  return new DataError(
+    "missing",
+    path,
+    `data/${path} is not here. Run "${command}" to write it.`
+  )
+}
+
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
   try {
@@ -140,11 +229,7 @@ async function read<T>(path: string, check: Check): Promise<T> {
     )
   }
   if (response.status === 404) {
-    throw new DataError(
-      "missing",
-      path,
-      `data/${path} is not here. Run "showwork web" to write it.`
-    )
+    throw missing(path)
   }
   if (!response.ok) {
     throw new DataError(
@@ -156,11 +241,7 @@ async function read<T>(path: string, check: Check): Promise<T> {
   const text = await response.text()
   // Some servers answer a missing file with the page itself.
   if (text.trimStart().startsWith("<")) {
-    throw new DataError(
-      "missing",
-      path,
-      `data/${path} is not here. Run "showwork web" to write it.`
-    )
+    throw missing(path)
   }
   let value: unknown
   try {
@@ -228,6 +309,26 @@ export const load = {
     once<Dollar>(
       `${p}/dollar.json`,
       has("share", "random_share", "by_count", "all_jump_loss")
+    ),
+  crashes: (p: Period) =>
+    once<Crashes>(`${p}/crashes.json`, (v) => {
+      if (!labelled(v)) return false
+      const c = v as Crashes
+      return (
+        Number.isFinite(c.threshold) &&
+        Number.isFinite(c.franc_jump) &&
+        listOf(isCrash)(c.events)
+      )
+    }),
+  limits: (p: Period) =>
+    once<Limits>(
+      `${p}/limits.json`,
+      (v) => labelled(v) && listOf(isLimit)((v as Limits).rows)
+    ),
+  late: (p: Period) =>
+    once<Late>(
+      `${p}/late.json`,
+      (v) => labelled(v) && listOf(isDelay)((v as Late).steps)
     ),
   money: (p: Period) =>
     once<Money>(

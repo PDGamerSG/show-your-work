@@ -37,6 +37,7 @@ export const CHAPTERS: Chapter[] = [
     question: "What could go wrong?",
     sections: [
       ["dollar", "One bet or many"],
+      ["risk", "Crashes and limits"],
       ["drills", "Drills"],
     ],
   },

@@ -14,7 +14,7 @@ from showwork.export import WEB_DATA
 from showwork.rules import ROOT
 
 # The run on GitHub's machine. Its log prints the same receipt.
-RUN_URL = "https://github.com/PDGamerSG/show-your-work/actions/runs/52159333703"
+RUN_URL = "https://github.com/PDGamerSG/trademaster/actions/runs/52159333703"
 
 
 def page(rules: dict) -> dict:

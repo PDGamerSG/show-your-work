@@ -348,6 +348,60 @@ export interface Tuning {
   other_sets: ({ name: string } & TuningOutcome)[]
 }
 
+/** A yearly average with the range that holds 95% of the redrawn ones. */
+export interface YearlyRange {
+  yearly: number
+  low: number
+  high: number
+}
+
+/** What is left without one currency, one year or a few trades. */
+export interface LeavingOut {
+  label: string
+  whole: { total_return: number; trades: number } & YearlyRange
+  currencies: { currency: string; total_return: number; trades: number }[]
+  years: ({ year: number } & YearlyRange)[]
+  trades: {
+    count: number
+    net: number
+    /** How many of the best trades add up to the profit. Null after a loss. */
+    make_up_profit: number | null
+    left_out: number
+    without_best: number
+    without_worst: number
+    without_both: number
+  }
+}
+
+/** Someone who joined on `date`. `ahead` is when they were ahead for good, null if never. */
+export interface Start {
+  date: string
+  balance: number
+  ahead: string | null
+  days: number | null
+  deepest: number
+  deepest_date: string
+}
+
+export interface Waiting {
+  label: string
+  end: string
+  end_balance: number
+  start_days: number
+  never: number
+  /** Null when the middle start day never got ahead. */
+  middle_days: number | null
+  days_below_high: number
+  longest_below_high: {
+    from: string
+    to: string
+    days: number
+    recovered: boolean
+  } | null
+  /** The first trading day of each month. */
+  starts: Start[]
+}
+
 export interface Trade {
   currency: string
   side: "BUY" | "SELL"

@@ -10,6 +10,7 @@ import { Factors } from "@/components/factors"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
 import { Risk } from "@/components/limits"
+import { LeavingOut } from "@/components/leaving-out"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
 import { Peeking } from "@/components/peeking"
@@ -19,6 +20,7 @@ import { OneTrade } from "@/components/story"
 import { Team } from "@/components/team"
 import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
+import { Waiting } from "@/components/waiting"
 import { useChapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
 import { useDayLink } from "@/lib/use-day-link"
@@ -98,6 +100,7 @@ function Book({ index }: { index: Index }) {
       <>
         <Results period={period} other={other} onPeriod={setPeriod} />
         <Tuning />
+        <LeavingOut period={period} />
         <Money period={period} />
       </>
     ),
@@ -106,6 +109,7 @@ function Book({ index }: { index: Index }) {
         <Dollar period={period} />
         <Risk period={period} />
         <Drills />
+        <Waiting period={period} />
       </>
     ),
     five: (

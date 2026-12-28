@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 import type { Verdict } from "@/lib/lineup"
 
@@ -102,5 +103,51 @@ export function VerdictMark({
     >
       <path d={VERDICT_PATHS[kind]} />
     </svg>
+  )
+}
+
+/** Where a chart puts a mark. */
+export interface Point {
+  cx?: number
+  cy?: number
+}
+
+/** What the visitor picked. */
+export const Diamond = ({ cx = 0, cy = 0 }: Point) => (
+  <path
+    d={`M${cx} ${cy - 10}L${cx + 10} ${cy}L${cx} ${cy + 10}L${cx - 10} ${cy}Z`}
+    fill="var(--pen)"
+    stroke="var(--background)"
+    strokeWidth="2"
+  />
+)
+
+export const Square = ({ cx = 0, cy = 0 }: Point) => (
+  <rect
+    x={cx - 7}
+    y={cy - 7}
+    width="14"
+    height="14"
+    fill="var(--foreground)"
+    stroke="var(--background)"
+    strokeWidth="2"
+  />
+)
+
+/** One line of a chart key. The mark is drawn in a box of 24 by 24. */
+export function Key({
+  mark,
+  children,
+}: {
+  mark: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0">
+        {mark}
+      </svg>
+      {children}
+    </li>
   )
 }

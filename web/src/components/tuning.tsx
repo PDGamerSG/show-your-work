@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState } from "react"
 import {
   CartesianGrid,
   ReferenceDot,
@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
+import { Diamond, Key, Square, type Point } from "@/components/marks"
 import { Part, Section } from "@/components/section"
 import { Await } from "@/components/states"
 import { Button } from "@/components/ui/button"
@@ -32,6 +33,7 @@ import {
   knobLabel,
   lost,
   madeOrLost,
+  middle,
   nextTo,
   ordinal,
   place,
@@ -293,32 +295,6 @@ function Opened({
   )
 }
 
-interface Point {
-  cx?: number
-  cy?: number
-}
-
-const Diamond = ({ cx = 0, cy = 0 }: Point) => (
-  <path
-    d={`M${cx} ${cy - 10}L${cx + 10} ${cy}L${cx} ${cy + 10}L${cx - 10} ${cy}Z`}
-    fill="var(--pen)"
-    stroke="var(--background)"
-    strokeWidth="2"
-  />
-)
-
-const Square = ({ cx = 0, cy = 0 }: Point) => (
-  <rect
-    x={cx - 7}
-    y={cy - 7}
-    width="14"
-    height="14"
-    fill="var(--foreground)"
-    stroke="var(--background)"
-    strokeWidth="2"
-  />
-)
-
 const Dot = ({ cx = 0, cy = 0 }: Point) => (
   <circle cx={cx} cy={cy} r="3" fill="var(--noview)" fillOpacity="0.45" />
 )
@@ -447,17 +423,6 @@ function TipRow({ name, value }: { name: string; value: number }) {
   )
 }
 
-function Key({ mark, children }: { mark: ReactNode; children: ReactNode }) {
-  return (
-    <li className="flex items-center gap-1.5">
-      <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0">
-        {mark}
-      </svg>
-      {children}
-    </li>
-  )
-}
-
 /** The same chart for people who cannot see it, or would sooner read. */
 function AsTable({ t }: { t: Facts }) {
   return (
@@ -529,10 +494,16 @@ function Ours({ t }: { t: Facts }) {
           {ordinal(place(practice.returns, ours))} of {mixes}
         </strong>
         . In the final test they came{" "}
-        <strong>{ordinal(place(final.returns, ours))}</strong>. That does
-        not prove skill. Practice gave no sign of it, and{" "}
+        <strong>{ordinal(place(final.returns, ours))}</strong>. That does not
+        prove skill. Practice gave no sign of it, and{" "}
         {count(lost(final.returns))} of the {mixes} mixes lost money in the
         final test.
+      </p>
+      <p className="mt-3 max-w-[42rem]">
+        The middle one of the {mixes} mixes{" "}
+        {madeOrLost(middle(practice.returns))} in practice and{" "}
+        {madeOrLost(middle(final.returns))} in the final test. That is a more
+        sober guide than our own result.
       </p>
       <p className="mt-3 max-w-[42rem]">
         The {count(near.length)} mixes one step from ours are no clearer. In

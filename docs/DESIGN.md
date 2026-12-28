@@ -143,6 +143,8 @@ src/showwork/export.py   the files the page reads
 src/showwork/cli.py      showwork <command>
 src/afterwards/          added after the final test, reads the frozen engine
 src/afterwards/backing.py  who made the trades: how often each factor backed one
+src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
+src/afterwards/waiting.py  how long each start day waited to be ahead
 src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only
 src/afterwards/peeking.py  a made-up future, to see if the past changes
@@ -200,6 +202,7 @@ showwork freeze             lock rules, data and code
 showwork final              the one final test
 showwork web                refresh the page's index
 afterwards tuning           replay every mix of settings and write tuning.json
+afterwards leaving_out waiting   write those two files for both periods
 afterwards try decision.enter_votes=3   compare a change with our rules, practice only
 ```
 

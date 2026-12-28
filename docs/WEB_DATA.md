@@ -132,6 +132,36 @@ Each number counts opened trades, by the votes on the day the trade was decided.
 - `needed`: it backed the trade, and without its vote that day's lead would have been below `enter_votes`. This looks at one day and does not replay the account. Several factors can be needed for one trade.
 - `with_one_other`: it backed the trade with exactly one other factor.
 
+## `leaving_out.json`
+What is left without one currency, one year or a few trades. Written by `afterwards leaving_out`, after the final test.
+```json
+{"label": "Looked at after the final result. It changed no rule, trade or verdict.",
+ "whole": {"total_return": 0.12441, "trades": 382, "yearly": 0.01195, "low": -0.00352, "high": 0.02776},
+ "currencies": [{"currency": "EUR", "total_return": 0.09998, "trades": 327}],
+ "years": [{"year": 2017, "yearly": 0.00916, "low": -0.00733, "high": 0.02538}],
+ "trades": {"count": 382, "net": 124407.91, "make_up_profit": 9, "left_out": 10,
+            "without_best": -13968.19, "without_worst": 184704.9, "without_both": 46328.81}}
+```
+- `whole` is the published result, with nothing left out. `yearly` is a yearly average, and `low` and `high` are its 95% range, by block bootstrap.
+- `currencies` holds nine full replays, each with one currency's votes set to zero. Its prices still count in the storm reading.
+- `years` cuts one calendar year out of the daily returns. Nothing is traded again.
+- `trades` adds up the trades that were made, in dollars, and trades nothing again. `make_up_profit` is how many of the best trades reach the whole profit, or `null` when there was none. `left_out` is how many of the best and of the worst are taken away.
+
+## `waiting.json`
+How long a visitor would have waited to be ahead. Written by `afterwards waiting`, after the final test, from exact daily balances.
+```json
+{"label": "Looked at after the final result. It changed no rule, trade or verdict.",
+ "end": "2026-12-24", "end_balance": 1124407.91,
+ "start_days": 2554, "never": 7, "middle_days": 1294, "days_below_high": 0.973,
+ "longest_below_high": {"from": "2020-09-01", "to": "2026-11-18", "days": 2269, "recovered": true},
+ "starts": [{"date": "2017-01-02", "balance": 1000000.0, "ahead": "2017-06-05", "days": 154,
+             "deepest": -0.00537, "deepest_date": "2017-05-11"}]}
+```
+- "Ahead" means ahead for good: above the balance of the start day, and never back to it before the test ended. Balances are above cash.
+- `start_days` counts every day except the last. `never` counts those that were not ahead when the test ended. `middle_days` is the middle wait in calendar days, with "never" as the longest. It is `null` when the middle one is "never".
+- `days_below_high` is the share of days below an earlier high. `longest_below_high` runs from a high to the day it was reached again, or to the end if `recovered` is false. It is `null` if there was no fall.
+- `starts` holds the first trading day of each month. `ahead` and `days` are `null` for "never". `deepest` is the largest fall below the start on the way, up to `ahead` or the end.
+
 ## `stories.json`
 Up to three trades, told from start to finish. The rules below pick them, never a person. A trade is told once, so a period with few trades can have fewer stories, and a period without trades has `[]`.
 

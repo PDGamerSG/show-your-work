@@ -110,7 +110,7 @@ export function carriedOver({ development, final }: Tuning) {
   return { winners: count((x) => x > 0), others: count((x) => x <= 0) }
 }
 
-const middle = (values: number[]) => {
+export const middle = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b)
   const half = Math.floor(sorted.length / 2)
   return sorted.length % 2

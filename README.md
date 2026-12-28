@@ -4,7 +4,9 @@
 
 Live link: [trademaster.pallabdas.me](https://trademaster.pallabdas.me/)
 
-Demo video, 2:25: [youtu.be/0PdsGRZP7GA](https://youtu.be/0PdsGRZP7GA)
+Demo video, 2:25, also [on YouTube](https://youtu.be/0PdsGRZP7GA) in full quality:
+
+https://github.com/user-attachments/assets/a6e8dee7-018f-4314-b8a4-1a1e7448ff46
 
 <p align="center">
   <img src="docs/images/first-screen.png" width="760"

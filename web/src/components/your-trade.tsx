@@ -9,23 +9,34 @@ import {
   YAxis,
 } from "recharts"
 import { Key, Square, type Point } from "@/components/marks"
-import { Section } from "@/components/section"
-import { Await } from "@/components/states"
+import { Part, Section } from "@/components/section"
+import { Await, Nothing } from "@/components/states"
 import { ChartContainer } from "@/components/ui/chart"
 import { Slider } from "@/components/ui/slider"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { load } from "@/lib/data"
 import { CURRENCY_NAMES } from "@/lib/day"
-import { money, percent, signedPercent } from "@/lib/format"
+import { count, money, percent, signedMoney, signedPercent } from "@/lib/format"
 import { niceTicks } from "@/lib/results"
-import type { Mood, YourTrade } from "@/lib/types"
+import type { Mood, Period, Trade, YourTrade } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 import { cn } from "@/lib/utils"
 import {
   chartReach,
   drawLine,
+  endings,
   follow,
   lesson,
+  overPlan,
+  openEndSentence,
   planSentence,
   resultSentence,
   shapePath,
@@ -40,8 +51,9 @@ import {
   type SizeRule,
 } from "@/lib/your-trade"
 
-export function YourOwnTrade() {
+export function YourOwnTrade({ period }: { period: Period }) {
   const data = useData("your_trade", load.yourTrade)
+  const trades = useData(`trades/${period}`, () => load.trades(period))
   return (
     <Section
       id="your-trade"
@@ -50,7 +62,7 @@ export function YourOwnTrade() {
         <p>
           Pick a trade and draw what the price does next. The system's own rules
           choose the size and the way out. The prices here are made up by you,
-          so nothing in this section is a result.
+          so your trade is not a result.
         </p>
       }
       notes={[
@@ -61,6 +73,11 @@ export function YourOwnTrade() {
       <Await from={data} what="the rules" height={1100}>
         {(rules) => <Workbench rules={rules} />}
       </Await>
+      <Part title="How the real trades ended">
+        <Await from={trades} what="the real trades" height={320}>
+          {(list) => <RealEndings trades={list} />}
+        </Await>
+      </Part>
     </Section>
   )
 }
@@ -165,6 +182,56 @@ function Workbench({ rules }: { rules: YourTrade }) {
         position further or refuse it.
       </p>
     </div>
+  )
+}
+
+/** The same rules on the published trades. */
+function RealEndings({ trades }: { trades: Trade[] }) {
+  if (trades.length === 0)
+    return <Nothing title="No trades">None closed in this period.</Nothing>
+  const over = overPlan(trades)
+  return (
+    <>
+      <p className="max-w-[42rem]">
+        <strong>
+          {count(over.count)} of {count(trades.length)} trades lost more than we
+          planned.
+        </strong>{" "}
+        {over.count > 0 &&
+          `The worst lost ${over.worst.toFixed(1)} times the plan.`}
+      </p>
+      <Table className="mt-4 max-w-2xl">
+        <TableHeader>
+          <TableRow className="border-foreground/40">
+            <TableHead className="pl-0">Why it closed</TableHead>
+            <TableHead className="text-right">Trades</TableHead>
+            <TableHead className="pr-0 text-right">
+              Profit after costs
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {endings(trades).map((row) => (
+            <TableRow key={row.name}>
+              <TableHead scope="row" className="pl-0 whitespace-normal">
+                {row.name}
+              </TableHead>
+              <TableCell className="text-right font-mono">
+                {count(row.trades)}
+              </TableCell>
+              <TableCell className="pr-0 text-right font-mono">
+                {signedMoney(row.net)}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <p className="mt-4 max-w-[42rem]">{openEndSentence(trades)}</p>
+      <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
+        Trades closed at the stop had already gone wrong, so their loss does not
+        show that the stop is a bad rule. Looked at after the result.
+      </p>
+    </>
   )
 }
 

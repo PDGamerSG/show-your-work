@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import trades from "../../public/data/final/trades.json?raw"
 import file from "../../public/data/your_trade.json?raw"
 import { forgetAll } from "@/lib/data"
 import { YourOwnTrade } from "./your-trade"
@@ -19,8 +20,12 @@ beforeEach(async () => {
       disconnect() {}
     }
   )
-  vi.stubGlobal("fetch", async () => new Response(file))
-  render(<YourOwnTrade />)
+  vi.stubGlobal(
+    "fetch",
+    async (url: string) =>
+      new Response(url.endsWith("your_trade.json") ? file : trades)
+  )
+  render(<YourOwnTrade period="final" />)
   await screen.findByRole("status")
 })
 afterEach(() => {
@@ -78,4 +83,10 @@ it("follows a finger across the paper", () => {
   fireEvent.pointerMove(paper, { clientX: 200, clientY: 0 })
   fireEvent.pointerUp(paper)
   expect(said()).toMatch(/^You made \$/)
+})
+
+it("sets the real trades beside the made-up one", async () => {
+  expect(
+    (await screen.findByText(/lost more than we planned/)).textContent
+  ).toContain("9 of 382")
 })

@@ -1,10 +1,15 @@
 import { expect, it } from "vitest"
 import file from "../../public/data/your_trade.json?raw"
+import finalTrades from "../../public/data/final/trades.json?raw"
+import practiceTrades from "../../public/data/development/trades.json?raw"
 import type { YourTrade } from "./types"
 import {
   drawLine,
+  endings,
   follow,
   lesson,
+  openEndSentence,
+  overPlan,
   shapePath,
   sizeRules,
   smallest,
@@ -97,4 +102,17 @@ it("fills the days a fast hand skipped", () => {
     { day: 2, change: 0 }
   )
   expect(drawn).toEqual([0, 0, 0.02, 0.04, 0])
+})
+
+it("adds up how the published trades ended", () => {
+  const final = JSON.parse(finalTrades)
+  expect(overPlan(final).count).toBe(9)
+  expect(overPlan(final).worst).toBeCloseTo(1.9, 1)
+  const rows = endings(final)
+  expect(rows.map((r) => r.trades)).toEqual([368, 10, 4])
+  // The published net result is $124,408.
+  expect(rows.reduce((net, r) => net + r.net, 0)).toBeCloseTo(124408, 0)
+  expect(openEndSentence(final)).toContain("43% of all the profit")
+  // Practice lost money, so a share of its profit would mean nothing.
+  expect(openEndSentence(JSON.parse(practiceTrades))).not.toContain("%")
 })

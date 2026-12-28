@@ -1,5 +1,5 @@
-import { money, percent } from "./format"
-import type { YourCurrency, YourTrade } from "./types"
+import { money, percent, plural } from "./format"
+import type { Trade, YourCurrency, YourTrade } from "./types"
 
 export type Side = 1 | -1
 
@@ -194,4 +194,44 @@ export function lesson(rules: YourTrade, plan: Plan, o: Outcome): string {
   if (o.ending === "votes")
     return "Most trades end this way. We leave when the reason for the trade is gone, in profit or not."
   return "No rule takes a profit early. We hold a trade for as long as the votes agree."
+}
+
+/** Real trades that lost more than their plan, and the worst of them in plans. */
+export function overPlan(trades: Trade[]): { count: number; worst: number } {
+  const times = trades.map((t) => -t.return_on_equity / t.planned_loss)
+  return {
+    count: times.filter((x) => x > 1).length,
+    worst: Math.max(0, ...times),
+  }
+}
+
+const sum = (trades: Trade[]) => trades.reduce((net, t) => net + t.net_pnl, 0)
+
+const ENDINGS: [reason: string, name: string][] = [
+  ["votes", "The votes no longer agreed"],
+  ["stop", "The price passed the stop line"],
+  ["drawdown", "The account paused"],
+  ["retired", "The account stopped for good"],
+  ["end of test", "The test ended first"],
+]
+
+export function endings(
+  trades: Trade[]
+): { name: string; trades: number; net: number }[] {
+  return ENDINGS.map(([reason, name]) => {
+    const list = trades.filter((t) => t.exit_reason === reason)
+    return { name, trades: list.length, net: sum(list) }
+  }).filter((row) => row.trades > 0)
+}
+
+/** A profit still open on the last day is less certain than one we took. Say so. */
+export function openEndSentence(trades: Trade[]): string {
+  const open = trades.filter((t) => t.exit_reason === "end of test")
+  if (open.length === 0) return "No trade was still open when the test ended."
+  const [all, late] = [sum(trades), sum(open)]
+  const share =
+    all > 0 && late > 0
+      ? ` That is ${percent(late / all, 0)} of all the profit, and no rule had told us to take it yet.`
+      : ""
+  return `${plural(open.length, "trade")} ${open.length === 1 ? "was" : "were"} still open when the test ended. We closed ${open.length === 1 ? "it" : "them"} at the last price, for ${late < 0 ? "a loss" : "a profit"} of ${money(Math.abs(late))}.${share}`
 }

@@ -95,7 +95,7 @@ function Book({ index }: { index: Index }) {
           onFollow={setFollowed}
         />
         <OneTrade period={period} followed={followed} onFollow={setFollowed} />
-        <YourOwnTrade />
+        <YourOwnTrade period={period} />
         <Calls period={period} />
       </>
     ),

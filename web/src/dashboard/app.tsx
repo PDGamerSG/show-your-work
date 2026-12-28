@@ -108,7 +108,7 @@ function Desk({ index }: { index: Index }) {
         {menu}
       </aside>
       <PhoneBar>{menu}</PhoneBar>
-      <main className="mx-auto max-w-[100rem] px-4 pt-6 sm:px-6 xl:pt-8">
+      <main className="mx-auto min-h-svh max-w-[100rem] px-4 pt-6 sm:px-6 xl:pt-8">
         <header
           id={page}
           className="mb-5 flex scroll-mt-28 flex-wrap items-end justify-between gap-x-8 gap-y-4"

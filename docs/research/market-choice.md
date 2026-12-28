@@ -1,16 +1,8 @@
-# Recommendation — Tokyo, Through the Looking Glass
+# Market selection and the discarded dollar-yen experiment
 
-**Build a five-factor USD/JPY trading system that tests whether the price at which the most currency changed hands yesterday helps predict today's trading opportunity. Then challenge that factor with 999 matched placebos.**
-
-The memorable question for a judge is simple.
+We tested a Tokyo dollar-yen strategy on 2008–2017. It lost 1.4%. The most-traded price beat the midpoint benchmark but underperformed most matched placebos. We dropped this design before writing the [final rules](../../rules.toml). The 2017 overlap with TradeMaster’s final test is documented in the [follow-up analysis](../../README.md#two-checks-after-the-result).
 
 > If a trading rule saves money by refusing trades, how do we know that it refused the right ones?
-
-This has an unusual official data source, a comprehensible economic hypothesis, a genuinely falsifiable experiment and a natural teaching experience for an education company.
-
-**I tested the proposed system on ten years of development data. It lost money.** More interestingly, its unusual factor looked useful against one benchmark and harmful against another. That finding makes the demonstration substantially stronger.
-
-My recommendation is to build this research system and explicitly reserve judgment on its trading value until the locked test.
 
 ---
 
@@ -24,22 +16,7 @@ I screened primary publications, exchange documentation, central-bank data, rese
 - **SECONDARY** — Abstract or indirect evidence only.
 - **INFERENCE** — My design recommendation, estimate or interpretation.
 
-### Comparative assessment
-
-Scores below are **INFERENCE**, from 1 to 5. Differentiation uses the competitor landscape supplied in the brief.
-
-| Criterion | G10 forex | US multi-asset ETFs | NSE equities | Index futures |
-|---|---:|---:|---:|---:|
-| Daily statistical power | 4 | 3 | 4 | 3 |
-| Published evidence | 4 | 5 | 4 | 5 |
-| Free, reproducible data | 5 | 3 | 3 | 2 |
-| Natural BUY / SELL / STAY OUT | 5 | 3 | 3 | 5 |
-| Honest cost modelling | 4 | 4 | 3 | 3 |
-| Difference from rivals | 5 | 3 | 1 | 5 |
-| Twelve-hour feasibility | 5 | 4 | 3 | 2 |
-| **Total / 35** | **32** | **25** | **21** | **25** |
-
-### Why forex wins
+### Currency data
 
 **VERIFIED — Bank of Japan data.** The BOJ publishes USD/JPY and EUR/USD observations at 09:00 and 17:00 JST. It also publishes the daily trading range and a central rate representing the most heavily traded price by transaction value. The daily publication occurs around 17:50 JST.
 
@@ -55,7 +32,7 @@ Scores below are **INFERENCE**, from 1 to 5. Differentiation uses the competitor
 
 **INFERENCE — Advantage.** One market, one traded pair, one timezone, one completed trade per eligible day, no futures rolls, no corporate actions, no overnight financing assumption and signed decisions that make intuitive sense.
 
-### Why the alternatives lose
+### Other markets
 
 | Market | VERIFIED evidence | INFERENCE — decisive weakness |
 |---|---|---|
@@ -90,9 +67,7 @@ That is a worthwhile hypothesis to investigate. It is not evidence of scientific
 
 ## Concept A — The busiest price in Tokyo
 
-**Recommended. Approximately 10–12 build hours.**
-
-**Pitch:** A system asks whether yesterday's most heavily traded exchange rate can distinguish tomorrow's worthwhile trades from expensive guesses.
+A system asks whether yesterday's most heavily traded exchange rate can distinguish tomorrow's worthwhile trades from expensive guesses.
 
 ### Five factors
 
@@ -149,17 +124,9 @@ BUY means long USD against JPY. SELL means short USD against JPY.
 
 The full sizing formula appears in the pre-registration below.
 
-### Memorable demo
+### Limitations
 
-A judge changes one switch from the most-traded price to the ordinary high–low midpoint. The engine changes its decision. The following screen reveals whether that apparent improvement survives thousands of historical decisions and matched placebo filters.
-
-### Hostile review
-
-**Quant attack:** Several factors express related momentum hypotheses. Yesterday's busiest price may become irrelevant overnight. The BOJ observes a portion of a decentralised market, and its midpoints are not executable quotes.
-
-**Judge attack:** Why submit a system that loses money?
-
-**Answer:** Demonstrate exactly how a plausible factor fooled a simple benchmark, what stronger controls revealed, and which conditions would justify rejecting the strategy.
+Several factors express related momentum hypotheses. Yesterday's busiest price may become irrelevant overnight. The BOJ observes a portion of a decentralised market, and its midpoints are not executable quotes.
 
 **Likely result — INFERENCE.** Weak directional predictability, material cost drag and potentially useful risk filtering. My development experiment supports that expectation.
 
@@ -167,9 +134,7 @@ A judge changes one switch from the most-traded price to the ordinary high–low
 
 ## Concept B — Three assets, one seat
 
-**Approximately 9–11 build hours.**
-
-**Pitch:** Each month, stocks, government bonds and gold compete for one portfolio position, and cash wins when none qualify.
+Each month, stocks, government bonds and gold compete for one portfolio position, and cash wins when none qualify.
 
 Universe: US-listed SPY, IEF and GLD. Their respective exposures are documented by [State Street](https://www.ssga.com/us/en/institutional/etfs/state-street-spdr-sp-500-etf-trust-spy), [iShares](https://www.ishares.com/us/products/239456/ief-ishares-7-10-year-treasury-bond-etf) and [SPDR Gold Shares](https://www.ssga.com/library-content/products/factsheets/etfs/us/factsheet-us-en-gld.pdf).
 
@@ -187,13 +152,9 @@ Universe: US-listed SPY, IEF and GLD. Their respective exposures are documented 
 
 **Sizing:** \(w=\min(0.5,0.08/(\sqrt{252}\sigma_{20}),0.005/0.05)\). Execute next open using whole shares. Simulate five basis points each side. Exit next open after a 5% closing loss or at the next rebalance. Halt at 8% portfolio drawdown. Target 0.25% monthly.
 
-**Demo:** Show the same historical crisis with and without the defensive filters and compare with a fixed equal-weight portfolio.
-
 **Likely result — INFERENCE:** Reduced drawdowns in some sustained declines, meaningful cash drag during strong recoveries.
 
-**Quant attack:** Three instruments and monthly decisions generate limited independent observations. The filters overlap. Exposure reduction can masquerade as superior risk management.
-
-**Judge attack:** SELL usually means liquidation, and a familiar asset-allocation tool may appear less inventive.
+**Limitations.** Three instruments and monthly decisions generate limited independent observations. The filters overlap. Exposure reduction can masquerade as superior risk management.
 
 **Verdict:** Strong backup if clean, appropriately licensed data are already available.
 
@@ -201,9 +162,7 @@ Universe: US-listed SPY, IEF and GLD. Their respective exposures are documented 
 
 ## Concept C — The price of fear
 
-**Approximately 11–12 build hours if usable data are already obtained.**
-
-**Pitch:** Trade the changing relationship between current market fear and its expected future level using VIX futures.
+Trade the changing relationship between current market fear and its expected future level using VIX futures.
 
 **VERIFIED.** Cboe publishes [historical VIX values](https://www.cboe.com/tradable-products/vix/vix-historical-data) and [futures price and volume data](https://www.cboe.com/markets/us/futures/market-statistics/historical-data/futures). Standard VX contracts have a $1,000 multiplier and ordinary outright tick value of $50 under its [contract rules, chapter 12](https://cdn.cboe.com/resources/regulation/rule_book/cfe-rule-book.pdf).
 
@@ -221,27 +180,21 @@ Universe: US-listed SPY, IEF and GLD. Their respective exposures are documented 
 
 **Sizing:** $5 million simulated account. Maximum one contract, requiring a ten-point adverse shock plus $110 assumed round-trip trading cost to fit a 0.5% budget. Halt at 6% drawdown. Target 0.25% monthly.
 
-**Demo:** Replay a volatility explosion and show why a short-volatility trade can lose months of gains rapidly.
-
 **Likely result — INFERENCE:** Attractive-looking calm-period returns with serious vulnerability to sudden volatility repricing.
 
-**Quant attack:** Related curve factors double-count information. Settlement execution, liquidity, margin and contract selection are difficult to reproduce convincingly.
-
-**Judge attack:** Explaining why the strategy sells fear, what a futures curve means and how a contract settles could consume the entire video.
+**Limitations.** Related curve factors double-count information. Settlement execution, liquidity, margin and contract selection are difficult to reproduce convincingly.
 
 The [New York Fed's volatility-term-premium research](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr867.pdf) supports studying the relationship. The [BIS account of February 2018](https://www.bis.org/publications/equity-market-turbulence-5-february-role-exchange-traded-volatility-products) illustrates its risks. [Cboe's usage terms](https://www.cboe.com/terms/) also complicate bundling data.
-
-**Verdict:** Interesting, too many dependencies for tonight.
 
 ---
 
 # 4. The actual development experiment
 
-I implemented the recommended formulas in memory, without creating project files. I used 2007 as warm-up and evaluated January 2008 through December 2017.
+The experiment used 2007 for warm-up and January 2008 through December 2017 for evaluation.
 
 **VERIFIED — My calculations from the [BOJ development dataset](https://www.stat-search.boj.or.jp/api/v1/getDataCode?format=json&lang=en&db=FM08&startDate=200701&endDate=201712&code=FXERD01,FXERD02,FXERD03,FXERD04,FXERD05,FXERD34).** A separate calculation using decimal arithmetic reproduced the transaction count, winning trades, fees and final equity.
 
-These are development results. Validation and locked-test strategy returns remain unexamined.
+The results below cover only the development period for this discarded design.
 
 ### Performance
 
@@ -288,8 +241,6 @@ The unusual factor deserves three comparisons.
 | 95% block-bootstrap interval against midpoint | −0.401 to +0.724 pips/session |
 
 **Interpretation — INFERENCE.** The factor beats the midpoint, fails against removal, and underperforms most matched placebos. Its apparent advantage is insufficient evidence of useful predictive information.
-
-The first comparison alone would make an impressive, misleading demonstration.
 
 ### Other benchmarks
 
@@ -422,8 +373,6 @@ Report each independently. H4 can pass while every profitability hypothesis fail
 
 ### Exact placebo experiment
 
-This is the feature I would invest the most demonstration time in.
-
 1. Obtain the candidate trades immediately before applying factor five.
 2. Group candidates by execution year, long/short direction, number of agreeing votes and prior closing-price location.
 3. Use three closing-location buckets:
@@ -483,63 +432,3 @@ A six-year holdout may still be inconclusive. That is an important result to exp
 Bug corrections require a written explanation, regression test and disclosure of which results were already visible. Never silently replace a failed hypothesis.
 
 The motivation is the multiple-testing problem documented by [Harvey, Liu & Zhu](https://www.nber.org/system/files/working_papers/w20592/w20592.pdf).
-
----
-
-# 6. Product and three-minute demonstration
-
-## Four screens
-
-| Screen | User's question | Essential interaction |
-|---|---|---|
-| **Decision** | What would I have done that morning? | Select date, examine five factors, reveal actual outcome |
-| **Challenge the factor** | Would another explanation work just as well? | Replace busiest price with midpoint, removal or matched placebo |
-| **Risk and results** | What did the system earn and lose? | Gross/net switch, equity, drawdown, monthly targets, costs and breaches |
-| **Evidence** | Can I reproduce and trust this? | Data provenance, hashes, chronological splits, frozen configuration and test outcomes |
-
-**INFERENCE — Design direction.** Use plain-language explanations and one highlighted question per screen. Avoid filling the interface with technical indicators. A teacher should be able to explain the experiment after seeing the demonstration once.
-
-## Three-minute video script
-
-| Time | Action | Narration |
-|---|---|---|
-| 0:00–0:20 | Introduce the most-traded price | “Every business day, the Bank of Japan tells us where the most currency changed hands. Could that help us decide tomorrow's trade?” |
-| 0:20–0:50 | Reveal the five factors individually | Explain trend, dollar confirmation, session behaviour, volatility and the special price in ordinary language. |
-| 0:50–1:15 | Replay the first development disagreement | “Three signals agree. Changing a single price reference changes whether we trade.” |
-| 1:15–1:40 | Reveal ten-year ablations | “A convincing example can still lead us to the wrong conclusion. So we tested every factor separately.” |
-| 1:40–2:10 | Reveal the matched-placebo distribution | “These alternative filters accept the same number of comparable trades. Can our carefully designed factor beat them?” |
-| 2:10–2:35 | Show the locked evaluation and risk results | Reveal actual test performance, costs, losses and failed targets without selectively hiding periods. |
-| 2:35–3:00 | Show reproducibility and conclusion | “Here is what the evidence supports, what failed, and what I would need to see before trusting this strategy.” |
-
-For the finalist interview, rehearse changing the range threshold from `2.0` to `1.5` on development data. Explain how many orders changed and why. Keep that experiment outside the official evaluation.
-
----
-
-# BUILD THIS
-
-Ranked by contribution to the judging criteria. Hours are **INFERENCE** estimates for one builder using coding assistance.
-
-| Rank | Deliverable and exact rule | Test proving correct implementation | Hours | Why judges care |
-|---|---|---|---:|---|
-| 1 | BOJ loader and chronological data contract. Six specified series, dated observations, immutable raw snapshot. | Match 2,696 development rows and supplied fingerprint. Reject duplicated dates and unexplained gaps. | 1.0 | Reproducibility and unusual primary data. |
-| 2 | Five pure factor functions and majority decision engine with two gates. | Hand-calculated BUY, SELL, abstention, ties and shock cases. Mutating future rows must preserve prior decisions. | 1.5 | Directly addresses the 25 factor points. |
-| 3 | Event-driven accounting, fixed session exit, two-pip cost, revised sizing formula and loss controls. | Reproduce 1,153 development trades, ¥106,780 costs and ¥9,860,010 ending equity. Inject artificial loss breaches. | 1.5 | Gives concrete evidence of correctness and risk management. |
-| 4 | Five ablations, midpoint replacement, four simpler benchmarks and cost sensitivity. | Each removal changes only its intended component. Verify every trade reconciles to account P&L. | 1.0 | Demonstrates whether factors helped. |
-| 5 | 999 matched placebo filters and paired block bootstrap. | Preserve accepted counts within every group. Reproduce 226 placebo wins and the development interval within rounding tolerance. | 1.5 | Most distinctive experiment in the entry. |
-| 6 | Four-screen interactive report with replay and factor switching. | Every displayed decision and number must originate from the same saved ledger. | 1.5 | Makes complex reasoning accessible to non-finance judges. |
-| 7 | Frozen configuration, one validation evaluation and one final evaluation. | Verify no parameter changes between phases and regenerate identical results offline. | 1.0 | Protects backtest credibility. |
-| 8 | Setup guide, generated report, one-page design and AI log, three-minute recording. | Clean offline run, complete submission checklist and rehearsed live configuration change. | 1.5 | Covers code quality, communication and finalist readiness. |
-| | **Total** | | **10.5 h** | **1.5 h contingency** |
-
-# DO NOT BUILD
-
-- **XGBoost, neural networks or an LLM trading agent.** The evidence and explanatory burden outweigh their value here.
-- **A live broker connection.** The brief explicitly requires historical or simulated trading.
-- **A 09:55 Tokyo fixing strategy from daily observations.** The necessary execution price is unavailable in the chosen series.
-- **A same-day BOJ turnover signal.** The [BOJ methodology](https://www.boj.or.jp/statistics/outline/exp/exrateyen.htm) identifies turnover as belonging to the previous business day.
-- **Perfect intraday stop-loss fills.** The historical observations cannot establish the necessary execution path.
-- **Random train/test splits, optimisation grids or post-holdout repairs to profitability.**
-- **A second market or a sprawling trading terminal.**
-- **An assertion that the unusual factor works.** The development evidence currently weighs against it.
-
-**Final recommendation:** Submit a system capable of rejecting its own best-looking idea. The strongest demonstration is the moment the judge understands why a convincing winning trade, a favourable benchmark comparison and a reliable trading advantage are three different things.

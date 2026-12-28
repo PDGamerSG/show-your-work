@@ -2,9 +2,9 @@
 
 **Research memo · 27 December 2026 · Historical classroom use only**
 
-**INFERENCE** — Build a single chronological Python replay. Let the reviewer trace one decision from a completed bar through a size limit, the next opening price, a fee and a daily balance. Run five predeclared removal experiments and a placebo designed to mimic persistence for one factor. In the demo, check whether an apparent success survives costs and the placebo comparison. A negative result is acceptable.
+**INFERENCE** — Build a single chronological Python replay. Let the reviewer trace one decision from a completed bar through a size limit, the next opening price, a fee and a daily balance. Run five predeclared removal experiments and a placebo designed to mimic persistence for one factor. Check whether an apparent success survives costs and the placebo comparison. A negative result is acceptable.
 
-**Scope.** VERIFIED means I opened the linked publication, documentation, implementation or license, or computed the stated check from the linked bytes. It does not mean I executed that library or independently replicated an author's experiment. SECONDARY marks abstract-only or indirect evidence. INFERENCE covers every recommendation, including formulas, scenario values, tests, estimates and educational uses. Scenario values are explicitly hypothetical. The supplied brief is the source for deadlines, deliverables and judging criteria. I did not independently verify competitor features, uniqueness or strategy returns.
+**Scope.** VERIFIED means I opened the linked publication, documentation, implementation or license, or computed the stated check from the linked bytes. It does not mean I executed that library or independently replicated an author's experiment. SECONDARY marks abstract-only or indirect evidence. INFERENCE covers every recommendation, including formulas, scenario values, tests, estimates and educational uses. Scenario values are explicitly hypothetical.
 
 ## 1. What the software actually does
 
@@ -40,7 +40,6 @@
 | Post-trade review | [CFM technical note, May 2018, pp. 1–2 and rules 1–3](https://www.cfm.com/wp-content/uploads/2022/12/168-2018-Improving-Trade-Execution-Systematically.pdf) measures signed quantity times execution minus decision price. It benchmarks and normalizes costs and warns about small samples. | Break shortfall into overnight movement and simulated execution friction. Report fees separately. Compare expected and actual event histories when debugging, following the idea in [QuantConnect reconciliation](https://www.quantconnect.com/docs/v2/cloud-platform/live-trading/reconciliation). Use an independent reconciliation from fills before plotting. |
 
 **SECONDARY** — [Frazzini, Israel and Moskowitz, Trading Costs, 2018](https://www.aqr.com/Insights/Research/Working-Paper/Trading-Costs) describes variation with trade characteristics and timing. The accessible PDF was a synopsis. It provides no calibration for this single-stock exercise. **INFERENCE** — Show a sensitivity run and disclose the chosen assumptions. I did not find one firm disclosing all of these stages as a single prescribed process.
-
 
 ## 3. A concrete dataset and boundary
 
@@ -155,8 +154,7 @@ Use the last term as zero when flat. The opening gap can benefit or hurt the inv
 
 **Hand-check fixture, INFERENCE.** Force an authorized synthetic order independently of sizing. With $10,000 cash and a prior close of $98, buy 10 at a $100 open and mark at $102. Effective buy $100.05, fee $1, cash $8,998.50, equity $10,018.50. A queued exit at a $90 open receives $89.95 after rounding and pays $1. Ending cash and equity are $9,897. The two daily changes are +$18.50 and −$121.50. Gross open-to-open change −$100 less $1 total adverse execution and $2 fees equals −$103 net. The $20 decision-to-opening move before entry was missed upside, never a cash charge.
 
-
-## 5. Evidence returned to the judge — INFERENCE throughout
+## 5. Evidence for each decision
 
 **One frozen evaluation.** Register the primary net result, all five removal variants, an always-cash baseline, full-capital buy-and-hold, a same-initial-budget buy-and-hold, cost sensitivities and the placebo seeds before opening the final interval. For passive baselines compute the initial quantity using the same preceding close and buffer, pay identical entry friction, mark to the same final close and disclose any rejection. Do not impose the active exit policy on passive benchmarks. Name differences in exposure and risk. Include gross-to-net attribution on the same fills separately from rerunning with different friction, since changed costs can alter fills, sizing and halts.
 
@@ -229,21 +227,17 @@ POST /v1/replays/{id}/approve   {manifest_digest, rationale}
 - To change market, replace the session/timezone, asset mapping, currency, lot/tick, cost and corporate-action adapters. Revalidate price units, holidays and overnight behavior. Reject unsupported accounting such as margin, contract rolls or financing. Do not imply that a symbol change establishes portability.
 - **Class exercise.** Hide the next bar. Ask which information is available, which evidence could change the conclusion and whether a rule can improve results just by trading less. Then reveal the next open and compare the complete rule, the omitted vote and the fake vote. Grade the timestamp explanation, cash reconciliation and recognition of uncertainty. Never rank students by profit. [NGSS MS-ETS1-3](https://www.nextgenscience.org/pe/ms-ets1-3-engineering-design) asks students to analyze comparative test data. This exercise uses that idea without implying formal certification.
 
-## BUILD THIS
+## Verification checklist
 
-**INFERENCE.** Estimates are planning allowances for one person with coding assistance, including test authoring. Total **12 hours**. Cut polish before reducing test coverage.
+| # | Deliverable and rule | Acceptance evidence |
+|---|---|---|
+| 1 | Date-checked loader and split. `as_of ≤ decision_close`, fixed first-open context. | Tests 1–4, 7–10 pass. |
+| 2 | One signed ledger and risk limits. `cash' = cash − q p − fee` and `debit ≤ B`. | Tests 11–22, including the $103 loss. |
+| 3 | Five reasoned votes and deterministic state transitions. `S = sum(votes)`. | Tests 5–6 and one trace from observations to a fill or veto. |
+| 4 | Net results by month, target hits, two passive baselines, active exposure, open positions and drawdowns. | Test 23 plus independent reconciliation to the last cent. |
+| 5 | Five locked removals and one matched placebo family. `Δ_i=R_full−R_without_i`. | Tests 24–25. Show all signs and the first changed decision. |
+| 6 | Run the complete suite, one frozen matrix, a clean setup rehearsal and a single-threshold edit on development data. | First run preserved, same-input rerun matches, failed runs visible. |
 
-| Rank | Deliverable and rule | Acceptance evidence | Hours | Judge value |
-|---|---|---|---:|---|
-| 1 | Date-checked loader and split. `as_of ≤ decision_close`, fixed first-open context. | Tests 1–4, 7–10 pass. | 1.5 | Defensible unseen-data boundary. |
-| 2 | One signed ledger and risk limits. `cash' = cash − q p − fee` and `debit ≤ B`. | Tests 11–22, including the $103 loss. | 2.5 | Shows the cost and risk consequences of gaps. |
-| 3 | Five reasoned votes and deterministic state transitions. `S = sum(votes)`. | Tests 5–6 and one trace from observations to a fill or veto. | 1.5 | The finalist can change one rule and explain its effect. |
-| 4 | Net results by month, target hits, two passive baselines, active exposure, open positions and drawdowns. | Test 23 plus independent reconciliation to the last cent. | 1.25 | Answers the report requirements even when targets are missed. |
-| 5 | Five locked removals and one matched placebo family. `Δ_i=R_full−R_without_i`. | Tests 24–25. Show all signs and the first changed decision. | 1.5 | Separates incremental value from luck or frequency changes. |
-| 6 | Run the complete suite, one frozen matrix, a clean setup rehearsal and a single-threshold edit on development data. | First run preserved, same-input rerun matches, failed runs visible. | 1.25 | Code quality, reproducibility and interview readiness. |
-| 7 | Record the demo, finish setup, one-page limits and actual AI log, reserve submission margin. | Open a decision, reconcile a gap, reveal a weak result and explain what was left out. | 2.5 | Produces the required artifacts and a clear explanation. |
-
-## DO NOT BUILD
+## Exclusions
 
 **INFERENCE** — Skip live or paper brokerage connections, leveraged products, extra markets, full derivatives accounting, order books inferred from daily bars, intraday stop/target sequencing, a second engine, optimization services, a deployed API, custom login, an elaborate dashboard and an LLM deciding trades. Do not advertise a novel factor without evidence, turn a placebo rank into a significance claim, silently change the sealed experiment or treat a close-based loss trigger as a guaranteed exit price.
-

@@ -322,7 +322,7 @@ The project was called Show Your Work until 28 December 2026. The `showwork` com
 
 ## Documentation
 
-- [Fifteen questions a judge may ask](docs/QUESTIONS.md), each with a short answer and its proof
+- [Fifteen questions about the system](docs/QUESTIONS.md), each with a short answer and its proof
 - [The brief, line by line](docs/BRIEF.md): what Problem 1 asks for, and where to find it
 - [Design](docs/DESIGN.md): how it works, what we left out, and the code map
 - [Making a small change](docs/CHANGING_IT.md), with the result to expect

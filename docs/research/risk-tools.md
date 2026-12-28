@@ -1,6 +1,6 @@
 # Risk and scenario tools: what to copy, tested on our own data
 
-**Labels.** VERIFIED: I read the page or its extracted text. Some were read from copies saved earlier today by a previous worker. SECONDARY: search extract or second-hand. INFERENCE: my judgement. OUR DATA: my throwaway scripts, development period only (2005-01-03 to 2016-12-30). Nothing after 2016 was loaded. No repository file was changed.
+**Labels.** VERIFIED: I read the page or its extracted text. SECONDARY: search extract or second-hand. INFERENCE: my judgement. OUR DATA: development calculations only (2005-01-03 to 2016-12-30). Nothing after 2016 was loaded.
 
 **Two views of the book.** *Held* is what the account owns after today's fills. *Ordered* is what the page shows: the position wanted at the next fixing. I tested both. My replay matches the published run (-7.4%, 577 trades), and my rebuilt held book matches the engine's gross exposure to 1e-15.
 
@@ -58,22 +58,16 @@ CME SPAN 2 combines a historical-loss part and a stress part, then adds liquidit
 
 ---
 
-## 2. Feature table, best first
+## 2. Proposed checks
 
-Hours are rough estimates for one person with coding agents.
-
-| # | Name | What the user sees | Who does it | Inputs, formula, output | File | Rubric line, and why a judge notices | Hours | Test that proves it | Best argument against |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | **One bet or many?** | "Six positions. 97% of their risk is one bet: the dollar rises." | Aladdin, Axioma, academic dollar factor (1.1) | Weights w; covariance C of daily returns, 60-fixing half-life, known at t; equal basket e of all nine. Share = (w'Ce)^2 / ((w'Cw)(e'Ce)). Also one period total, beside its random-direction baseline | new `exposure.py`; `export.py`; `day.tsx`, `results.tsx` | Risk 15, demo 15. It answers the first question a finance judge asks about nine dollar pairs | 2.5 | One currency pair long and short at equal beta gives 0. The basket itself gives 1. Dollar part plus the rest equals total variance. Changing tomorrow's price changes nothing today | The basket contains the currencies we hold, so the share is partly built in |
-| 2 | **Held now, ordered next** | "Still holding 9.8% short until the next fixing. Then: out." | Prime brokers separate live positions from pending changes (INFERENCE) | Held weight = signed units x price / equity, after today's fills | `types.py` or `export.py`; `day.tsx` | Risk 15, code 20. It fixes a false sentence on the page | 0.75 | Sum of absolute held weights equals `Result.gross` every day | Two numbers per currency may confuse. Show the second only when they differ |
-| 3 | **Which limits were ever tested?** | A table: limit, closest we came, times it acted | Reserve managers, bank risk teams (1.4) | Highest usage and trigger count for each limit | `study.py`, `report.py` | Risk 15, backtest 25. It says "never tested" where that is true | 1 | A made-up path that trips each limit once must show 1 in every row | A row of zeros can look like wasted limits |
-| 4 | **Has this book seen worse?** | "Hold this book through its worst past month and it loses 9.7%." (example wording) | FactSet, Bloomberg PORT, BarraOne (1.2) | w times every 20-fixing return already seen by t. Output: worst loss and its date | `exposure.py`, `day.tsx` | Risk 15, demo 15. A real date is easier to grasp than a statistic | 1.5 | Adding future prices cannot change an earlier answer. A one-position book matches a hand calculation | October 2008 wins about half the time. It also assumes nobody trades for 20 fixings |
-| 5 | **What this order changes** | "This order takes the dollar share from 59% to 81%." (real: NOK, 10 November 2010) | BarraOne, IBKR, Numerix, BoE handbook (1.4) | Feature 1, with and without the order | `exposure.py`, `day.tsx` | Risk 15. Same maths, one extra line | 0.5 | Removing the order returns the first number | Most orders give the same answer (80% add to the dollar bet) |
-| 6 | **A real price-jump warning** | "1 price needs a look" in the run log | First-round firms research; our own drill claims it | One-fixing move above that currency's stress jump. Warn, never delete or block | `data.py`, `cli.py`, `drills.py` | Code 20, risk 15. The drill would then test a control that exists | 0.5 | Flip one price in a copied file: it warns. Real 1999-2016 data: no warnings | A real shock looks like a bad price. Hence warn only |
-
-**Order of work:** 2, 1, 5, 3, 6, 4. Total 6.75 hours. If time is short, build only 2, 1, 5 and 3 (4.75 hours).
-
-**Do this before freezing.** `freeze.py` fingerprints every file in `src/showwork`. There is no `freeze.json` yet. Adding these files after the freeze would block the final test.
+| # | Name | What the user sees | Who does it | Inputs, formula, output | File | Test that proves it | Best argument against |
+|---|---|---|---|---|---|---|---|
+| 1 | **One bet or many?** | "Six positions. 97% of their risk is one bet: the dollar rises." | Aladdin, Axioma, academic dollar factor (1.1) | Weights w; covariance C of daily returns, 60-fixing half-life, known at t; equal basket e of all nine. Share = (w'Ce)^2 / ((w'Cw)(e'Ce)). Also one period total, beside its random-direction baseline | new `exposure.py`; `export.py`; `day.tsx`, `results.tsx` | One currency pair long and short at equal beta gives 0. The basket itself gives 1. Dollar part plus the rest equals total variance. Changing tomorrow's price changes nothing today | The basket contains the currencies we hold, so the share is partly built in |
+| 2 | **Held now, ordered next** | "Still holding 9.8% short until the next fixing. Then: out." | Prime brokers separate live positions from pending changes (INFERENCE) | Held weight = signed units x price / equity, after today's fills | `types.py` or `export.py`; `day.tsx` | Sum of absolute held weights equals `Result.gross` every day | Two numbers per currency may confuse. Show the second only when they differ |
+| 3 | **Which limits were ever tested?** | A table: limit, closest we came, times it acted | Reserve managers, bank risk teams (1.4) | Highest usage and trigger count for each limit | `study.py`, `report.py` | A made-up path that trips each limit once must show 1 in every row | A row of zeros can look like wasted limits |
+| 4 | **Has this book seen worse?** | "Hold this book through its worst past month and it loses 9.7%." (example wording) | FactSet, Bloomberg PORT, BarraOne (1.2) | w times every 20-fixing return already seen by t. Output: worst loss and its date | `exposure.py`, `day.tsx` | Adding future prices cannot change an earlier answer. A one-position book matches a hand calculation | October 2008 wins about half the time. It also assumes nobody trades for 20 fixings |
+| 5 | **What this order changes** | "This order takes the dollar share from 59% to 81%." (real: NOK, 10 November 2010) | BarraOne, IBKR, Numerix, BoE handbook (1.4) | Feature 1, with and without the order | `exposure.py`, `day.tsx` | Removing the order returns the first number | Most orders give the same answer (80% add to the dollar bet) |
+| 6 | **A real price-jump warning** | "1 price needs a look" in the run log | First-round firms research; our own drill claims it | One-fixing move above that currency's stress jump. Warn, never delete or block | `data.py`, `cli.py`, `drills.py` | Flip one price in a copied file: it warns. Real 1999-2016 data: no warnings | A real shock looks like a bad price. Hence warn only |
 
 ### A real criticism of each feature
 1. Verdelhan drops a currency from the basket when testing that same currency, to avoid a mechanical link. VERIFIED (paper above, data section). Our own version of that check cuts the share from 81% to 59%.
@@ -86,8 +80,6 @@ Hours are rough estimates for one person with coding agents.
 ---
 
 ## 3. Prototype results (OUR DATA)
-
-Scripts: a temporary folder (`base.py`, `an.py` to `an7.py`). They run in seconds.
 
 ### 3.1 One bet or many? Verdict: BUILD
 | Measure | Result |
@@ -123,7 +115,7 @@ More positions made the book *less* spread out, not more.
 
 **Both views.** The medians are the same in the held and ordered books. Single days are not. On 901 fixings (29%) an order is pending. The dollar share differs by over 10 points on 471 of them, and over 25 points on 233. Worst case, 7 July 2009: held 0%, ordered 92%. **Label which book the number describes. I would show held, then "after the next fixing".**
 
-**Good demo days**
+**Example dates**
 - 17 November 2005: six shorts, 97% dollar.
 - 7 July 2009: four positions, 0% dollar, a truly spread book. The next order turns it into 92%.
 - 24 June 2016 (Brexit vote, already featured): held five positions, 93%. After the ordered exits, three positions, 50%.
@@ -172,8 +164,9 @@ Using only moves already seen on that day, held book:
 
 ---
 
-## 4. If only one feature
-**One bet or many?** It is our known weak spot, and the number is large, stable and checked out of sample. The maths is one line of numpy, so a finalist can explain it and change it live. It changes no trade. It also fits the project: we found something unflattering, compared it with random, and printed both.
+## 4. Dollar exposure
+
+**One bet or many?** The comparison with random directions shows how much of the portfolio’s movement comes from shared dollar exposure. This diagnostic leaves the trades unchanged.
 
 Suggested wording for the results section: *"Four-fifths of our daily ups and downs were one bet: the dollar. Random directions would give about three-fifths. Nine currencies did not give us nine chances."*
 

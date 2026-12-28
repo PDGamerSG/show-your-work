@@ -28,7 +28,7 @@ An order book is the list of people waiting to buy and sell one thing. A trade h
 | FOK, "all or nothing" | Nothing trades at all unless everything can |
 | Post-only, "only wait" | Refused if any of it would trade at once |
 
-Three choices a judge may ask about:
+Three design choices affect how orders match.
 
 - **Changing an order.** A smaller size keeps its place in line. A new price or a larger size goes to the back, and may trade at once.
 - **Trading with yourself.** The older order is cancelled and the new one carries on. CME does this by default. London makes each member choose.

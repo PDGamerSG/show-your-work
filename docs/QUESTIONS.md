@@ -1,6 +1,6 @@
-# Questions a judge may ask
+# Questions about the system
 
-Fifteen short answers for a live call. Each one ends with the place that proves it. "Practice" is 2005 to 2016. The "final test" is 2017 to 2026.
+Each answer links to the evidence. “Practice” covers 2005 to 2016. The “final test” covers 2017 to 2026.
 
 ### 1. Why these five factors?
 
@@ -66,13 +66,13 @@ We decide at one daily price and trade at the next, using only what was publishe
 
 The code refused those years until the rules were frozen, and the test ran once, on GitHub's machine. One year overlaps: an earlier experiment on dollar-yen used 2008 to 2017, lost 1.4% and was dropped, and no setting came from it. Without 2017 the yearly average falls to +0.92%, with a 95% range of −0.73% to +2.54%. This is a check after the result. The files were in the repository all along, so the lock cannot prove that nobody looked.
 
-**Proof:** [freeze.json](../freeze.json), [receipt](../final_receipt.json), [the correction](../README.md#the-result), [known weak points](DESIGN.md#known-weak-points)
+**Proof:** [freeze.json](../freeze.json), [receipt](../final_receipt.json), [the correction](../README.md#two-checks-after-the-result), [known weak points](DESIGN.md#known-weak-points)
 
 ### 12. What did AI do, and what did it get wrong?
 
-AI agents did research, wrote code and checked each other's work, and the log lists it all. One error is still in the frozen final report: it blames price moves for passing the 75% dollar limit, but closing a trade did it. Another was a fake test for Storm that was too easy, so its "Better than luck" was withdrawn.
+AI helped with research, implementation, testing and review. We withdrew Storm’s “Better than luck” verdict because its simulated alternatives were too easy to beat. The frozen report also attributed the peak dollar exposure to price changes alone. We later found two cases where closing an Australian dollar position pushed exposure above 75%.
 
-**Proof:** [AI log](AI_LOG.md), [the correction](../README.md#the-result)
+**Proof:** [AI log](AI_LOG.md), [the correction](../README.md#two-checks-after-the-result)
 
 ### 13. Explain the order book in one minute.
 

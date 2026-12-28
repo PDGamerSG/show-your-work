@@ -45,7 +45,7 @@ Individual central-bank rate pages: only the ECB's was tested. BIS compiles the 
 
 First dates at Yahoo: SPY 1993-01, XLE 1998-12, QQQ 1999-03, IWM 2000-05, EFA 2001-08, TLT/IEF/LQD 2002-07, EEM 2003-04, VNQ 2004-09, GLD 2004-11, DBC 2006-02, HYG 2007-04. All reach 2026-12-24, with no missing sessions against SPY and no high/low inconsistencies.
 
-So the ETF option has **better prices and an unusable licence**. All 13 are available from April 2007, 11 from late 2004. Trend, momentum, volatility and dividend yield are buildable; true value and positioning are weak. ETF costs would be a small half-spread plus commission; I did not source a figure. The only clean route is a script each judge runs, which breaks "offline" and can fail on the day. Adjusted closes also change after each dividend, so hashes would not stay stable.
+So the ETF option has **better prices and an unusable licence**. All 13 are available from April 2007, 11 from late 2004. Trend, momentum, volatility and dividend yield are buildable; true value and positioning are weak. ETF costs would be a small half-spread plus commission; I did not source a figure. Downloading fresh data on each machine would prevent offline reproduction. Adjusted closes also change after each dividend, so hashes would not stay stable.
 
 ## 4. India
 
@@ -115,17 +115,17 @@ Bonus-factor choice: CFTC crowding is the stronger one, because it is per curren
 9. BIS weekend cells are blank for some currencies. Forward-fill, never backfill.
 10. The files run to December 2026. Seal the test period before anyone plots them.
 
-## 9. BUILD THIS (ranked)
-| # | Item | Test that proves it | Hours | Why a judge cares |
-|---|---|---|---|---|
-| 1 | Frozen `data/` folder, manifest, `verify_data` command | Hash mismatch fails the run; the pipeline runs with the network off | 0.75 | Anyone can reproduce every number |
-| 2 | Loader with one `available_from` date per value | Change all future values; past signals must not move | 1.5 | Proves no look-ahead |
-| 3 | Quarterly-CPI and CFTC-delay rules | Unit tests: Q1 AUD CPI unusable in March; 30 Sept 2025 report unusable before 20 Nov 2025 | 0.75 | Specific, easy to explain live |
-| 4 | Next-fixing fills, calendar-day carry, per-currency costs | Hand-worked three-day example including a weekend | 1 | Backtest quality |
-| 5 | Cost sweep 0-3x, break-even cost, Fed-noon fill check | Same signals, only the fill or cost changes | 0.75 | Shows fragility honestly |
-| 6 | CFTC crowding as the bonus factor, neutral for SEK and NOK | Ablation on the 7 covered currencies | 1 | Unusual public data, clean licence |
+## 9. Data checks
+| # | Item | Test that proves it |
+|---|---|---|
+| 1 | Frozen `data/` folder, manifest, `verify_data` command | Hash mismatch fails the run; the pipeline runs with the network off |
+| 2 | Loader with one `available_from` date per value | Change all future values; past signals must not move |
+| 3 | Quarterly-CPI and CFTC-delay rules | Unit tests: Q1 AUD CPI unusable in March; 30 Sept 2025 report unusable before 20 Nov 2025 |
+| 4 | Next-fixing fills, calendar-day carry, per-currency costs | Hand-worked three-day example including a weekend |
+| 5 | Cost sweep 0-3x, break-even cost, Fed-noon fill check | Same signals, only the fill or cost changes |
+| 6 | CFTC crowding as the bonus factor, neutral for SEK and NOK | Ablation on the 7 covered currencies |
 
-## 10. DO NOT BUILD
+## 10. Exclusions
 - ETF or NSE prices committed to a public repo, or VIX in any form.
 - Anything read from FRED, Stooq, GDELT or Google Trends at run time.
 - Candlesticks, ATR, intraday stops or volume signals on fixing data.

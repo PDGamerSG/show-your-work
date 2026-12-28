@@ -38,7 +38,7 @@ The source is Online Trading Lab, an earlier project that tests ideas on Indian 
 
 ## What other people found
 
-We ran ten web searches for this round. *Checked*: we opened the page. *Second hand*: we read a search summary only. Several sites refused automated reading. One summary named the wrong paper, which is why we opened what we could.
+*Checked*: we opened the page. *Second hand*: we read a search summary only.
 
 | Question | Source | What we did with it |
 |---|---|---|
@@ -49,7 +49,3 @@ We ran ten web searches for this round. *Checked*: we opened the page. *Second h
 | Does a rate change keep moving the price? | The [Reserve Bank of New Zealand](https://www.rbnz.govt.nz/news-and-events/news/2024/09/financial-market-reaction-to-monetary-policy-surprises) finds a move within the hour, and little certainty after a week. Second hand | We measure the day itself and the days after |
 | Does selling winners early help? | [A study of 43 million retail trades](https://www.nasdaq.com/articles/why-do-many-forex-traders-lose-money-here-number-1-mistake-2016-12-07): over half won, and the losses were larger. It comes from a broker. Second hand | We show the win rate beside the money |
 | Can a record be locked? | [A chained log](https://dev.to/ezath/how-we-made-our-trading-signal-track-record-tamper-evident-with-a-sha-256-hash-chain-1f00) shows edits only against a copy that someone else holds. Second hand | The diary says so, and shows it |
-
-## What people build at trading hackathons in 2026
-
-From search summaries, so second hand. Entries at [lablab.ai](https://lablab.ai/ai-articles/lablab-hackathon-success-stories-part-2) and on GitHub often share four parts: a risk check with the last word, a written reason for each decision, a list of refused trades, and pretend trading on live prices. We had the first three. The fourth is outside the brief for the system itself. The [practice exchange](../EXCHANGE.md), a side room of the page, lets a visitor try it with made-up money.

@@ -4,7 +4,7 @@
 
 **INFERENCE — verdict.** Freeze the complete trading policy. Test its daily net return over cash once. Estimate five paired removal effects, use Holm on those five and present shifts as a separate timing diagnostic. Explain how a useless vote can still improve profit. Use all 32 configurations for allocation only. Choosing the winner from that table turns the holdout into development data. [Protocol, categories 1–7][ahm] · [Holm §2][holm] · [Attribution §§4–5][shap]
 
-**Reading key.** VERIFIED means a source was opened and its indicated passage inspected, or the stated calculation ran locally. It does not mean an empirical paper was independently replicated. SECONDARY means only an abstract, snippet or indirect account was available. INFERENCE covers recommendations, calculations from assumptions, trade-offs and hours. For the method register, published methods and study findings carry VERIFIED unless marked differently. Every recommendation and application to the proposed system carries INFERENCE. The evidence screen is bounded. Search terms, locations and access failures are in the accompanying search log.
+**Reading key.** VERIFIED means a source was opened and its indicated passage inspected, or the stated calculation ran locally. It does not mean an empirical paper was independently replicated. SECONDARY means only an abstract, snippet or indirect account was available. INFERENCE covers recommendations, calculations from assumptions, and trade-offs. For the method register, published methods and study findings carry VERIFIED unless marked differently. Every recommendation and application to the proposed system carries INFERENCE. The evidence screen is bounded.
 
 ## 1 · What counts as evidence
 
@@ -21,7 +21,7 @@
 
 ## 2 · Method register
 
-Use $d_{tk}$ for benchmark loss minus candidate loss, or candidate net return minus benchmark net return. A positive value favors the candidate. Use $K$ actual competitors, $\bar d_k$ their means, $\hat\omega_k$ the estimated long-run standard deviation of $\sqrt T\bar d_k$, and $d^*$ one joint time resample of the entire matrix. Use the same dates for all columns in each draw. $\Phi$ denotes the standard normal CDF. INFERENCE applies to engineering choices below.
+Use $d_{tk}$ for benchmark loss minus candidate loss, or candidate net return minus benchmark net return. A positive value favors the candidate. Use $K$ candidate strategies, $\bar d_k$ their means, $\hat\omega_k$ the estimated long-run standard deviation of $\sqrt T\bar d_k$, and $d^*$ one joint time resample of the entire matrix. Use the same dates for all columns in each draw. $\Phi$ denotes the standard normal CDF. INFERENCE applies to engineering choices below.
 
 ### Sampling uncertainty
 
@@ -49,7 +49,7 @@ $$b_N=\sigma_s[(1-\gamma)\Phi^{-1}(1-1/N)+\gamma\Phi^{-1}(1-1/(eN))],\quad DSR=P
 
 INFERENCE · This asks whether the selected winner clears an approximate expected lucky maximum. It is neither a posterior probability of skill nor an exact family-wise test. For one prespecified strategy use a fixed benchmark, e.g. 0, without this maximum approximation. Avoid DSR for an incomplete search log, an uncertain effective N, unstable higher moments or serially dependent observations. Five features do not imply five independent strategies. The 32 attribution runs do not automatically count as 32 searches either. They become selection opportunities if used to change the winner.
 
-**VERIFIED · [Bailey, Borwein, López de Prado and Zhu, The Probability of Backtest Overfitting, §§2–3, 2015 revision][pbo].** CSCV takes a $T\times K$ matrix of aligned returns from alternative strategies observed through time. Partition rows into an even number S of equal contiguous blocks. For every one of $\binom{S}{S/2}$ training halves, select the best in-sample rule under a fixed score. On the complement, rank that same rule from 1 worst to K best. Record $\omega=r/(K+1)$ and $\lambda=\log(\omega/(1-\omega))$. Estimate PBO by the share $\lambda\le0$, counting the median as failure under this convention. INFERENCE · Freeze ties, use midranks out of sample, and report exact median ties separately. Large values suggest unstable ranking in this candidate set. A low value can coexist with losses, leakage or weak rivals. Ten blocks would give 252 overlapping splits, not 252 independent histories. Use only as a development diagnostic if there was a material competition among strategies. No meaningful one-column PBO.
+**VERIFIED · [Bailey, Borwein, López de Prado and Zhu, The Probability of Backtest Overfitting, §§2–3, 2015 revision][pbo].** CSCV takes a $T\times K$ matrix of aligned returns from alternative strategies observed through time. Partition rows into an even number S of equal contiguous blocks. For every one of $\binom{S}{S/2}$ training halves, select the best in-sample rule under a fixed score. On the complement, rank that same rule from 1 worst to K best. Record $\omega=r/(K+1)$ and $\lambda=\log(\omega/(1-\omega))$. Estimate PBO by the share $\lambda\le0$, counting the median as failure under this convention. INFERENCE · Freeze ties, use midranks out of sample, and report exact median ties separately. Large values suggest unstable ranking in this candidate set. A low value can coexist with losses, leakage or weak alternatives. Ten blocks would give 252 overlapping splits, not 252 independent histories. Use only as a development diagnostic if there was a material competition among strategies. No meaningful one-column PBO.
 
 **VERIFIED · [White (2000), A Reality Check for Data Snooping, §§2–3][white].** Test $H_0:\max_k E d_k\le0$. Take $V=\max_k\sqrt T\bar d_k$ and compare to $V^*=\max_k\sqrt T(\bar d_k^*-\bar d_k)$ over joint stationary resamples. Reject on a sufficiently large upper tail statistic. Centering all at zero gives a least-favorable null. This needs a complete comparable family, consistent joint bootstrap and stable short-memory differentials. INFERENCE · Irrelevant volatile alternatives can make it conservative. A rejection does not identify the successful factor. Skip for one frozen policy.
 
@@ -58,7 +58,6 @@ INFERENCE · This asks whether the selected winner clears an approximate expecte
 **VERIFIED · [Romano and Wolf (2005), Algorithms 3.1–3.2 and 4.1–4.2][rw].** To identify individual winners while controlling the chance of any false rejection, order observed one-sided t statistics descending. For each remaining set R compare to the $1-\alpha$ quantile of $\max_{j\in R}(\bar d^*_j-\bar d_j)/SE^*_j$ using the same joint resamples and new standard errors. Reject every exceedance, remove them and continue until none pass. Requires consistent joint approximation and valid studentization. INFERENCE · This uses correlation and can improve power over simpler bounds. Five tests do not justify the extra calibration burden here. Independent randomizations per column cannot stand in for a joint bootstrap.
 
 **VERIFIED · [Holm (1979), §2][holm] and [Harvey, Liu and Zhu (2016), §3.4][hlz].** For ordered p-values $p_{(1)}\le\cdots\le p_{(m)}$, return $\tilde p_{(i)}=\min(1,\max_{j\le i}(m-j+1)p_{(j)})$ and restore original order. This controls family-wise error under arbitrary dependence **if the marginal p-values are valid**. For five tests, compare sequentially to 0.01, 0.0125, 0.01667, 0.025 and 0.05, stopping at the first failure. INFERENCE · Implement. Keep all five slots even if a factor never changes a decision. Give it p = 1 for the family and show “no comparison” in the table. Holm does not cure a bad null.
-
 
 ### Factor discovery and replication
 
@@ -102,7 +101,6 @@ Each cell gives percentage rejected under 5% one-sided / 1% one-sided / 5% two-s
 **INFERENCE.** Approximate years for 80% power are $[(1.645+0.842)/S]^2$, around 24.7 for S = 0.5. The exact noncentral-t inversion for 2, 4, 8 and 12 years gives 80%-power Sharpe thresholds of 1.76, 1.24, 0.88 and 0.72 at 5% one-sided. Those are different from the observed Sharpe needed for a one-off rejection, respectively 1.17, 0.82, 0.58 and 0.47. For a factor contrast S refers to the mean divided by the standard deviation of the paired difference and annualized. It is not the difference between two Sharpes. Serial dependence, nonstationarity, costs, sparse outcomes and active search can change power in either direction. A holdout establishes realized results and exposes failures under its conditions. It cannot certify future profitability or worst possible loss. [Lo][lo] · [Protocol][ahm]
 
 **VERIFIED local selection check ·** selection.py, 100,000 Gaussian null draws conditional on one fixed set of five persistent sign paths, known volatility, no costs. Each nonempty subset trades the sum of its signs divided by five. The exact conditional z-test rejected 4.948% for the fixed full policy and 32.887% for the best of 31 unadjusted z-scores. Bonferroni at 5%/31 gave 2.191%. INFERENCE · Those percentages depend on the candidate correlations. Never use them as universal rates. [White][white]
-
 
 ## 4 · A factor trial that can fail
 
@@ -209,7 +207,6 @@ Each cell gives percentage rejected under 5% one-sided / 1% one-sided / 5% two-s
 
 INFERENCE · The Shapley total reconciles to the full expected gain. Removal answers five different questions and counts overlapping contributions repeatedly. In this toy the engine with only F1–F4 needs unanimity to trade. The five-vote version needs four votes in agreement. The extra opportunities explain why even noise has value under this fixed threshold. [Attribution][shap]
 
-
 ## 6 · A verifiable lock
 
 **INFERENCE design, based on [the protocol][ahm], [Git tags][git], [Git ancestry][ancestry], [GitHub attestations][gh] and [RFC 3161 §1][rfc].** No remote action or registration was performed.
@@ -265,20 +262,18 @@ INFERENCE · Suggested verdicts are “higher on this sample”, “lower on thi
 
 The C++ experiment scenarios are 0 for all noise, 1 for F1 predictive, 2 for a predictive F1 with an identical F2. The counts labeled any_noise refer to the remaining independent input columns. Those columns need not have zero policy effect. Timing and paired tests are distinct. The power calculation generates power.csv in its current directory. Reference links and passages are logged in search-log.json.
 
-## BUILD THIS
+## Proposed checks
 
-**INFERENCE estimates** assume that a working, deterministic daily engine already exists. These are incremental hours, not estimates for building a trading application. [Protocol][ahm] · [Holm][holm] · [Attribution][shap] · [Resampling][sb]
+| # | Rule | Verification |
+|---|---|---|
+| 1 | Freeze boundaries and one policy. Hash the inputs and record the commit ID. | Future corruption leaves past unchanged. Tampered inputs fail. |
+| 2 | Reconcile every fill and daily equity change. Export period, target and loss tables. | Hand-built gap, reversal, all-flat and risk-halt scenarios reconcile. |
+| 3 | Cache 32 traced replays, removal, addition and Shapley on $A\bar x$. | Sum identity, duplicate and dummy fixtures, compare 120 orders. |
+| 4 | Geometric blocks on joint daily differences, basic interval and Holm. | Identical returns give no lift. Seed repeats. Noise and injected signal tests. |
+| 5 | Rotate each factor, rerun costs, show fake range, rank and matched exposure diagnostics. | Zero shift recovers real, constant signal ties, clone has no unique information. |
+| 6 | Document statistical power, two stress cases and any failed hypotheses. | Verify a cost-only increase cannot increase profit on fixed fills. |
 
-| Rank | Rule | Verification | Hours | Judge benefit |
-|---|---|---|---:|---|
-| 1 | Freeze boundaries and one policy. Hash the inputs and record the commit ID. | Future corruption leaves past unchanged. Tampered inputs fail. | 0.6 | Honest testing and auditability |
-| 2 | Reconcile every fill and daily equity change. Export period, target and loss tables. | Hand-built gap, reversal, all-flat and risk-halt scenarios reconcile. | 1.0 | Direct rubric coverage |
-| 3 | Cache 32 traced replays, removal, addition and Shapley on $A\bar x$. | Sum identity, duplicate and dummy fixtures, compare 120 orders. | 0.8 | Correlated-factor explanation |
-| 4 | Geometric blocks on joint daily differences, basic interval and Holm. | Identical returns give no lift. Seed repeats. Noise and injected signal tests. | 0.8 | Shows uncertainty and multiplicity |
-| 5 | Rotate each factor, rerun costs, show fake range, rank and matched exposure diagnostics. | Zero shift recovers real, constant signal ties, clone has no unique information. | 0.8 | Memorable falsification experiment |
-| 6 | Add the power example, two stress cases and a failed hypothesis to the demo if one failed. | Verify a cost-only increase cannot increase profit on fixed fills. | 0.4 | Clear defense of limits |
-
-## DO NOT BUILD
+## Exclusions
 
 **INFERENCE.** Skip a composite score, separate DSR/PBO/SPA/Reality Check stack, CPCV for fixed rules, a fitted conditional market simulator, IID day shuffles as proof, and optimization over the 32 holdout rows. Avoid a fake discovery threshold, a promise of proof of never seeing public prices, and a claim that a stop guarantees the largest realized loss. [Protocol][ahm] · [Group tests][perm] · [Leakage counterexample][honest]
 
@@ -316,4 +311,3 @@ The C++ experiment scenarios are 0 for all noise, 1 for F1 predictive, 2 for a p
 [gh]: https://docs.github.com/en/actions/concepts/security/artifact-attestations
 [rfc]: https://datatracker.ietf.org/doc/html/rfc3161
 [verify]: https://git-scm.com/docs/git-verify-tag
-

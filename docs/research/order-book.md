@@ -68,7 +68,7 @@ A call auction collects orders without matching them. Then everyone trades at **
 
 **Careful:** our data is not an auction. The [ECB](https://www.ecb.europa.eu/stats/pdf/exchange/Frameworkfortheeuroforeignexchangereferencerates.en.pdf) sets its rates once a day from firm quotes and trades on the major platforms (2.5). When it uses quotes, it takes the middle. The rates are for information, not for trading. Like an auction, it gives one price. Unlike one, nobody trades in it.
 
-## 7. Questions a judge may ask
+## 7. Questions about order matching
 
 **Why does the resting order set the price?** It was a public offer, and the newcomer accepted it. The newcomer may get a better price than their limit, never a worse one.
 

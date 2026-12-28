@@ -1,8 +1,8 @@
 # Risk, sizing, exits, targets, costs, execution
 
-Labels: VERIFIED = I opened the source. SECONDARY = abstract, snippet or second-hand. INFERENCE = my judgement. MY SIM = my own Monte Carlo on made-up returns, not market data. Scripts: `a throwaway simulation script` and `c.py`.
+Labels: VERIFIED = I opened the source. SECONDARY = abstract, snippet or second-hand. INFERENCE = my judgement. MY SIM = my own Monte Carlo on made-up returns, not market data.
 
-Assumption: no product was named to me. The main rule set is for G10 forex pairs against USD, daily data, because COMMON.md says no visible rival uses it. Column 2 in section 8 converts it to one index ETF or a NIFTY future.
+The main example uses daily data for G10 currencies against USD. Section 8 also covers an index ETF and a NIFTY future.
 
 ## 0. What matters most
 1. A stop is a trigger, not a maximum loss. Publish three numbers per trade: planned, 1-in-100 stopped loss, and stress loss.
@@ -264,19 +264,17 @@ Notes
 - The levels -6 / -12 / -20 are 0.75, 1.5 and 2.5 annual sigmas. They are my choice, not a published optimum.
 - The 0.25 Kelly line can bind: with a half-Sharpe of 0.3, 8% volatility is 0.27 Kelly, so volatility drops to 7.5%.
 
-## 9. BUILD THIS (hours are rough estimates for one person with coding agents)
-1. **Pre-trade risk check with reason codes** (2 h). Section 7 as one pure function returning size, codes and messages. Test: one failing case per code, plus a random-input test that no accepted order breaks a limit. Why: covers risk marks and "reason for each trade", and suits a live edit.
-2. **Three-number loss display and gap audit** (1 h). Planned, realised, stress. Test: a made-up 10% gap through the stop must book the full loss. Report the realised/planned histogram. Why: an honest answer to "maximum loss per trade".
-3. **Drawdown ladder with timed restart and shadow book** (1.5 h). Test: a falling-then-rising path must halt, restart on the exact session, and retire at -20%. Show permanent halt against ladder. Why: a visible bug most backtests hide.
-4. **Three-way sizing** (1 h). min(planned, stress, cap), then book scaling. Test: hand-worked example; size never rises when volatility or correlation rises.
-5. **Cost ladder and break-even** (1 h). 1x, 2x, 3x, 5x, plus financing on its own line. Test: zero-cost run equals gross; cost equals notional x rate by hand.
-6. **Target card with odds stated first** (0.5 h). Commit the target and probability before the holdout; then show hits against the binomial range. Test: formula matches the table in section 4.
-7. **Shock replay and block bootstrap** (1.5 h). Test: block length 1 matches plain resampling; fixed seed reproduces.
-8. **Exit comparison** (1 h). Signal only, signal + 3 ATR, signal + time stop, on development data only. Report even if the stop hurts. Why: matches the evidence that stops often do.
+## 9. Proposed checks
+1. **Pre-trade risk check with reason codes**. Section 7 as one pure function returning size, codes and messages. Test: one failing case per code, plus a random-input test that no accepted order breaks a limit. Why: covers risk marks and "reason for each trade", and suits a live edit.
+2. **Three-number loss display and gap audit**. Planned, realised, stress. Test: a made-up 10% gap through the stop must book the full loss. Report the realised/planned histogram. Why: an honest answer to "maximum loss per trade".
+3. **Drawdown ladder with timed restart and shadow book**. Test: a falling-then-rising path must halt, restart on the exact session, and retire at -20%. Show permanent halt against ladder. Why: a visible bug most backtests hide.
+4. **Three-way sizing**. min(planned, stress, cap), then book scaling. Test: hand-worked example; size never rises when volatility or correlation rises.
+5. **Cost ladder and break-even**. 1x, 2x, 3x, 5x, plus financing on its own line. Test: zero-cost run equals gross; cost equals notional x rate by hand.
+6. **Target card with odds stated first**. Commit the target and probability before the holdout; then show hits against the binomial range. Test: formula matches the table in section 4.
+7. **Shock replay and block bootstrap**. Test: block length 1 matches plain resampling; fixed seed reproduces.
+8. **Exit comparison**. Signal only, signal + 3 ATR, signal + time stop, on development data only. Report even if the stop hurts. Why: matches the evidence that stops often do.
 
-Total about 9.5 h. If time is short, build 1 to 6 (7 h).
-
-## 10. DO NOT BUILD
+## 10. Exclusions
 - Full or half Kelly sizing.
 - A permanent halt, or a restart that waits for recovery while flat.
 - Stopping, or raising size, because of the monthly target.

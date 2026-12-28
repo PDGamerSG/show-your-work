@@ -21,6 +21,7 @@ import {
   showTicks,
   type Market,
 } from "@/exchange/lib/market"
+import { TRADING } from "@/exchange/lib/modes"
 import { useSession } from "@/exchange/lib/use-session"
 import { usePriceDirection } from "@/exchange/lib/use-ticker"
 import { Button } from "@/components/ui/button"
@@ -43,6 +44,7 @@ export function Depth({ which }: { which: Which }) {
   const [step, setStep] = useState<number>()
   const [view, setView] = useState<View>("both")
   const { fillFromBook } = useOrderForm()
+  const pick = TRADING[session.mode] ? fillFromBook : null
   const listRef = useRef<HTMLDivElement>(null)
   const capacity = useRowCapacity(listRef)
 
@@ -139,7 +141,7 @@ export function Depth({ which }: { which: Which }) {
             priceDecimals={priceDecimals}
             sizeDecimals={sizeScale}
             mine={mine}
-            onSelect={select(fillFromBook, priceDecimals, sizeScale)}
+            onSelect={pick && ((row) => pick(row.price.toFixed(priceDecimals)))}
             align="bottom"
           />
         )}
@@ -167,7 +169,7 @@ export function Depth({ which }: { which: Which }) {
             priceDecimals={priceDecimals}
             sizeDecimals={sizeScale}
             mine={mine}
-            onSelect={select(fillFromBook, priceDecimals, sizeScale)}
+            onSelect={pick && ((row) => pick(row.price.toFixed(priceDecimals)))}
           />
         )}
       </div>
@@ -176,15 +178,6 @@ export function Depth({ which }: { which: Which }) {
     </div>
   )
 }
-
-const select =
-  (
-    fill: (price: string, quantity?: string) => void,
-    priceDecimals: number,
-    sizeDecimals: number
-  ) =>
-  (row: DepthRow) =>
-    fill(row.price.toFixed(priceDecimals), row.total.toFixed(sizeDecimals))
 
 /** Grouped, trimmed to what fits, with a running total. */
 function sideRows(
@@ -268,7 +261,7 @@ function ViewToggle({
   const options: { value: View; label: string; icon: ReactNode }[] = [
     {
       value: "both",
-      label: "Bids and asks",
+      label: "Buyers and sellers",
       icon: (
         <>
           <rect x="3" y="3" width="14" height="6" rx="1" />
@@ -278,12 +271,12 @@ function ViewToggle({
     },
     {
       value: "bids",
-      label: "Bids only",
+      label: "Buyers only",
       icon: <rect x="3" y="10" width="14" height="7" rx="1" />,
     },
     {
       value: "asks",
-      label: "Asks only",
+      label: "Sellers only",
       icon: <rect x="3" y="3" width="14" height="7" rx="1" />,
     },
   ]
@@ -296,7 +289,7 @@ function ViewToggle({
           aria-label={label}
           aria-pressed={view === value}
           onClick={() => onChange(value)}
-          className={`flex h-7 w-7 items-center justify-center rounded-md transition-colors duration-200 ${view === value ? "bg-foreground/10 text-foreground" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}
+          className={`flex h-9 w-9 items-center justify-center rounded-md transition-[background-color,color,scale] active:scale-90 lg:h-8 lg:w-8 ${view === value ? "bg-foreground/10 text-foreground" : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"}`}
         >
           <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             {icon}
@@ -322,7 +315,7 @@ function GroupSelect({
       <select
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-7 cursor-pointer rounded-md border border-border bg-transparent px-1.5 font-mono text-xs text-muted-foreground tabular-nums transition-colors duration-200 outline-none hover:text-foreground"
+        className="h-9 cursor-pointer rounded-md border border-border bg-raised px-1.5 font-mono text-xs text-muted-foreground tabular-nums transition-colors duration-200 outline-none hover:border-foreground/40 hover:text-foreground lg:h-8"
       >
         {steps.map((step) => (
           <option

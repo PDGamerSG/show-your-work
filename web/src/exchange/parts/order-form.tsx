@@ -22,6 +22,9 @@ type OrderFormState = {
   setQuantity: (quantity: string) => void
   /** Clicking a book level loads it into the form, the way every exchange does. */
   fillFromBook: (price: string, quantity?: string) => void
+  /** On a small screen the ticket is a sheet. A press on the book opens it. */
+  ticketOpen: boolean
+  setTicketOpen: (open: boolean) => void
 }
 
 const Context = createContext<OrderFormState | null>(null)
@@ -31,15 +34,17 @@ const Context = createContext<OrderFormState | null>(null)
    of them on the trade page. */
 export function OrderFormProvider({ children }: { children: ReactNode }) {
   const [side, setSide] = useState<Side>("buy")
-  const [type, setType] = useState<OrderType>("limit")
+  const [type, setType] = useState<OrderType>("market")
   const [price, setPrice] = useState("")
   const [quantity, setQuantity] = useState("")
+  const [ticketOpen, setTicketOpen] = useState(false)
 
   const fillFromBook = useCallback(
     (nextPrice: string, nextQuantity?: string) => {
       setType("limit")
       setPrice(nextPrice)
       if (nextQuantity) setQuantity(nextQuantity)
+      setTicketOpen(true)
     },
     []
   )
@@ -55,8 +60,10 @@ export function OrderFormProvider({ children }: { children: ReactNode }) {
       quantity,
       setQuantity,
       fillFromBook,
+      ticketOpen,
+      setTicketOpen,
     }),
-    [side, type, price, quantity, fillFromBook]
+    [side, type, price, quantity, fillFromBook, ticketOpen]
   )
 
   return <Context.Provider value={value}>{children}</Context.Provider>

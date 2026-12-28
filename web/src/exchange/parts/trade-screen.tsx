@@ -164,16 +164,20 @@ function Phone({ symbol, books }: { symbol: string; books: Tab[] }) {
 
 /** Where there is no room beside the chart, the ticket slides up. */
 function TicketSheet({ symbol }: { symbol: string }) {
-  const { side, setSide } = useOrderForm()
+  const {
+    side,
+    setSide,
+    ticketOpen: open,
+    setTicketOpen: setOpen,
+  } = useOrderForm()
   const { market, fake } = useSession()
-  const [open, setOpen] = useState(false)
   if (market && !fake) return null
   const start = (next: Side) => () => {
     setSide(next)
     setOpen(true)
   }
   const big =
-    "h-12 rounded-xl text-base font-semibold text-background transition-opacity hover:opacity-90"
+    "h-12 rounded-xl text-base font-semibold text-background transition-[filter,scale] hover:brightness-110 active:scale-[0.98]"
   return (
     <>
       <div className="grid flex-none grid-cols-2 gap-2 pb-[env(safe-area-inset-bottom)]">

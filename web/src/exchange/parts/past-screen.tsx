@@ -102,7 +102,7 @@ function Prices({ past, asked }: { past: PastPrices; asked?: string }) {
             key={code}
             href={`/past/${code}`}
             aria-current={code === currency ? "page" : undefined}
-            className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${code === currency ? "border-foreground/50 bg-foreground/10 font-semibold" : "border-border text-muted-foreground hover:text-foreground"}`}
+            className={`flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold transition-[background-color,border-color,color,scale] active:scale-[0.97] ${code === currency ? "border-foreground bg-foreground text-background" : "border-border bg-raised text-muted-foreground hover:border-foreground/40 hover:text-foreground"}`}
           >
             <CoinLogo asset={code} className="h-5 w-5" />
             {code}
@@ -196,7 +196,7 @@ function Prices({ past, asked }: { past: PastPrices; asked?: string }) {
               <a
                 href={link}
                 data-slot="button"
-                className="flex min-h-11 items-center justify-center rounded-lg bg-foreground px-4 text-center text-sm font-semibold text-background hover:opacity-90"
+                className="flex min-h-11 items-center justify-center rounded-lg bg-foreground px-4 text-center text-sm font-semibold text-background transition-[background-color,scale] hover:bg-foreground/85 active:scale-[0.98]"
               >
                 See what our system decided that day
               </a>

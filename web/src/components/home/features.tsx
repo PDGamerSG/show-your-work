@@ -1,3 +1,4 @@
+import { createElement } from "react"
 import { ArrowRightIcon } from "lucide-react"
 import { buttonVariants } from "@/components/ui/button"
 import { CHAPTERS } from "@/lib/chapters"
@@ -186,7 +187,6 @@ function Heading({
 }
 
 function ToolCard({ tool, half }: { tool: Tool; half: boolean }) {
-  const Icon = iconOf(tool.id)
   return (
     <li
       className={cn(
@@ -201,7 +201,10 @@ function ToolCard({ tool, half }: { tool: Tool; half: boolean }) {
       >
         <span className="flex grow flex-col p-5 sm:p-6">
           <span className="flex items-center gap-2.5 text-xl leading-tight font-semibold tracking-tight">
-            <Icon aria-hidden="true" className="size-5 text-muted-foreground" />
+            {createElement(iconOf(tool.id), {
+              "aria-hidden": true,
+              className: "size-5 text-muted-foreground",
+            })}
             {tool.title}
           </span>
           <span className="mt-2 max-w-[34rem] text-muted-foreground">

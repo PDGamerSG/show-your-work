@@ -61,7 +61,7 @@ export function Await<T>({
     return (
       <Loader
         what={what}
-        className="h-(--phone) w-full rounded-lg bg-muted/30 sm:h-(--wide) xl:h-(--desk) [&>*]:max-h-full"
+        className="h-(--phone) w-full rounded-lg bg-muted/30 sm:h-(--wide) xl:h-(--desk)"
         style={
           {
             "--phone": `${phone}px`,

@@ -6,13 +6,14 @@ import pytest
 
 from lab import PERIODS
 from lab.blotter import best_and_worst, bill, one_trade, page, stop_price
+from lab.cli import saved as saved_file
 from showwork.export import WEB_DATA
 from showwork.rules import load_rules
 from showwork.study import replay_period
 from showwork.types import Trade
 
 RULES = load_rules()
-SAVED = json.loads((WEB_DATA / "lab" / "blotter.json").read_text(encoding="utf-8"))
+SAVED = saved_file("blotter")
 
 
 def read(period, name):

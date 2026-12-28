@@ -15,6 +15,8 @@ import { date, plural, signedMoney } from "@/lib/format"
 import { niceTicks } from "@/lib/results"
 import type { Bin, RunningPoint } from "./totals"
 import { multiple, shortMoney } from "./words"
+import { noUprightLines } from "../grid"
+import { Later } from "../later"
 
 const axis = { tickLine: false, axisLine: false, tickMargin: 6 } as const
 const HEIGHT = "mt-2 aspect-auto h-44 w-full text-sm"
@@ -86,48 +88,62 @@ export function Results({ bins }: { bins: Bin[] }) {
           Dashes: the whole planned loss
         </p>
       </figcaption>
-      <ChartContainer
-        config={{}}
-        role="group"
-        aria-label={`Bar chart. ${plural(all, "trade")}: ${lost} on the losing side, ${over} of them lost the planned loss or more, and ${all - lost} on the winning side.`}
-        className={HEIGHT}
-      >
-        <BarChart
-          accessibilityLayer={false}
-          data={bins}
-          barCategoryGap={1}
-          margin={{ top: 4, right: 12, bottom: 0, left: 0 }}
+      <Later what="the results" className={HEIGHT}>
+        <ChartContainer
+          config={{}}
+          role="group"
+          aria-label={`Bar chart. ${plural(all, "trade")}: ${lost} on the losing side, ${over} of them lost the planned loss or more, and ${all - lost} on the winning side.`}
+          className={HEIGHT}
         >
-          <CartesianGrid vertical={false} stroke="var(--grid)" />
-          <XAxis dataKey="from" tick={false} height={22} {...axis} />
-          <YAxis allowDecimals={false} width={34} tickCount={4} {...axis} />
-          <ChartTooltip
-            cursor={{ fill: "var(--raised)" }}
-            isAnimationActive={false}
-            content={({ active, payload }) => {
-              const bin = payload?.[0]?.payload as Bin | undefined
-              if (!active || !bin) return null
-              return (
-                <Tip
-                  lines={[
-                    plural(bin.count, "trade"),
-                    `${multiple(bin.from)} to ${multiple(bin.to)}`,
-                  ]}
+          <BarChart
+            accessibilityLayer={false}
+            data={bins}
+            barCategoryGap={1}
+            margin={{ top: 4, right: 12, bottom: 0, left: 0 }}
+          >
+            <CartesianGrid {...noUprightLines} stroke="var(--grid)" />
+            <XAxis
+              interval={0}
+              dataKey="from"
+              tick={false}
+              height={22}
+              {...axis}
+            />
+            <YAxis
+              interval={0}
+              allowDecimals={false}
+              width={34}
+              tickCount={4}
+              {...axis}
+            />
+            <ChartTooltip
+              cursor={{ fill: "var(--raised)" }}
+              isAnimationActive={false}
+              content={({ active, payload }) => {
+                const bin = payload?.[0]?.payload as Bin | undefined
+                if (!active || !bin) return null
+                return (
+                  <Tip
+                    lines={[
+                      plural(bin.count, "trade"),
+                      `${multiple(bin.from)} to ${multiple(bin.to)}`,
+                    ]}
+                  />
+                )
+              }}
+            />
+            <Bar dataKey="count" isAnimationActive={false}>
+              {bins.map((bin) => (
+                <Cell
+                  key={bin.from}
+                  fill={bin.from < 0 ? "var(--against)" : "var(--for)"}
                 />
-              )
-            }}
-          />
-          <Bar dataKey="count" isAnimationActive={false}>
-            {bins.map((bin) => (
-              <Cell
-                key={bin.from}
-                fill={bin.from < 0 ? "var(--against)" : "var(--for)"}
-              />
-            ))}
-          </Bar>
-          <Edges bins={bins} />
-        </BarChart>
-      </ChartContainer>
+              ))}
+            </Bar>
+            <Edges bins={bins} />
+          </BarChart>
+        </ChartContainer>
+      </Later>
     </figure>
   )
 }
@@ -161,72 +177,77 @@ export function Running({
           <Mark colour="var(--noview)">All trades</Mark>
         </p>
       </figcaption>
-      <ChartContainer
-        config={{}}
-        role="group"
-        aria-label={`Line chart. ${filtered ? `The matching trades end at ${signedMoney(last.matching)}. ` : ""}All trades end at ${signedMoney(last.all)}.`}
-        className={HEIGHT}
-      >
-        <LineChart
-          accessibilityLayer={false}
-          data={points}
-          margin={{ top: 6, right: 12, bottom: 0, left: 0 }}
+      <Later what="the running total" className={HEIGHT}>
+        <ChartContainer
+          config={{}}
+          role="group"
+          aria-label={`Line chart. ${filtered ? `The matching trades end at ${signedMoney(last.matching)}. ` : ""}All trades end at ${signedMoney(last.all)}.`}
+          className={HEIGHT}
         >
-          <CartesianGrid vertical={false} stroke="var(--grid)" />
-          <XAxis
-            dataKey="time"
-            type="number"
-            domain={[first.time, last.time]}
-            ticks={years}
-            tickFormatter={(t: number) => isoOf(t).slice(0, 4)}
-            height={22}
-            {...axis}
-          />
-          <YAxis
-            domain={[ticks[0], ticks[ticks.length - 1]]}
-            ticks={ticks}
-            tickFormatter={shortMoney}
-            width={62}
-            interval={0}
-            {...axis}
-          />
-          <ReferenceLine y={0} stroke="var(--noview)" />
-          <ChartTooltip
-            isAnimationActive={false}
-            content={({ active, payload }) => {
-              const point = payload?.[0]?.payload as RunningPoint | undefined
-              if (!active || !point) return null
-              const all = `All trades ${signedMoney(point.all)}`
-              return (
-                <Tip
-                  lines={[
-                    date(isoOf(point.time)),
-                    ...(filtered
-                      ? [`These trades ${signedMoney(point.matching)}`]
-                      : []),
-                    all,
-                  ]}
+          <LineChart
+            accessibilityLayer={false}
+            data={points}
+            margin={{ top: 6, right: 12, bottom: 0, left: 0 }}
+          >
+            <CartesianGrid {...noUprightLines} stroke="var(--grid)" />
+            <XAxis
+              interval={0}
+              dataKey="time"
+              type="number"
+              domain={[first.time, last.time]}
+              ticks={years}
+              tickFormatter={(t: number) => isoOf(t).slice(0, 4)}
+              height={22}
+              {...axis}
+            />
+            <YAxis
+              domain={[ticks[0], ticks[ticks.length - 1]]}
+              ticks={ticks}
+              tickFormatter={shortMoney}
+              width={62}
+              interval={0}
+              {...axis}
+            />
+            <ReferenceLine y={0} stroke="var(--noview)" />
+            <ChartTooltip
+              isAnimationActive={false}
+              content={({ active, payload }) => {
+                const point = payload?.[0]?.payload as RunningPoint | undefined
+                if (!active || !point) return null
+                const all = `All trades ${signedMoney(point.all)}`
+                return (
+                  <Tip
+                    lines={[
+                      date(isoOf(point.time)),
+                      ...(filtered
+                        ? [`These trades ${signedMoney(point.matching)}`]
+                        : []),
+                      all,
+                    ]}
+                  />
+                )
+              }}
+            />
+            {(filtered ? (["all", "matching"] as const) : ["all"]).map(
+              (key) => (
+                <Line
+                  key={key}
+                  dataKey={key}
+                  type="stepAfter"
+                  dot={false}
+                  isAnimationActive={false}
+                  stroke={
+                    filtered && key === "all"
+                      ? "var(--pencil)"
+                      : "var(--foreground)"
+                  }
+                  strokeWidth={filtered && key === "all" ? 1.5 : 2}
                 />
               )
-            }}
-          />
-          {(filtered ? (["all", "matching"] as const) : ["all"]).map((key) => (
-            <Line
-              key={key}
-              dataKey={key}
-              type="stepAfter"
-              dot={false}
-              isAnimationActive={false}
-              stroke={
-                filtered && key === "all"
-                  ? "var(--pencil)"
-                  : "var(--foreground)"
-              }
-              strokeWidth={filtered && key === "all" ? 1.5 : 2}
-            />
-          ))}
-        </LineChart>
-      </ChartContainer>
+            )}
+          </LineChart>
+        </ChartContainer>
+      </Later>
     </figure>
   )
 }

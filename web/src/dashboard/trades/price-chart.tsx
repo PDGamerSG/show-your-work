@@ -14,6 +14,7 @@ import { niceTicks } from "@/lib/results"
 import type { Book, Trade } from "./data"
 import { timeOf } from "./totals"
 import { quote } from "./words"
+import { noUprightLines } from "../grid"
 
 interface Day {
   time: number
@@ -80,8 +81,9 @@ export function PriceChart({ trade, book }: { trade: Trade; book: Book }) {
           data={days}
           margin={{ top: 14, right: 14, bottom: 0, left: 0 }}
         >
-          <CartesianGrid vertical={false} stroke="var(--grid)" />
+          <CartesianGrid {...noUprightLines} stroke="var(--grid)" />
           <XAxis
+            interval={0}
             dataKey="time"
             type="number"
             domain={[start, start + span]}
@@ -93,6 +95,7 @@ export function PriceChart({ trade, book }: { trade: Trade; book: Book }) {
             tickMargin={6}
           />
           <YAxis
+            interval={0}
             domain={[ticks[0], ticks[ticks.length - 1]]}
             ticks={ticks}
             tickFormatter={(v: number) => v.toFixed(digits)}

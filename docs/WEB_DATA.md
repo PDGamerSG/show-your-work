@@ -488,8 +488,8 @@ The dashboard at `web/dashboard/` reads these, and the files above. Each view ch
 
 | File | What it holds |
 |---|---|
-| `board.json` | For each period, columns with one entry a day: positions, open gains, distance to each stop, limits in use, waiting orders. `events`: what happened, in order |
-| `blotter.json` | For each period, columns with one entry a trade: dates, prices, size, price gain, interest, costs, net, votes at the opening, reason. Daily prices to draw it |
-| `shock.json` | For each period, positions after each day's fills, balance and stops. `shocks`: the largest real moves. `history`: how often moves of each size happened since 1999 |
+| `board/<period>.json` | Columns with one entry a day: positions, open gains, distance to each stop, limits in use, waiting orders. `events`: what happened, in order |
+| `blotter/<period>.json` | Columns with one entry a trade: dates, prices, size, price gain, interest, costs, net, votes at the opening, reason. Daily prices to draw it |
+| `shock/<period>.json` | Positions after each day's fills, balance and stops. `shocks`: the largest real moves. `history`: how often moves of each size happened since 1999 |
 | `mix.json` | Weekly returns of 15 accounts, the six ways to split the money, 1,000 random splits, and the links between the accounts |
 | `pack.json` | The market from the look-back years on: prices, rate changes and the readings behind the factors. `systems`: test systems with the Python engine's results, which the browser's engine must repeat |

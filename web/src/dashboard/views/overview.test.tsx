@@ -20,7 +20,9 @@ import type {
   Trade,
 } from "@/lib/types"
 // The published files, so these tests also hold the screen to its numbers.
-import boardFile from "../../../public/data/lab/board.json?raw"
+import practiceHalf from "../../../public/data/lab/board/development.json?raw"
+import finalHalf from "../../../public/data/lab/board/final.json?raw"
+import { joined } from "../joined"
 import {
   fallOn,
   isBoard,
@@ -37,11 +39,14 @@ import { filtered, limitNote } from "../overview/words"
 import { useRoute } from "../route"
 import Overview from "./overview"
 
+const boardFile = joined(practiceHalf, finalHalf)
+
 const files = import.meta.glob<string>(
   [
     "../../../public/data/*/{equity,months,summary,trades,limits,factors}.json",
     "../../../public/data/*/days/{2008,2020}.json",
     "../../../public/data/lab/*.json",
+    "../../../public/data/lab/*/*.json",
   ],
   { query: "?raw", import: "default" }
 )

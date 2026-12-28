@@ -21,7 +21,8 @@ import { TurnedRound } from "../shock/turned-round"
 import type { ViewProps } from "../views"
 
 export default function View(props: ViewProps) {
-  const file = useData("lab/shock", loadShock)
+  const { period } = props
+  const file = useData(`lab/shock/${period}`, () => loadShock(period))
   return (
     <Await from={file} what="the positions" height={[2600, 1500]}>
       {(data) => <Tester {...props} file={data} />}

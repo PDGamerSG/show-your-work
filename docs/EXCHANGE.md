@@ -1,6 +1,6 @@
 # The practice exchange
 
-One page, two halves. [Open it](https://showyourwork.pallabdas.me/exchange/).
+One page, two halves. [Open it](https://trademaster.pallabdas.me/exchange/).
 
 | | Dummy data | Live data |
 |---|---|---|

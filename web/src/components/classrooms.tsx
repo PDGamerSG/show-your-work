@@ -66,7 +66,11 @@ function Examples({ classroom }: { classroom: Classroom }) {
         className="w-full max-w-xl justify-start border-b border-foreground/30 p-0"
       >
         {examples.map((e) => (
-          <TabsTrigger key={e.name} value={e.name} className="px-1 sm:px-3">
+          <TabsTrigger
+            key={e.name}
+            value={e.name}
+            className="px-1 max-sm:leading-tight max-sm:whitespace-normal sm:px-3"
+          >
             {e.name}
           </TabsTrigger>
         ))}

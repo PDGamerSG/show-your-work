@@ -32,12 +32,17 @@ export function plainResult(s: Summary): { headline: string; detail: string } {
   return { headline, detail: `${each} ${luck(s)}`.trim() }
 }
 
+/** The result in two words: "lost 7.3%". */
+export function shortResult(s: Summary | undefined): string {
+  if (!s || s.total_return === null || s.trades === 0) return "no result"
+  const word = s.total_return < 0 ? "lost" : "made"
+  return `${word} ${percent(Math.abs(s.total_return))}`
+}
+
 /** The other period in one sentence: "it lost 7.3% after costs." */
 export function otherResult(s: Summary): string {
-  const total = s.total_return
-  if (total === null || s.trades === 0) return "it has no result."
-  const word = total < 0 ? "lost" : "made"
-  return `it ${word} ${percent(Math.abs(total))} after costs.`
+  if (s.total_return === null || s.trades === 0) return "it has no result."
+  return `it ${shortResult(s)} after costs.`
 }
 
 /** Does the 95% range for the average day include zero? */

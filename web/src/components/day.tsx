@@ -72,7 +72,12 @@ export function OneDay({
           : []
       }
     >
-      <Await from={data} what="the list of days" height={640}>
+      <Await
+        // The first story picks the opening day, so wait for both files.
+        from={stories.status === "loading" ? stories : data}
+        what="the list of days"
+        height={640}
+      >
         {(days) =>
           days.dates.length === 0 ? (
             <Nothing title="No days on file">
@@ -104,7 +109,9 @@ function Picker({
   stories: Story[]
   onFollow: (storyId: string) => void
 }) {
-  const start = days.featured[0]
+  const start = stories[0]
+    ? { date: stories[0].decided, currency: stories[0].currency }
+    : days.featured[0]
   const [day, setDay] = useState(() =>
     nearestFixing(days.dates, start?.date ?? days.dates.at(-1)!)!
   )

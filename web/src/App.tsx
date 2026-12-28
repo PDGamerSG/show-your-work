@@ -5,7 +5,8 @@ import { OneDay } from "@/components/day"
 import { Dollar } from "@/components/dollar"
 import { Drills } from "@/components/drills"
 import { Factors } from "@/components/factors"
-import { Footer, PERIOD_NAMES } from "@/components/footer"
+import { Footer } from "@/components/footer"
+import { FrontDoor } from "@/components/front-door"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
 import { Results } from "@/components/results"
@@ -17,6 +18,7 @@ import type { Index, Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 
 const LINKS = [
+  ["lineup", "Lineup"],
   ["day", "One day"],
   ["trade", "One trade"],
   ["results", "Results"],
@@ -97,10 +99,7 @@ function Book({ index }: { index: Index }) {
               ))}
             </ul>
           </nav>
-          <p className="w-full text-base leading-6 text-muted-foreground">
-            Five factors vote on nine currencies. Showing the{" "}
-            {(PERIOD_NAMES[period] ?? period).toLowerCase()} years.
-          </p>
+          <FrontDoor periods={index.periods} />
         </div>
       </header>
       <main>

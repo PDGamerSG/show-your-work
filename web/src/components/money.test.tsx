@@ -9,12 +9,12 @@ const gain = { price: 90, interest: 20, costs: -30, markup: -10, net: 70 }
 
 const data = (bridge: typeof gain, change: Partial<MoneyData> = {}) =>
   ({
-    label: "Not promised in advance.",
+    label: "Looked at after the development result.",
     answer: "The plain answer.",
     bridge,
     factors: { answer: "", rows: [], total: bridge },
     system: {
-      label: "Not promised in advance.",
+      label: "Looked at after the development result.",
       answer: "",
       beaten: 0,
       fakes: 999,
@@ -41,7 +41,12 @@ it("shows a gain as a gain, with the label on the late test", async () => {
   const { container } = show(data(gain))
   expect(await screen.findByText("The plain answer.")).toBeTruthy()
   expect(screen.getAllByText("+$70").length).toBeGreaterThan(0)
-  expect(screen.getByText(/Not promised in advance/)).toBeTruthy()
+  expect(
+    screen.getByText(/Looked at after the result. Not promised in advance/)
+  ).toBeTruthy()
+  expect(
+    screen.getByText(/does not show that the profit is above/)
+  ).toBeTruthy()
   expect(container.querySelectorAll(".bg-for")).toHaveLength(2)
   expect(container.querySelectorAll(".bg-against")).toHaveLength(2)
 })

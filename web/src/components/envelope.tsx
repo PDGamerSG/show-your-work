@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
+import { Fold } from "@/components/fold"
 import { Part } from "@/components/section"
 import { Await } from "@/components/states"
 import { ChartContainer } from "@/components/ui/chart"
@@ -42,8 +43,8 @@ export function Envelope({
               </p>
             ) : (
               <p className="max-w-[42rem]">
-                These years are practice. The later years are locked. Before
-                opening them we wrote down what each result will mean.
+                These years are practice. Before opening the later years, we
+                wrote down what each result would mean.
               </p>
             )}
             <Fans envelope={envelope} />
@@ -166,34 +167,36 @@ function Misreadings({ envelope }: { envelope: EnvelopeData }) {
       <h4 className="text-lg font-bold">
         How often each sentence would appear
       </h4>
-      <table className="mt-2 w-full text-base">
-        <thead>
-          <tr className="border-b border-foreground/40 text-left align-bottom">
-            <th scope="col" className="py-2 pr-3">
-              If it really has
-            </th>
-            {HEADINGS.map(([key, text]) => (
-              <th key={key} scope="col" className="px-2 py-2 text-right">
-                {text}
+      <Fold title="Show the table">
+        <table className="mt-2 w-full text-base">
+          <thead>
+            <tr className="border-b border-foreground/40 text-left align-bottom">
+              <th scope="col" className="py-2 pr-3">
+                If it really has
               </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {envelope.misreadings.map((row) => (
-            <tr key={row.world} className="border-b border-border">
-              <th scope="row" className="py-2 pr-3 text-left font-normal">
-                {row.world}
-              </th>
-              {HEADINGS.map(([key]) => (
-                <td key={key} className="px-2 py-2 text-right font-mono">
-                  {percent(row[key], 0)}
-                </td>
+              {HEADINGS.map(([key, text]) => (
+                <th key={key} scope="col" className="px-2 py-2 text-right">
+                  {text}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {envelope.misreadings.map((row) => (
+              <tr key={row.world} className="border-b border-border">
+                <th scope="row" className="py-2 pr-3 text-left font-normal">
+                  {row.world}
+                </th>
+                {HEADINGS.map(([key]) => (
+                  <td key={key} className="px-2 py-2 text-right font-mono">
+                    {percent(row[key], 0)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Fold>
     </div>
   )
 }

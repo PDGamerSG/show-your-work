@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts"
 import { Envelope } from "@/components/envelope"
+import { Fold } from "@/components/fold"
 import { PassMark } from "@/components/marks"
 import { Part, Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
@@ -384,83 +385,87 @@ function Drawdown({
           ? "The balance never fell below its highest point."
           : `At its worst the balance was ${percent(Math.abs(worst))} below its highest point. At 6% the system halves its positions. At 12% it closes them.`}
       </p>
-      <ChartContainer
-        config={{}}
-        role="group"
-        aria-label={`Area chart of the fall from the highest balance. The largest fall is ${percent(Math.abs(worst))}.`}
-        className="mt-4 aspect-auto h-52 w-full text-sm"
-      >
-        <AreaChart
-          data={rows}
-          margin={{ top: 8, right: 8, bottom: 4, left: 0 }}
+      <Fold title="Show the chart">
+        <ChartContainer
+          config={{}}
+          role="group"
+          aria-label={`Area chart of the fall from the highest balance. The largest fall is ${percent(Math.abs(worst))}.`}
+          className="mt-4 aspect-auto h-52 w-full text-sm"
         >
-          <CartesianGrid vertical={false} stroke="var(--grid)" />
-          <XAxis
-            dataKey="day"
-            ticks={yearTicks(equity.dates)}
-            tickFormatter={(d: string) => d.slice(0, 4)}
-            interval="preserveStart"
-            {...axis}
-          />
-          <YAxis
-            domain={[ticks[0], 0]}
-            ticks={ticks}
-            width={64}
-            tickFormatter={(v: number) =>
-              percent(
-                v,
-                ticks.every((t) => Number.isInteger(Math.round(t * 1e6) / 1e4))
-                  ? 0
-                  : 1
-              )
-            }
-            {...axis}
-            axisLine={false}
-          />
-          <ChartTooltip
-            isAnimationActive={false}
-            cursor={{ stroke: "var(--foreground)", strokeWidth: 1 }}
-            content={({ active, payload, label }) =>
-              active && payload?.length ? (
-                <Tip title={date(String(label))}>
-                  {percent((payload[0].payload as { fall: Num }).fall)} from the
-                  best
-                </Tip>
-              ) : null
-            }
-          />
-          <Area
-            dataKey="fall"
-            type="linear"
-            stroke="var(--foreground)"
-            strokeWidth={1.5}
-            fill="var(--foreground)"
-            fillOpacity={0.12}
-            isAnimationActive={false}
-          />
-          {[
-            [-0.06, "halve at 6%"],
-            [-0.12, "close at 12%"],
-          ].map(([y, label]) => (
-            <ReferenceLine
-              key={label}
-              y={y}
-              stroke="var(--noview)"
-              strokeWidth={1.5}
-              strokeDasharray="6 4"
-              label={{
-                value: label,
-                position: "insideBottomLeft",
-                fill: "var(--foreground)",
-                stroke: "var(--background)",
-                strokeWidth: 4,
-                paintOrder: "stroke",
-                fontSize: 15,
-              }}
+          <AreaChart
+            data={rows}
+            margin={{ top: 8, right: 8, bottom: 4, left: 0 }}
+          >
+            <CartesianGrid vertical={false} stroke="var(--grid)" />
+            <XAxis
+              dataKey="day"
+              ticks={yearTicks(equity.dates)}
+              tickFormatter={(d: string) => d.slice(0, 4)}
+              interval="preserveStart"
+              {...axis}
             />
-          ))}
-        </AreaChart>
-      </ChartContainer>
+            <YAxis
+              domain={[ticks[0], 0]}
+              ticks={ticks}
+              width={64}
+              tickFormatter={(v: number) =>
+                percent(
+                  v,
+                  ticks.every((t) =>
+                    Number.isInteger(Math.round(t * 1e6) / 1e4)
+                  )
+                    ? 0
+                    : 1
+                )
+              }
+              {...axis}
+              axisLine={false}
+            />
+            <ChartTooltip
+              isAnimationActive={false}
+              cursor={{ stroke: "var(--foreground)", strokeWidth: 1 }}
+              content={({ active, payload, label }) =>
+                active && payload?.length ? (
+                  <Tip title={date(String(label))}>
+                    {percent((payload[0].payload as { fall: Num }).fall)} from
+                    the best
+                  </Tip>
+                ) : null
+              }
+            />
+            <Area
+              dataKey="fall"
+              type="linear"
+              stroke="var(--foreground)"
+              strokeWidth={1.5}
+              fill="var(--foreground)"
+              fillOpacity={0.12}
+              isAnimationActive={false}
+            />
+            {[
+              [-0.06, "halve at 6%"],
+              [-0.12, "close at 12%"],
+            ].map(([y, label]) => (
+              <ReferenceLine
+                key={label}
+                y={y}
+                stroke="var(--noview)"
+                strokeWidth={1.5}
+                strokeDasharray="6 4"
+                label={{
+                  value: label,
+                  position: "insideBottomLeft",
+                  fill: "var(--foreground)",
+                  stroke: "var(--background)",
+                  strokeWidth: 4,
+                  paintOrder: "stroke",
+                  fontSize: 15,
+                }}
+              />
+            ))}
+          </AreaChart>
+        </ChartContainer>
+      </Fold>
     </Part>
   )
 }
@@ -548,96 +553,98 @@ function Months({
                 was set for bigger swings than this system takes, so it was
                 close to out of reach from the start.
               </p>
-              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-base">
-                {(["hit", "short", "lost"] as const).map((mark) => (
-                  <li key={mark} className="flex items-center gap-2">
-                    <MonthShape mark={mark} />
-                    {MARKS[mark].word}
-                  </li>
-                ))}
-              </ul>
-              <table
-                className="mt-3 w-full max-w-4xl table-fixed border-collapse"
-                onMouseLeave={() => setShown(null)}
-              >
-                <caption className="sr-only">
-                  Return for each month, and whether it reached the target
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" className="w-11 sm:w-14">
-                      <span className="sr-only">Year</span>
-                    </th>
-                    {monthNames.map((name, i) => (
-                      <th
-                        key={name}
-                        scope="col"
-                        className="py-1 text-center text-base font-normal text-muted-foreground"
-                      >
-                        <span aria-hidden="true" className="md:hidden">
-                          {monthLetters[i]}
-                        </span>
-                        <span className="sr-only md:not-sr-only">{name}</span>
+              <Fold title="Show every month">
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-base">
+                  {(["hit", "short", "lost"] as const).map((mark) => (
+                    <li key={mark} className="flex items-center gap-2">
+                      <MonthShape mark={mark} />
+                      {MARKS[mark].word}
+                    </li>
+                  ))}
+                </ul>
+                <table
+                  className="mt-3 w-full max-w-4xl table-fixed border-collapse"
+                  onMouseLeave={() => setShown(null)}
+                >
+                  <caption className="sr-only">
+                    Return for each month, and whether it reached the target
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" className="w-11 sm:w-14">
+                        <span className="sr-only">Year</span>
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {calendar(months).map((row) => (
-                    <tr key={row.year}>
-                      <th
-                        scope="row"
-                        className="text-left font-mono text-base font-normal"
-                      >
-                        {row.year}
-                      </th>
-                      {row.months.map((m, i) => (
-                        <td
-                          key={i}
-                          onMouseEnter={() => setShown(m ?? null)}
-                          onClick={() => setShown(m ?? null)}
-                          className={cn(
-                            "h-7 border border-border bg-background p-0 text-center align-middle leading-none md:h-12",
-                            m && m === shown && "bg-muted"
-                          )}
+                      {monthNames.map((name, i) => (
+                        <th
+                          key={name}
+                          scope="col"
+                          className="py-1 text-center text-base font-normal text-muted-foreground"
                         >
-                          {m && (
-                            <>
-                              <MonthShape mark={monthMark(m)} />
-                              <span
-                                aria-hidden="true"
-                                className="mt-1 hidden font-mono text-sm md:block"
-                              >
-                                {m.return === null
-                                  ? ""
-                                  : signedPercent(m.return).replace("%", "")}
-                              </span>
-                              <span className="sr-only">{describe(m)}</span>
-                            </>
-                          )}
-                        </td>
+                          <span aria-hidden="true" className="md:hidden">
+                            {monthLetters[i]}
+                          </span>
+                          <span className="sr-only md:not-sr-only">{name}</span>
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p
-                aria-hidden="true"
-                className="mt-2 min-h-7 text-base text-muted-foreground"
-              >
-                {shown ? (
-                  describe(shown)
-                ) : (
-                  <span className="md:hidden">
-                    Tap a month to read its number.
-                  </span>
-                )}
-                {!shown && (
-                  <span className="hidden md:inline">
-                    Numbers are percent for the month.
-                  </span>
-                )}
-              </p>
+                  </thead>
+                  <tbody>
+                    {calendar(months).map((row) => (
+                      <tr key={row.year}>
+                        <th
+                          scope="row"
+                          className="text-left font-mono text-base font-normal"
+                        >
+                          {row.year}
+                        </th>
+                        {row.months.map((m, i) => (
+                          <td
+                            key={i}
+                            onMouseEnter={() => setShown(m ?? null)}
+                            onClick={() => setShown(m ?? null)}
+                            className={cn(
+                              "h-7 border border-border bg-background p-0 text-center align-middle leading-none md:h-12",
+                              m && m === shown && "bg-muted"
+                            )}
+                          >
+                            {m && (
+                              <>
+                                <MonthShape mark={monthMark(m)} />
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-1 hidden font-mono text-sm md:block"
+                                >
+                                  {m.return === null
+                                    ? ""
+                                    : signedPercent(m.return).replace("%", "")}
+                                </span>
+                                <span className="sr-only">{describe(m)}</span>
+                              </>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p
+                  aria-hidden="true"
+                  className="mt-2 min-h-7 text-base text-muted-foreground"
+                >
+                  {shown ? (
+                    describe(shown)
+                  ) : (
+                    <span className="md:hidden">
+                      Tap a month to read its number.
+                    </span>
+                  )}
+                  {!shown && (
+                    <span className="hidden md:inline">
+                      Numbers are percent for the month.
+                    </span>
+                  )}
+                </p>
+              </Fold>
             </>
           )
         }}
@@ -720,19 +727,21 @@ function Costs({ s }: { s: Summary }) {
       {s.cost_check.length === 0 ? (
         <p className="mt-2">The cost check has not been run.</p>
       ) : (
-        <Bars
-          rows={s.cost_check.map((c) => ({
-            name:
-              c.multiple === 0
-                ? "No costs"
-                : c.multiple === 1
-                  ? "Our costs"
-                  : `${c.multiple} times our costs`,
-            value: c.total_return,
-            text: signedPercent(c.total_return),
-            strong: c.multiple === 1,
-          }))}
-        />
+        <Fold title="Show the result at each cost">
+          <Bars
+            rows={s.cost_check.map((c) => ({
+              name:
+                c.multiple === 0
+                  ? "No costs"
+                  : c.multiple === 1
+                    ? "Our costs"
+                    : `${c.multiple} times our costs`,
+              value: c.total_return,
+              text: signedPercent(c.total_return),
+              strong: c.multiple === 1,
+            }))}
+          />
+        </Fold>
       )}
     </Part>
   )
@@ -742,29 +751,31 @@ function Losses({ s }: { s: Summary }) {
   return (
     <Part title="Planned loss and real loss on one trade">
       <p className="max-w-[42rem]">{lossNote(s)}</p>
-      <Bars
-        rows={[
-          {
-            name: "Planned, at the stop",
-            value: s.planned_trade_loss,
-            text: percent(s.planned_trade_loss, 2),
-          },
-          {
-            name: "Worst real loss",
-            value: s.worst_trade_loss,
-            text: percent(s.worst_trade_loss, 2),
-            strong: true,
-          },
-          {
-            name: "Stress loss, in a jump",
-            value: s.stress_trade_loss,
-            text: percent(s.stress_trade_loss, 2),
-          },
-        ]}
-      />
-      <p className="mt-2 text-base leading-6 text-muted-foreground">
-        Share of the whole balance.
-      </p>
+      <Fold title="Show the three losses">
+        <Bars
+          rows={[
+            {
+              name: "Planned, at the stop",
+              value: s.planned_trade_loss,
+              text: percent(s.planned_trade_loss, 2),
+            },
+            {
+              name: "Worst real loss",
+              value: s.worst_trade_loss,
+              text: percent(s.worst_trade_loss, 2),
+              strong: true,
+            },
+            {
+              name: "Stress loss, in a jump",
+              value: s.stress_trade_loss,
+              text: percent(s.stress_trade_loss, 2),
+            },
+          ]}
+        />
+        <p className="mt-2 text-base leading-6 text-muted-foreground">
+          Share of the whole balance.
+        </p>
+      </Fold>
     </Part>
   )
 }

@@ -64,6 +64,12 @@ export const CHAPTERS: Chapter[] = [
       ["classrooms", "Made-up schools"],
     ],
   },
+  {
+    id: "book",
+    name: "Book",
+    question: "How does a trade happen?",
+    sections: [["order-book", "The order book"]],
+  },
 ]
 
 /** "#day=2020-02-19-JPY&period=final" -> "day" */

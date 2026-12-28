@@ -158,6 +158,7 @@ src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only
 src/afterwards/peeking.py  a made-up future, to see if the past changes
 src/afterwards/teams.py    every mix of the five factors
+src/orderbook/           a teaching order book with made-up orders, not used by the backtest
 web/                     the exercise-book page, reads web/public/data/*.json
 ```
 

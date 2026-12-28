@@ -67,6 +67,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Did the risk rules save you? | [Crashes and limits](https://showyourwork.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
 | Do the big loss limits work? | [Bigger bets](https://showyourwork.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://showyourwork.pallabdas.me/#money): price, interest and costs, for each factor |
+| Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one and see who you trade with |
 
 ![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
 
@@ -88,6 +89,7 @@ uv run showwork drills
 uv run showwork classroom
 uv run afterwards peeking
 uv run afterwards try decision.enter_votes=3
+uv run orderbook demo
 ```
 
 `backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `peeking` scrambles the future and stops with an error if an earlier decision changes, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
@@ -102,6 +104,7 @@ cd web && npm ci && npm run dev
 
 - [Making a small change](docs/CHANGING_IT.md), with the result to expect
 - [Design](docs/DESIGN.md): how it works and what we left out
+- [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
 - [Data and sources](data/README.md)

@@ -22,14 +22,14 @@ export function TopBar({
           {children}
         </div>
         <nav aria-label="Contents" className="max-lg:col-span-2">
-          <ul className="flex max-lg:-mx-2 max-lg:justify-between sm:gap-1 max-lg:sm:justify-start">
+          <ul className="flex max-lg:-mx-2 max-lg:justify-between max-[28rem]:-mx-1 sm:gap-1 max-lg:sm:justify-start">
             {CHAPTERS.map((chapter) => (
               <li key={chapter.id}>
                 <a
                   href={`#${chapter.id}`}
                   aria-current={chapter === open ? "true" : undefined}
                   className={cn(
-                    "relative flex h-(--bar) items-center px-2 text-[clamp(0.8125rem,4vw,0.9375rem)] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 sm:px-3 sm:after:inset-x-3",
+                    "relative flex h-(--bar) items-center px-2 text-[clamp(0.8125rem,4vw,0.9375rem)] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 max-[28rem]:px-1 sm:px-3 sm:after:inset-x-3",
                     chapter === open
                       ? "text-foreground after:bg-foreground"
                       : "text-muted-foreground hover:text-foreground"

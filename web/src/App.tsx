@@ -7,6 +7,7 @@ import { OneDay } from "@/components/day"
 import { Dollar } from "@/components/dollar"
 import { Drills } from "@/components/drills"
 import { Factors } from "@/components/factors"
+import { FireDrill } from "@/components/fire-drill"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
 import { Risk } from "@/components/limits"
@@ -108,6 +109,7 @@ function Book({ index }: { index: Index }) {
       <>
         <Dollar period={period} />
         <Risk period={period} />
+        <FireDrill period={period} />
         <Drills />
         <Waiting period={period} />
       </>

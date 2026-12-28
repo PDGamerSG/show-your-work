@@ -145,9 +145,11 @@ src/afterwards/          added after the final test, reads the frozen engine
 src/afterwards/backing.py  who made the trades: how often each factor backed one
 src/afterwards/calls.py    hidden days for "Your call first"
 src/afterwards/crashes.py  five real crashes against every other day's positions
+src/afterwards/fire_drill.py  bigger bets, same loss limits: when each one fires
 src/afterwards/late.py     every vote moved later
 src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
 src/afterwards/limits.py   how close each limit came
+src/afterwards/same_money.py  the same amount invested, without skill
 src/afterwards/waiting.py  how long each start day waited to be ahead
 src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only
@@ -181,7 +183,7 @@ evidence.study(market, votes, rules, start, end) -> Evidence
 - **Are the reasons true?** `tests/test_true_reasons.py` works out all five readings again from the raw files, with its own code. It then reads back every word and number in every development sentence. Planted errors must be caught.
 - **Is the story true?** `tests/test_story.py` does the same for all seven steps and the lesson, for every development trade.
 - **Did it peek?** `afterwards peeking` makes up every number after a cut date, trades again from the raw files and compares everything before the cut. It does this at every 25th fixing. No past decision used a value before its recorded publication date. Two planted cheats show that the test can fail. It trusts our recorded publication dates, and it cannot see revised data or what a person already knew.
-- **Did the limits work?** `study.check_limits` finds every pause again from the balances alone. It stops the run if a position was opened in one. Claim 3 says which limits never acted, because a period cannot test those.
+- **Did the limits work?** `study.check_limits` finds every pause again from the balances alone. It stops the run if a position was opened in one. Claim 3 says which limits never acted, because a period cannot test those. `afterwards fire_drill` makes them act with bets up to 8 times ours. The largest fall was then 20.5% with the limits and 72.4% without. Bets that size are not our system.
 
 The 20-second demo:
 
@@ -206,6 +208,7 @@ showwork freeze             lock rules, data and code
 showwork final              the one final test
 showwork web                refresh the page's index
 afterwards tuning           replay every mix of settings and write tuning.json
+afterwards fire_drill same_money   write those two files for both periods
 afterwards leaving_out waiting   write those two files for both periods
 afterwards try decision.enter_votes=3   compare a change with our rules, practice only
 ```

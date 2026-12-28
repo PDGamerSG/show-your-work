@@ -547,3 +547,47 @@ export interface Peeking {
   honest: { development: number; final: number }
   cheats: Cheat[]
 }
+
+/** One way of trading a bet size: with the loss limits, or without them. */
+export interface DrillRun {
+  total_return: number
+  largest_fall: number
+  /** The deepest fall of each month, in the order of `FireDrill.months`. */
+  path: number[]
+}
+
+export type LossLimit = "daily" | "monthly" | "half" | "pause" | "stop"
+
+export interface Fired {
+  limit: LossLimit
+  line: number
+  dates: string[]
+  /** How deep the fall was once everything was closed. Only for a pause or a stop. */
+  reached: number[]
+}
+
+export interface DrillSize {
+  /** How many times our own bets. */
+  times: number
+  with: DrillRun
+  without: DrillRun
+  fired: Fired[]
+}
+
+export interface FireDrill {
+  label: string
+  months: string[]
+  sizes: DrillSize[]
+}
+
+export interface SameMoneyRow {
+  name: "system" | "bought" | "sold" | "our_average"
+  /** Average share of the balance that is invested. */
+  exposure: number
+  total_return: number
+}
+
+export interface SameMoney {
+  label: string
+  rows: SameMoneyRow[]
+}

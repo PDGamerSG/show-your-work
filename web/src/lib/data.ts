@@ -14,6 +14,7 @@ import type {
   Envelope,
   Equity,
   Factor,
+  FireDrill,
   Index,
   Late,
   Limit,
@@ -24,6 +25,7 @@ import type {
   Month,
   Peeking,
   Period,
+  SameMoney,
   Story,
   Summary,
   Teams,
@@ -229,9 +231,31 @@ const isDelay: Check = (v) => {
 const labelled = (v: unknown) =>
   has("label")(v) && typeof (v as { label: unknown }).label === "string"
 
+/** Every size needs both runs, with one point for each month. */
+const isFireDrill: Check = (v) => {
+  if (!labelled(v) || !has("months", "sizes")(v)) return false
+  const { months, sizes } = v as FireDrill
+  return (
+    Array.isArray(months) &&
+    listOf(has("times", "with", "without", "fired"))(sizes) &&
+    sizes.every(
+      (size) =>
+        [size.with, size.without].every(
+          (run) =>
+            [run.total_return, run.largest_fall].every(Number.isFinite) &&
+            run.path?.length === months.length
+        ) && listOf(has("limit", "line", "dates", "reached"))(size.fired)
+    )
+  )
+}
+
+const isSameMoney: Check = (v) =>
+  labelled(v) &&
+  listOf(has("name", "exposure", "total_return"))((v as SameMoney).rows)
+
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|late|leaving_out|limits|peeking|teams|tuning|waiting)\.json$/
+  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|same_money|teams|tuning|waiting)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -368,6 +392,10 @@ export const load = {
       `${p}/limits.json`,
       (v) => labelled(v) && listOf(isLimit)((v as Limits).rows)
     ),
+  fireDrill: (p: Period) =>
+    once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
+  sameMoney: (p: Period) =>
+    once<SameMoney>(`${p}/same_money.json`, isSameMoney),
   late: (p: Period) =>
     once<Late>(
       `${p}/late.json`,

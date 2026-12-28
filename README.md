@@ -21,7 +21,7 @@ The final test ran once, on ten years we had kept locked.
 | Win rate | 38% of 568 trades | 48% of 382 trades |
 | Holding all nine currencies, no skill | -18.2% | -19.7% |
 
-In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
+In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. Four trades were still open when the test ended. Closing them at the last price made $53,698, which is 43% of the profit. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
 
 **Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The same thing happened on 7 February 2019, up to 89.4%. The 75% limit applies to new positions. Exits are always allowed.
 
@@ -62,7 +62,9 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Do you need all five factors? | [Pick your team](https://showyourwork.pallabdas.me/#team)*: lock a team in, then open the final test |
 | Is it one lucky currency or year? | [Leaving one out](https://showyourwork.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
 | How long would I have waited? | [The wait](https://showyourwork.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
+| Is it better than doing nothing clever? | [Results](https://showyourwork.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
 | Did the risk rules save you? | [Crashes and limits](https://showyourwork.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
+| Do the big loss limits work? | [Bigger bets](https://showyourwork.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://showyourwork.pallabdas.me/#money): price, interest and costs, for each factor |
 
 ![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)

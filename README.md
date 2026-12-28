@@ -116,7 +116,7 @@ What we made, how it scales, how a company could use it, how to put it in place,
 | --- | --- |
 | [One-page proposal](pitch/TradeMaster-One-Page-Proposal.pdf) (PDF) | Everything on one A4 page |
 | [Full proposal](pitch/TradeMaster-Proposal.pdf) (PDF) | 30 slides, with every diagram |
-| [Full proposal](pitch/TradeMaster-Proposal.pptx) (PowerPoint) | The same slides, to edit, with speaker notes. GitHub downloads this one |
+| [Full proposal](pitch/TradeMaster-Proposal.pptx) (PowerPoint) | The same slides, to edit. GitHub downloads this one |
 | [Diagrams](pitch/diagrams) | Architecture, user interaction, deployment, scaling, monitoring and a day in a company. Each is a picture and an Excalidraw file |
 
 <table>

@@ -435,3 +435,61 @@ export interface Late {
   label: string
   steps: Delay[]
 }
+
+/** One team of factors, traded over both periods with the published rules. */
+export interface Played {
+  total_return: number
+  trades: number
+  largest_fall: number
+}
+
+export interface Team {
+  factors: FactorId[]
+  development: Played
+  final: Played
+}
+
+export interface Teams {
+  label: string
+  /** How many votes on one side it takes to open a trade. */
+  votes_needed: number
+  teams: Team[]
+}
+
+/** One date after which every number was replaced by a random one. */
+export interface Cut {
+  date: string
+  replaced: number
+  decisions: number
+  decisions_changed: number
+  balances: number
+  balances_changed: number
+  /** Actions after the cut. These should change, or the scramble did nothing. */
+  later: number
+  later_changed: number
+  /** Decisions changed for each planted cheat, in the order of `Peeking.cheats`. */
+  cheats_changed: number[]
+  /** The scrambled price at each later cut. */
+  path: number[]
+}
+
+export interface Cheat {
+  /** How many fixings early it reads its votes. */
+  fixings: number
+  /** The most decisions that one cut can change. */
+  reach: number
+  /** At how many cuts at least one decision changed. */
+  caught: number
+  development: number
+  final: number
+}
+
+export interface Peeking {
+  label: string
+  currency: string
+  /** The real price at each cut. */
+  prices: number[]
+  cuts: Cut[]
+  honest: { development: number; final: number }
+  cheats: Cheat[]
+}

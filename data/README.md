@@ -20,3 +20,4 @@ None of these organisations endorses this project. The ECB publishes its rates f
 - The euro policy rate changes meaning in September 2024, so we use the ECB deposit rate throughout.
 - US consumer prices for October 2025 were never published. We carry September forward.
 - Trader positions are measured on Tuesday and published on Friday, later when the US government shuts down. We use the publication date. Some 2013 and 2019 dates are inferred from the shutdown schedule.
+- Consumer prices are one download made in December 2026, so they may hold later corrections and not the first printed figures. We could not check this. It can only touch Value.

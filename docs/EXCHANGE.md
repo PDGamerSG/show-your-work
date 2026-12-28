@@ -1,6 +1,6 @@
 # The practice exchange
 
-One page, three sections. [Open it](https://trademaster.pallabdas.me/exchange/).
+One page, three sections. [Open it](https://trademaster.pallabdas.me/dashboard/#/exchange).
 
 | | Simulated | Historical | Latest |
 |---|---|---|---|

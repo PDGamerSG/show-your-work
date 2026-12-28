@@ -79,11 +79,23 @@ function Desk({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [picked]
   )
+  // On a phone the reason opens below the table, out of sight.
+  useEffect(() => {
+    if (picked)
+      document
+        .getElementById("reason")
+        ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" })
+  }, [picked])
   const equity = useData(`equity/${period}`, () => load.equity(period))
 
   return (
     // One box, so the day bar lets go where the panels of the day end.
     <div>
+      <p className="mb-3 max-w-[60rem] text-base leading-5.5 text-muted-foreground">
+        The system decides once a day, at one official price called the fixing.
+        Practice is the years we built it on. The final test is the years we
+        kept closed until the end.
+      </p>
       <DayBar book={book} clock={clock} />
       <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
         <Panel

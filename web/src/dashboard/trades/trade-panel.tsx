@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog"
-import type { ReactNode } from "react"
+import { useEffect, type ReactNode } from "react"
 import { actionColour, VoteShape } from "@/components/marks"
 import { Button } from "@/components/ui/button"
 import { CURRENCY_NAMES, FACTORS, voteWord } from "@/lib/day"
@@ -37,6 +37,17 @@ export function TradePanel(props: Props) {
   const { trade, change } = props
   const close = () => change({ trade: null })
   const title = `${trade.side > 0 ? "Buy" : "Sell"} ${CURRENCY_NAMES[trade.currency]}`
+  // The dialog on a small screen has its own Escape key.
+  useEffect(() => {
+    if (!wide) return
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      change({ trade: null })
+      document.getElementById(rowId(trade.id))?.focus()
+    }
+    window.addEventListener("keydown", escape)
+    return () => window.removeEventListener("keydown", escape)
+  })
   if (wide)
     return (
       <section aria-label={`Trade ${trade.id}: ${title}`}>

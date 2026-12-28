@@ -17,7 +17,7 @@ import { niceTicks } from "@/lib/results"
 import { smallestAt, stretches, type Day } from "./sums"
 import { plainPercent } from "./words"
 
-const LEFT = 52
+const LEFT = 60
 const RIGHT = 12
 
 /** What the same moves would have done to the positions of every other day. */
@@ -101,6 +101,7 @@ export function EveryDay({
           initialDimension={{ width: 900, height: 224 }}
         >
           <AreaChart
+            accessibilityLayer={false}
             data={points}
             margin={{ top: 12, right: RIGHT, bottom: 0, left: 0 }}
           >

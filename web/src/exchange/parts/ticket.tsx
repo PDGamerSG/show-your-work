@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { FEES, setAside } from "@/exchange/lib/fake"
+import { FEES, setAside, type Fill } from "@/exchange/lib/fake"
 import { formatPrice } from "@/exchange/lib/format"
 import {
   MICRO,
@@ -10,12 +10,14 @@ import {
   toTicks,
   worth,
 } from "@/exchange/lib/market"
+import { currentMode, MONEY, TRADING } from "@/exchange/lib/modes"
 import { currentAccount } from "@/exchange/lib/session"
 import { useSession } from "@/exchange/lib/use-session"
 import type { Kind } from "@/lib/order-book"
 import { CoinLogo } from "./coin-logo"
 import { useOrderForm } from "./order-form"
 import { Tabs } from "./tabs"
+import { WhatHappened } from "./what-happened"
 
 const KINDS: { value: Kind; label: string; means: string }[] = [
   {
@@ -57,15 +59,17 @@ export function Ticket() {
     setQuantity,
   } = useOrderForm()
   const [said, setSaid] = useState<{ good: boolean; text: string } | null>(null)
+  const [met, setMet] = useState<{ fills: Fill[]; middle: number | null }>()
   const buying = side === "buy"
   const base = market?.base ?? session.symbol.split("_")[0]
-  const quote = market?.quote ?? "USDC"
+  const quote = market?.quote ?? MONEY[currentMode()]
 
   if (market && !fake)
     return (
       <p className="p-5 text-sm leading-relaxed text-muted-foreground">
-        You can watch this market, but not trade it here. Fake trading works for
-        spot pairs priced in USDC.
+        {TRADING[session.mode]
+          ? "You can watch this market, but not trade it here. Fake trading works for spot pairs priced in dollars."
+          : "You can watch live prices, but not trade on them."}
       </p>
     )
 
@@ -105,6 +109,10 @@ export function Ticket() {
 
   const submit = () => {
     if (!market) return
+    const best = (name: "bids" | "asks") => real?.levels(name, 1)[0]?.[0]
+    const [bid, ask] = [best("bids"), best("asks")]
+    const before = account.fills.length
+    setMet(undefined)
     const outcome = session.place({
       side,
       kind: type,
@@ -123,6 +131,10 @@ export function Ticket() {
     if (!filled && !waiting) parts.push("Nothing traded, so it was cancelled.")
     else if (filled + waiting < lots) parts.push("The rest was cancelled.")
     setSaid({ good: filled + waiting > 0, text: parts.join(" ") })
+    setMet({
+      fills: account.fills.slice(before),
+      middle: bid && ask ? (bid + ask) / 2 : null,
+    })
     if (filled || waiting) setQuantity("")
   }
 
@@ -183,7 +195,7 @@ export function Ticket() {
       </div>
       {type === "market" ? (
         <div className="flex h-12 items-center justify-between rounded-xl border border-dashed border-border px-3 text-sm">
-          <span className="text-muted-foreground">Best real price</span>
+          <span className="text-muted-foreground">Best price</span>
           <span className="tabular-nums">
             {market && realBest
               ? formatPrice(showTicks(market, realBest))
@@ -199,7 +211,7 @@ export function Ticket() {
           action={
             market && realBest
               ? {
-                  label: "Use the best real price",
+                  label: "Use the best price",
                   onClick: () => setPrice(showTicks(market, realBest)),
                 }
               : undefined
@@ -254,8 +266,8 @@ export function Ticket() {
         {status === "live"
           ? `${buying ? "Buy" : "Sell"} fake ${base}`
           : status === "failed"
-            ? "No real prices"
-            : "Waiting for real prices"}
+            ? "No prices"
+            : "Waiting for prices"}
       </button>
       <p
         role="status"
@@ -263,6 +275,7 @@ export function Ticket() {
       >
         {said?.text}
       </p>
+      {market && met && <WhatHappened market={market} {...met} />}
     </form>
   )
 }

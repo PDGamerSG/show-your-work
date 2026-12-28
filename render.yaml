@@ -12,7 +12,7 @@ services:
       - trademaster.pallabdas.me
       - showyourwork.pallabdas.me
       - dataheads.pallabdas.me
-    # Real prices for the practice exchange. Its answers do not let other pages read them, so these
+    # Live prices for the watch-only half of the practice exchange. Its answers do not let other pages read them, so these
     # five read-only paths go through this address. Nothing that places an order is passed on.
     routes:
       - type: rewrite

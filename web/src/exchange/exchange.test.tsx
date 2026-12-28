@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { TradeScreen } from "./parts/trade-screen"
 import { currentAccount, startAgain } from "./lib/session"
 import { checkBooks, START_MONEY } from "./lib/fake"
+import { TRADING } from "./lib/modes"
 
 vi.mock("./parts/chart-panel", () => ({ ChartPanel: () => null }))
 
@@ -86,12 +87,16 @@ beforeEach(() => {
     return Response.json(answers[path]())
   })
   localStorage.clear()
+  // Live trading is off on the site. These tests keep it working for the day it is turned on.
+  TRADING.live = true
+  window.location.hash = "/live/trade/SOL_USDC"
   startAgain()
 })
 afterEach(async () => {
   cleanup()
   await vi.advanceTimersByTimeAsync(5000)
   vi.useRealTimers()
+  TRADING.live = false
   vi.unstubAllGlobals()
 })
 
@@ -142,7 +147,7 @@ it("pauses trading when the line goes quiet, then starts from a new copy", async
   expect(screen.getByRole("button", { name: "Buy fake SOL" })).toBeTruthy()
   await settle(18_000)
   const waiting = screen.getByRole("button", {
-    name: "Waiting for real prices",
+    name: "Waiting for prices",
   })
   expect(waiting.hasAttribute("disabled")).toBe(true)
   await settle(1_500)
@@ -179,7 +184,7 @@ it("says so when there are no prices, and can try again", async () => {
   }
   render(<TradeScreen symbol="SOL_USDC" />)
   await settle(100)
-  expect(screen.getByRole("button", { name: "No real prices" })).toBeTruthy()
+  expect(screen.getByRole("button", { name: "No prices" })).toBeTruthy()
   answers.market = working
   fireEvent.click(screen.getAllByRole("button", { name: "Try again" })[0])
   await settle(100)
@@ -196,4 +201,12 @@ it("starts again with a clean account and an empty line", async () => {
   act(() => startAgain())
   expect(currentAccount().cash).toBe(START_MONEY)
   expect(screen.queryByText("You")).toBeNull()
+})
+
+it("only shows live prices while live trading is off", async () => {
+  TRADING.live = false
+  await open()
+  expect(screen.getByText("Live book")).toBeTruthy()
+  expect(screen.queryByRole("button", { name: /fake/ })).toBeNull()
+  expect(currentAccount().fills).toEqual([])
 })

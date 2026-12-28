@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { baseOf } from "@/exchange/lib/market"
+import { TRADING, type Mode } from "@/exchange/lib/modes"
 import { Session } from "@/exchange/lib/session"
 import { useMediaQuery } from "@/exchange/lib/use-media-query"
 import { SessionContext, useSession } from "@/exchange/lib/use-session"
@@ -27,54 +28,61 @@ export function TradeScreen({ symbol }: { symbol: string }) {
   )
 }
 
-const BOOKS = [
-  { value: "fake", label: "Fake book" },
-  { value: "real", label: "Real book" },
-  { value: "trades", label: "Real trades" },
-] as const
-const PHONE = [
-  { value: "chart", label: "Chart" },
-  ...BOOKS,
-  { value: "account", label: "You" },
-] as const
+type Tab = { value: "fake" | "real" | "trades"; label: string }
+
+/** Dummy prices need one book, with your orders in it. Live prices show the real one. */
+const booksOf = (mode: Mode): Tab[] =>
+  mode === "dummy"
+    ? [
+        { value: "fake", label: "Order book" },
+        { value: "trades", label: "Trades" },
+      ]
+    : [
+        ...(TRADING.live
+          ? [{ value: "fake" as const, label: "Fake book" }]
+          : []),
+        { value: "real", label: "Live book" },
+        { value: "trades", label: "Live trades" },
+      ]
 
 function Screen({ symbol }: { symbol: string }) {
+  const { mode } = useSession()
+  const trades = TRADING[mode]
+  const books = booksOf(mode)
   const wide = useMediaQuery("(min-width: 768px)")
   const ticketBeside = useMediaQuery("(min-width: 1024px)")
-  const bothBooks = useMediaQuery("(min-width: 1360px)")
+  const sideBySide = useMediaQuery("(min-width: 1360px)")
   return (
     <main
       id="main"
-      className="flex h-[calc(100dvh-5.5rem)] min-h-[34rem] flex-col gap-3 overflow-hidden p-3 max-sm:h-[calc(100dvh-6.5rem)] lg:flex-row"
+      className="flex min-h-[34rem] flex-1 flex-col gap-3 overflow-hidden p-3 lg:flex-row"
     >
-      <h1 className="sr-only">Trade fake {baseOf(symbol)} at real prices</h1>
+      <h1 className="sr-only">
+        {trades
+          ? `Trade fake ${baseOf(symbol)}`
+          : `Watch live ${baseOf(symbol)} prices`}
+      </h1>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
         <MarketBar market={symbol} />
         {wide ? (
           <div className="flex min-h-0 flex-1 gap-3">
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <ChartPanel market={symbol} className="min-h-0 flex-1" />
-              <Account className="h-56 flex-none" />
+              {trades && <Account className="h-56 flex-none" />}
             </div>
-            {bothBooks ? (
-              <>
-                <Panel
-                  label="Fake book, with your orders"
-                  className="w-[270px] flex-none"
-                >
-                  <Depth which="fake" />
-                </Panel>
-                <Books symbol={symbol} options={BOOKS.slice(1)} />
-              </>
+            {sideBySide ? (
+              books.map((book) => (
+                <Books key={book.value} symbol={symbol} options={[book]} />
+              ))
             ) : (
-              <Books symbol={symbol} options={BOOKS} />
+              <Books symbol={symbol} options={books} />
             )}
           </div>
         ) : (
-          <Phone symbol={symbol} />
+          <Phone symbol={symbol} books={books} />
         )}
       </div>
-      {ticketBeside ? (
+      {!trades ? null : ticketBeside ? (
         <Panel className="w-[300px] flex-none">
           <div className="thin-scrollbar min-h-0 flex-1 overflow-y-auto">
             <Ticket />
@@ -87,14 +95,12 @@ function Screen({ symbol }: { symbol: string }) {
   )
 }
 
-type Book = (typeof BOOKS)[number]
-
 function Books({
   symbol,
   options,
 }: {
   symbol: string
-  options: readonly Book[]
+  options: readonly Tab[]
 }) {
   const [tab, setTab] = useState(options[0].value)
   const open = options.some((o) => o.value === tab) ? tab : options[0].value
@@ -120,15 +126,22 @@ function Books({
   )
 }
 
-function Phone({ symbol }: { symbol: string }) {
-  const [tab, setTab] = useState<(typeof PHONE)[number]["value"]>("chart")
+function Phone({ symbol, books }: { symbol: string; books: Tab[] }) {
+  const { mode } = useSession()
+  const [tab, setTab] = useState<Tab["value"] | "chart" | "account">("chart")
   const fill = "min-h-0 flex-1"
   return (
     <>
       <Tabs
         className="flex-none"
         label="What to show"
-        options={PHONE}
+        options={[
+          { value: "chart", label: "Chart" },
+          ...books,
+          ...(TRADING[mode]
+            ? [{ value: "account" as const, label: "You" }]
+            : []),
+        ]}
         value={tab}
         onChange={setTab}
       />

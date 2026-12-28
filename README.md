@@ -121,7 +121,7 @@ cd web && npm ci && npm run dev
 - [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
 - [The experiment register](docs/EXPERIMENTS.md): every test in the Lab, failures included
 - [Before any real money](docs/BEFORE_REAL_MONEY.md), and [how to read the results](docs/HOW_TO_READ_RESULTS.md)
-- [The practice exchange](docs/EXCHANGE.md): real crypto prices, fake money. A side room, not part of the test
+- [The practice exchange](docs/EXCHANGE.md): trade nine currencies at dummy prices with fake money, or watch live prices. A side room, not part of the test
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
 - [Data and sources](data/README.md)

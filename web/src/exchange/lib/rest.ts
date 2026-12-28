@@ -68,12 +68,6 @@ export function getTickers(): Promise<Ticker[]> {
   return kept.tickers
 }
 
-export async function getTicker(symbol: string): Promise<Ticker> {
-  const found = (await getTickers()).find((t) => t.symbol === symbol)
-  if (!found) throw new Error(`There is no market called ${symbol}`)
-  return found
-}
-
 const digits = (step: string) => step.split(".")[1]?.length ?? 0
 
 export async function getMarket(symbol: string): Promise<Market> {

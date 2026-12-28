@@ -45,6 +45,7 @@ export function Decision({
       aria-label={`Decision for ${CURRENCY_NAMES[decision.currency] ?? decision.currency}, ${date(day)}`}
       className="mt-10"
     >
+      <p className="mb-1 text-muted-foreground">On that day the system said</p>
       <h3 className="text-4xl leading-[1.1] font-extrabold sm:text-[3.25rem]">
         <VoteShape
           value={value}

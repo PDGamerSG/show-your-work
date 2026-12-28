@@ -3,6 +3,7 @@ import { Trails } from "@/components/home/trails"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { load } from "@/lib/data"
+import { percent } from "@/lib/format"
 import { CURRENCY_NAMES, FACTORS } from "@/lib/day"
 import { shortResult } from "@/lib/results"
 import type { Period, Summary } from "@/lib/types"
@@ -128,6 +129,9 @@ export function FrontDoor({
                   In the words we fixed before the final test.{" "}
                 </span>
                 <span>{final.reading.join(" ")}</span>
+                <span className="block text-sm font-normal text-muted-foreground">
+                  The target was {percent(final.target_monthly, 2)} a month.
+                </span>
               </>
             )}
           </p>

@@ -330,6 +330,38 @@ Written by `uv run afterwards fire_drill`, after the final result. It multiplies
 - `fired` has one entry for each loss limit: `daily`, `monthly`, `half`, `pause` and `stop`. `line` is the published limit. `dates` are the days it went from quiet to active. A `daily` or `monthly` date counts even if there was no order to refuse. `half` counts only a cut from full size.
 - `reached` is for `pause` and `stop` only. It is how deep the fall was once everything was closed, at the next fixing. A pause is measured from the working peak, the stop from the highest balance.
 
+## `choosing.json`
+Written by `uv run afterwards choosing`, after the final result. Dollars, before costs and financing.
+```json
+{"label": "Looked at after the final result. ...",
+ "dollar": {"total": 202009.53, "low": 53501.46, "high": 356854.42},
+ "choosing": {"total": -21698.25, "low": -109960.27, "high": 66965.14},
+ "charges": 55903.37, "net": 124407.91,
+ "hat": {"tries": 9999, "middle": 202536.99, "as_good": 7008}}
+```
+- **Dollar.** Each night's net amount against the dollar, times the average move and interest gap of all nine currencies.
+- **Choosing.** What is left. The two parts minus `charges` give `net`.
+- **Ranges.** The block bootstrap from the factor tests, over days. 95%.
+- **Hat.** Every trade keeps its dates, side, dollars and halvings. Its currency is drawn from all nine. `as_good` counts the tries that made at least as much as ours, before charges.
+
+## `worse_fills.json`
+Written by `uv run afterwards worse_fills`, after the final result. The whole period traded again, with every order filled `extra` hundredths of a percent worse.
+```json
+{"label": "Looked at after the final result. ...", "charged": 2.5, "traded": 142301463,
+ "rows": [{"extra": 0, "total_return": 0.124408}, {"extra": 9, "total_return": -0.007922}],
+ "gone_at": 9}
+```
+`charged` is the average cost already in the result. `gone_at` is the first step without a profit, or `null` if the period lost money anyway.
+
+## `real_order.json`
+Written by `uv run afterwards real_order`, after the final result. The largest euro order that was filled, by its dollar value. The page's order book sends it to made-up traders.
+```json
+{"label": "Looked at after the final result. ...", "filled": "2021-04-14", "side": "SELL",
+ "euros": 226155.96, "price": 1.1964, "dollars": 270572.99,
+ "charge_bp": 2.0, "charge": 54.11, "largest_any": 274651.24}
+```
+`charge` is for the opening order only. Closing the position was charged again. `largest_any` is the largest order in any currency.
+
 ## `same_money.json`
 
 Written by `uv run afterwards same_money`, after the final result. Three choices without skill, holding as much as our system did on average.

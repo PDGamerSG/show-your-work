@@ -13,16 +13,19 @@ from pathlib import Path
 from afterwards import LABEL, peeking, receipt, teams, tuning, your_trade
 from afterwards.backing import backers
 from afterwards.calls import calls
+from afterwards.choosing import choosing
 from afterwards.crashes import crashes
 from afterwards.entries import entries
 from afterwards.fire_drill import fire_drill
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.real_order import real_order
 from afterwards.refused import refused
 from afterwards.same_money import same_money
 from afterwards.waiting import waiting
 from afterwards.whatif import try_changes
+from afterwards.worse_fills import worse_fills
 from showwork.export import WEB_DATA, write_json
 from showwork.freeze import check
 from showwork.rules import ROOT, load_rules
@@ -34,6 +37,7 @@ PERIODS = ("development", "final")
 FILES: dict[str, Callable[[Replay, dict], object]] = {
     "backers": backers,
     "calls": calls,
+    "choosing": choosing,
     "crashes": crashes,
     "entries": entries,
     "fire_drill": fire_drill,
@@ -41,8 +45,10 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "late": late,
     "leaving_out": leaving_out,
     "same_money": same_money,
+    "real_order": real_order,
     "refused": refused,
     "waiting": waiting,
+    "worse_fills": worse_fills,
 }
 
 # The same for a file that covers both periods. Its function reads the raw data itself.

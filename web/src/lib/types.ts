@@ -609,6 +609,48 @@ export interface FireDrill {
   sizes: DrillSize[]
 }
 
+/** Dollars, before costs and financing. The range holds 95% of redrawn periods. */
+export interface ProfitPart {
+  total: number
+  low: number
+  high: number
+}
+
+export interface Choosing {
+  label: string
+  dollar: ProfitPart
+  choosing: ProfitPart
+  /** Costs and financing. */
+  charges: number
+  net: number
+  /** Every trade again, with its currency drawn at random. */
+  hat: { tries: number; middle: number; as_good: number }
+}
+
+export interface WorseFills {
+  label: string
+  /** The average cost already charged, in hundredths of a percent. */
+  charged: number
+  traded: number
+  rows: { extra: number; total_return: number }[]
+  /** The first step without a profit, or null if there never was one to lose. */
+  gone_at: number | null
+}
+
+/** The largest euro order that was filled, for the order book. */
+export interface RealOrder {
+  filled: string
+  side: "BUY" | "SELL"
+  euros: number
+  price: number
+  dollars: number
+  /** For this order alone, in hundredths of a percent and in dollars. */
+  charge_bp: number
+  charge: number
+  /** The largest order in any currency, in dollars. */
+  largest_any: number
+}
+
 export interface SameMoneyRow {
   name: "system" | "bought" | "sold" | "our_average"
   /** Average share of the balance that is invested. */

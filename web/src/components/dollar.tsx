@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
+import { ChoosingWell } from "@/components/choosing"
 import { Part, Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
 import { load } from "@/lib/data"
@@ -29,7 +30,7 @@ export function Dollar({ period }: { period: Period }) {
         </p>
       }
     >
-      <Await from={facts} what="the dollar bet" height={[1263, 970]}>
+      <Await from={facts} what="the dollar bet" height={[2094, 1515]}>
         {(d) =>
           d.share === null ? (
             <Nothing title="No bets to compare">
@@ -38,6 +39,7 @@ export function Dollar({ period }: { period: Period }) {
           ) : (
             <>
               <Shares d={d} share={d.share} />
+              <ChoosingWell period={period} />
               <ByCount groups={d.by_count} />
               <AllAtOnce d={d} />
             </>

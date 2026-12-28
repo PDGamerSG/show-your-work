@@ -261,7 +261,7 @@ export function FakesBeaten({ period }: { period: Period }) {
           near the middle.
         </p>
       </div>
-      <Await from={data} what="the factors" height={[366, 256]}>
+      <Await from={data} what="the factors" height={[714, 339]}>
         {(factors) => (
           <ul className="pb-2">
             {factors.map((f) => (
@@ -297,15 +297,18 @@ function FactorRow({ factor }: { factor: Factor }) {
         </>
       )}
       <strong className="font-semibold">{factor.name}</strong>
-      <span className="text-base text-muted-foreground max-sm:hidden">
+      <span className="text-base leading-snug max-sm:order-1 max-sm:col-span-2 max-sm:mt-1">
         {factor.question}
+        <span className="mt-0.5 block text-sm text-muted-foreground">
+          {factor.reason}
+        </span>
       </span>
       <span className="text-right">
         {usable(beaten) ? `${count(beaten)} of ${count(fakes)}` : "not tested"}
       </span>
       <span
         className={cn(
-          "flex items-center gap-2 text-base max-sm:col-span-2 sm:pl-4",
+          "flex items-center gap-2 text-base max-sm:order-2 max-sm:col-span-2 max-sm:mt-1 sm:pl-4",
           kind === "better" ? "text-for" : "text-muted-foreground"
         )}
       >

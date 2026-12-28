@@ -129,7 +129,7 @@ function Book({ index }: { index: Index }) {
         <Classrooms />
       </>
     ),
-    book: <OrderBook />,
+    book: <OrderBook period={period} />,
   }
   return (
     <>

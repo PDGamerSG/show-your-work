@@ -20,7 +20,7 @@ export function TopBar({
             className="flex h-13 w-fit items-center gap-2 no-underline! sm:gap-2.5 [@media(max-width:22rem)]:[&_svg]:hidden"
           >
             <Logo />
-            Show Your Work
+            TradeMaster
           </a>
         </h1>
         <div className="text-right text-sm leading-5 text-muted-foreground lg:order-last">

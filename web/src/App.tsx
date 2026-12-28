@@ -60,7 +60,7 @@ export default function App() {
       )}
       {index.status === "error" && (
         <main className="shell py-20">
-          <h1 className="mb-6 text-4xl">Show Your Work</h1>
+          <h1 className="mb-6 text-4xl">TradeMaster</h1>
           <Failed error={index.error} retry={index.retry} />
         </main>
       )}
@@ -76,7 +76,7 @@ function Book({ index }: { index: Index }) {
   if (!period) {
     return (
       <main className="shell py-20">
-        <h1 className="mb-6 text-4xl">Show Your Work</h1>
+        <h1 className="mb-6 text-4xl">TradeMaster</h1>
         <Nothing title="No results yet">
           Run "showwork web" to write the data this page reads.
         </Nothing>

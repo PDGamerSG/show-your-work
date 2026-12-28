@@ -15,7 +15,7 @@ Two rounds of research were done before the final test. A third and a fourth cam
 | [Life of a strategy](strategy-lifecycle.md) | The sealed envelope, Advance, Watch and Retire | A decay alarm: 66% false alarms |
 | [Trade review](trade-review.md) | Where the money went, one trade from start to finish | "Best possible exit": hindsight |
 | [Engine design](engine-design.md) and [its sources](engine-sources.md) | Time order, two sets of books | A ready-made backtest library: harder to explain |
-| [Product](product.md) | The Lineup, the exercise-book look | A dark trading terminal |
+| [Product](product.md) | The Lineup. Its exercise-book look was built, then replaced by a dark trading look on 28 December | Candlesticks and gauges |
 | [Learning](learning.md) | The made-up schools example | A box for uploading real scores |
 | [After the test](after-the-test.md) | The sections marked "looked at after the result" | A noise test and other figures that look like proof |
 | [Order book](order-book.md) | Best price first, then first come. Cancelling the older order when someone meets their own | Calling the daily fixing an auction: nobody trades in it |

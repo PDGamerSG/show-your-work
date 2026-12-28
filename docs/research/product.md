@@ -197,6 +197,8 @@ Always show four rows, same dates, same costs: **this system / buy and hold / sa
 
 ### Visual direction: "The marked exercise book"
 
+*Replaced on 28 December. The page now has a dark trading look: one font (IBM Plex Sans), green for buy and red for sell, each with its own shape and word. Two rules from below stay: magenta marks only what a person did, and one colour, now amber, marks only the reason.*
+
 A sheet of squared school paper, not a trading desk. The machine shows its working. The human marks it.
 
 - **Colour:** paper `#F6F9FC`, grid `#D3DEEB`, ink `#14213D`, for `#1F5FBF`, against `#B8460E`, no view `#5F6B7A`, human pen `#A3126B`, highlighter `#FFE45C` behind the reason only. Each text colour computes to at least 5:1 on the paper. Blue and orange replace green and red, and every vote also carries a word and a shape.

@@ -6,7 +6,7 @@ Once a day, five factors vote on nine currencies against the US dollar. The syst
 
 **[Open the live page](https://showyourwork.pallabdas.me)** · [The final report](reports/final.md) · [One-page summary](submission/one-page.pdf) · [The brief, line by line](docs/BRIEF.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
 
-![The first exercise on the page: one of six profit curves used real information, and the visitor must find it](docs/images/lineup.png)
+![The first screen: it made 12.4%, luck could explain it, and a chart of the balance beside three simple choices](docs/images/first-screen.png)
 
 Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.
 

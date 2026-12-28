@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { VIEWS } from "@/dashboard/views"
+import { TOOLS } from "@/dashboard/views"
 import { CHAPTERS } from "@/lib/chapters"
 import { forgetAll } from "@/lib/data"
 import { count } from "@/lib/format"
@@ -29,7 +29,7 @@ afterEach(() => {
 it("shows every tool and every section of the dashboard, with a way in", () => {
   render(<Features periods={["development", "final"]} />)
   const links = screen.getAllByRole("link").map((a) => a.getAttribute("href"))
-  for (const v of VIEWS) expect(links).toContain(`dashboard/#/${v.id}`)
+  for (const v of TOOLS) expect(links).toContain(`dashboard/#/${v.id}`)
   for (const c of CHAPTERS)
     for (const id of [c.id, ...c.sections.map(([id]) => id)])
       expect(links).toContain(`dashboard/#${id}`)

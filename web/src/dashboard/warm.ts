@@ -7,6 +7,7 @@ import { VIEWS } from "./views"
 
 /** The files that the first screen of each part reads. A missing one here only costs time. */
 const FILES: Record<string, (p: Period) => string[]> = {
+  guide: () => [],
   overview: (p) => [
     `lab/board/${p}.json`,
     ...["equity", "summary", "factors"].map((f) => `${p}/${f}.json`),

@@ -72,9 +72,20 @@ const ENTRIES: Entry[] = [
     whole: true,
     load: () => import("@/exchange/app"),
   },
+  {
+    id: "guide",
+    name: "Start here",
+    what: "New here? What each section does",
+    usesPeriod: false,
+    load: () => import("./views/guide"),
+  },
 ]
 
 export const VIEWS: View[] = ENTRIES.map((entry) => ({
   ...entry,
   ...part(entry.load),
 }))
+
+/** The guide explains the tools and the test, so the menu puts it above both. */
+export const GUIDE = VIEWS.find((v) => v.id === "guide")!
+export const TOOLS = VIEWS.filter((v) => v !== GUIDE)

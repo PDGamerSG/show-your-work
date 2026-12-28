@@ -29,7 +29,7 @@ import { cn } from "@/lib/utils"
 import { Chapters } from "./chapters"
 import { Brand, Menu } from "./menu"
 import { inYears, sectionHref, useRoute } from "./route"
-import type { View } from "./views"
+import { GUIDE, type View } from "./views"
 
 export function Dashboard() {
   const index = useData("index", load.index)
@@ -103,7 +103,7 @@ function Desk({ index }: { index: Index }) {
         Skip the menu
       </a>
       <aside className="fixed inset-y-0 left-0 z-30 flex w-(--side) flex-col border-r border-border bg-panel/60 max-sm:hidden print:hidden">
-        <div className="px-5.5 py-3 max-lg:px-0">
+        <div className="px-5.5 py-3 max-lg:px-0 lg:[@media(height<58rem)]:pt-2 lg:[@media(height<58rem)]:pb-1">
           <Brand />
         </div>
         {menu}
@@ -149,11 +149,14 @@ function Desk({ index }: { index: Index }) {
                 setParams={route.setParams}
               />
             </Suspense>
-            <p className="mt-12 max-w-[60rem] text-muted-foreground">
-              Every tool here uses past or made-up data and places no order. The{" "}
-              <a href={sectionHref("results")}>final test</a> ran once. These
-              tools were made after it and changed no rule, trade or verdict.
-            </p>
+            {view !== GUIDE && (
+              <p className="mt-12 max-w-[60rem] text-muted-foreground">
+                Every tool here uses past or made-up data and places no order.
+                The <a href={sectionHref("results")}>final test</a> ran once.
+                These tools were made after it and changed no rule, trade or
+                verdict.
+              </p>
+            )}
           </Guard>
         )}
         {read && (

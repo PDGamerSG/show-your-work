@@ -6,6 +6,7 @@ import {
   ChartLineIcon,
   ClipboardCheckIcon,
   ClockAlertIcon,
+  CompassIcon,
   CoinsIcon,
   EyeOffIcon,
   FlaskConicalIcon,
@@ -42,6 +43,7 @@ import {
 
 /** One icon for each tool, each part of the test and each section, by the id in its address. */
 const ICONS: Record<string, LucideIcon> = {
+  guide: CompassIcon,
   overview: LayoutDashboardIcon,
   trades: ReceiptTextIcon,
   builder: SlidersHorizontalIcon,

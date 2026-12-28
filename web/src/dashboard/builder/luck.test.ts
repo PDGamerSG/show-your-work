@@ -74,4 +74,5 @@ it("agrees with systems that have no skill, traded by our engine without costs",
     )
   )
   expect(Math.abs(average(best) - luckOf(20, days).mark)).toBeLessThan(0.08)
-})
+  // 400 runs of twelve years. A busy machine needs more than the usual five seconds.
+}, 60_000)

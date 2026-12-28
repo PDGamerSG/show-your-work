@@ -38,7 +38,7 @@ export function fallFinding(mix: Mix): Finding {
     text: [
       ...PERIODS.map((p) => {
         const e = mix.effect[p]
-        return `In ${PERIOD_WORDS[p]} the ${systemsIn(mix)} systems fell ${fell(e.member_fall)} on average. Equal parts of all of them fell ${fell(equal.results[p].fall)}, and ${e.deeper} of the ${systemsIn(mix)} fell further alone. Our system alone fell ${fell(ours.results[p].fall)}.`
+        return `In ${PERIOD_WORDS[p]} the ${systemsIn(mix)} systems fell ${fell(e.member_fall)} on average. Equal parts of all of them fell ${fell(equal.results[p].fall)}, and ${e.deeper} of the ${systemsIn(mix)} fell further alone. Our system alone fell ${fell(ours.results[p].fall)}, counted at the end of weeks and months.`
       }),
       `Holding cash does this too. Take our system with enough cash to swing as much as equal parts do. It fell ${PERIODS.map((p) => `${fell(mix.effect[p].twin.fall)} in ${PERIOD_WORDS[p]}`).join(" and ")}. ${
         cashWins.length === 2

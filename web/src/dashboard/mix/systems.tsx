@@ -146,9 +146,9 @@ export function Notes({ mix }: { mix: Mix }) {
           95% of the results are inside it.
         </li>
         <li>
-          {mix.label} Both periods had been seen before this test, so nothing
-          here proves an edge. See{" "}
-          <a href={hrefOf("trades", "final")}>every trade</a> of our own system.
+          Both periods had been seen before this test, so nothing here proves an
+          edge. See <a href={hrefOf("trades", "final")}>every trade</a> of our
+          own system.
         </li>
       </ul>
     </section>

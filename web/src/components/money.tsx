@@ -80,7 +80,7 @@ const RIGHT =
 const LEFT =
   "polygon(100% 0, min(100%, 9px) 0, 0 50%, min(100%, 9px) 100%, 100% 100%)"
 
-/** Arrows on one shared scale. Right and blue is money in, left and orange is money out. */
+/** Arrows on one shared scale. Right and green is money in, left and red is money out. */
 function Arrows({
   rows,
   linked = false,
@@ -177,8 +177,8 @@ function TheBridge({ bridge }: { bridge: Bridge }) {
         }))}
       />
       <Small>
-        Blue arrows to the right are money in. Orange arrows to the left are
-        money out. Amounts are rounded to whole dollars, so a sum can be $1 out.
+        Green arrows to the right are money in. Red arrows to the left are money
+        out. Amounts are rounded to whole dollars, so a sum can be $1 out.
       </Small>
     </>
   )

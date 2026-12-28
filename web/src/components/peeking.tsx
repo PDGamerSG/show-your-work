@@ -269,7 +269,7 @@ function Outcome({
     ? cheat.caught
     : data.cuts.filter((c) => c.decisions_changed > 0).length
   return (
-    <div className="mt-6 border-y border-foreground/30 py-5">
+    <div className="mt-6 border-y border-border py-5">
       <div aria-live="polite">
         <p>
           <span className="block font-heading text-3xl leading-tight font-bold sm:inline sm:text-4xl">
@@ -318,7 +318,7 @@ function Outcome({
         {!cheat &&
           caughtAt === 0 &&
           "At these dates, no earlier decision used a value before its recorded publication date. "}
-        The marks under the chart show each date: tall orange if a decision
+        The marks under the chart show each date: tall red if a decision
         changed, short grey if none did.
       </p>
     </div>

@@ -64,9 +64,9 @@ export function Tour({
     <nav
       ref={bar}
       aria-label="One-minute tour"
-      className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-foreground bg-background pb-[env(safe-area-inset-bottom)] print:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-input bg-raised pb-[env(safe-area-inset-bottom)] print:hidden"
     >
-      <div className="mx-auto flex max-w-[74rem] flex-col gap-1 px-4 py-2 text-base leading-snug sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-10">
+      <div className="mx-auto flex max-w-[78rem] flex-col gap-1 px-4 py-2 text-base leading-snug sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
         <p
           role="status"
           aria-atomic="true"

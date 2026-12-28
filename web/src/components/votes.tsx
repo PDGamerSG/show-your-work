@@ -23,7 +23,7 @@ export function Votes({ decision }: { decision: DayDecision }) {
         Try another vote. The readings and reasons stay as recorded. We do not
         work out size or the risk check again.
       </p>
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-y border-foreground/30 bg-background py-2">
+      <div className="sticky top-(--bar) z-10 flex items-center justify-between gap-2 border-y border-border bg-background py-2">
         <p
           role="status"
           aria-atomic="true"
@@ -44,7 +44,7 @@ export function Votes({ decision }: { decision: DayDecision }) {
           Put them back
         </Button>
       </div>
-      <ul className="border-b border-foreground/30">
+      <ul className="border-b border-border">
         {FACTORS.map((factor, i) => {
           const original = decision.votes[i]
           const edited = votes[i] !== original
@@ -92,7 +92,7 @@ export function Votes({ decision }: { decision: DayDecision }) {
                       value={String(value)}
                       disabled={options.length === 1}
                       className={cn(
-                        "scroll-mt-28 px-2",
+                        "scroll-mt-44 px-2",
                         edited && "aria-pressed:bg-pen"
                       )}
                     >

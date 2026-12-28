@@ -107,7 +107,7 @@ function Told({ story }: { story: Story }) {
         {story.why_picked}
       </p>
       <Price story={story} />
-      <ol className="mt-10 max-w-3xl border-t border-foreground/30">
+      <ol className="mt-10 max-w-3xl border-t border-border">
         {story.steps.map((step, i) => (
           <li
             key={step.title}
@@ -308,7 +308,7 @@ function Price({ story }: { story: Story }) {
             cursor={{ stroke: "var(--foreground)", strokeWidth: 1 }}
             content={({ active, payload, label }) =>
               active && payload?.length ? (
-                <div className="rounded-lg border border-foreground bg-popover px-3 py-2 text-base leading-6 text-foreground">
+                <div className="rounded-lg border border-input bg-popover px-3 py-2 text-base leading-6 text-foreground shadow-xl shadow-black/40">
                   <p className="font-bold">{date(String(label))}</p>
                   <p className="font-mono">
                     {price((payload[0].payload as { price: Num }).price)}

@@ -21,7 +21,7 @@ export function Fold({
   const phone = useSyncExternalStore(watch, isPhone)
   if (!phone) return children
   return (
-    <details className="mt-3 border-y border-foreground/30">
+    <details className="mt-3 border-y border-border">
       <summary className="cursor-pointer py-2 font-bold">{title}</summary>
       <div className="pb-4">{children}</div>
     </details>

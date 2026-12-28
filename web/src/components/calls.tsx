@@ -120,7 +120,7 @@ function Game({ period, pool }: { period: Period; pool: CallPool }) {
       >
         Round {round + 1} of {rounds.length}
       </h3>
-      <dl className="mt-4 border-t border-foreground/30">
+      <dl className="mt-4 border-t border-border">
         {FACTORS.map((factor, i) => (
           <div
             className="grid grid-cols-[4rem_1fr] gap-3 border-b border-border py-3 leading-snug sm:grid-cols-[6rem_1fr]"

@@ -63,7 +63,7 @@ function Examples({ classroom }: { classroom: Classroom }) {
       <TabsList
         variant="line"
         aria-label="Made-up programme"
-        className="w-full max-w-xl justify-start border-b border-foreground/30 p-0"
+        className="w-full max-w-xl justify-start border-b border-border p-0"
       >
         {examples.map((e) => (
           <TabsTrigger
@@ -456,11 +456,11 @@ function Trap({ trap }: { trap: Classroom["trap"] }) {
         together. We tested {count(trap.worlds)} invented programmes that do
         nothing. A fair test calls about 5% of them a success.
       </p>
-      <dl className="mt-3 border-t border-foreground/30">
+      <dl className="mt-3 border-t border-border">
         {rows.map(([name, share]) => (
           <div
             key={name}
-            className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-foreground/30 py-1.5"
+            className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-border py-1.5"
           >
             <dt>{name}</dt>
             <dd>

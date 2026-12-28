@@ -1,17 +1,24 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/atkinson-hyperlegible-next";
-@import "@fontsource-variable/atkinson-hyperlegible-mono";
+@import "@fontsource-variable/ibm-plex-sans";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: "Schibsted Grotesk Variable", system-ui, sans-serif;
-  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
-  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, monospace;
+  --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  /* Numbers. The digits of this face all have one width, so columns line up. */
+  --font-mono: var(--font-sans);
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.4rem;
+  --text-sm: 0.8125rem;
+  /* Tables and charts fill their panel. Sentences stop at 42rem. */
+  --container-4xl: 72rem;
 
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-series: var(--series);
   --color-for: var(--for);
   --color-against: var(--against);
   --color-noview: var(--noview);
@@ -40,44 +47,52 @@
   --color-foreground: var(--foreground);
   --color-background: var(--background);
 
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 3px;
-  --radius-xl: 4px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 14px;
 }
 
-/* The exercise book. Magenta (--pen) is for a person's mark and nothing else.
-   Yellow (--highlight) sits behind the reason and nothing else. */
+/* A trading desk at night. Green is buy and red is sell, always with a shape or a
+   word beside it. Magenta (--pen) is for a person's mark and nothing else.
+   Amber (--highlight) sits behind the reason and nothing else. */
 :root {
-  --for: #1f5fbf;
-  --against: #b8460e;
-  --noview: #5f6b7a;
-  --pen: #a3126b;
-  --highlight: #ffe45c;
-  --grid: #d3deeb;
-  --rule: #8ba3c0;
-  --pencil: #a3b1c2;
+  color-scheme: dark;
 
-  --background: #f6f9fc;
-  --foreground: #14213d;
-  --card: #f6f9fc;
-  --card-foreground: #14213d;
-  --popover: #ffffff;
-  --popover-foreground: #14213d;
-  --primary: #14213d;
-  --primary-foreground: #f6f9fc;
-  --secondary: #e4ecf5;
-  --secondary-foreground: #14213d;
-  --muted: #e4ecf5;
-  --muted-foreground: #536071;
-  --accent: #e4ecf5;
-  --accent-foreground: #14213d;
-  --destructive: #14213d;
-  --border: #b9c8da;
-  --input: #5f6b7a;
-  --ring: #14213d;
+  --for: #2fc58d;
+  --against: #f8657a;
+  --noview: #8f98a8;
+  --series: #6c9cff;
+  --pen: #f283cf;
+  --highlight: #4d3d0c;
+  --grid: #1f242d;
+  --rule: #333a46;
+  --pencil: #5b6474;
 
-  --square: 28px;
+  --background: #0b0d11;
+  --panel: #12151b;
+  --raised: #1b2029;
+  --foreground: #eef0f4;
+  --card: var(--panel);
+  --card-foreground: #eef0f4;
+  --popover: #1b2029;
+  --popover-foreground: #eef0f4;
+  --primary: #eef0f4;
+  --primary-foreground: #0b0d11;
+  --secondary: #1b2029;
+  --secondary-foreground: #eef0f4;
+  --muted: #1b2029;
+  --muted-foreground: #98a1b0;
+  --accent: #1b2029;
+  --accent-foreground: #eef0f4;
+  --destructive: #f8657a;
+  --border: #242a34;
+  --input: #3b4351;
+  --ring: #6c9cff;
+
+  --square: 1.625rem;
+  /* The bar that stays at the top. */
+  --bar: 3.5rem;
 }
 
 @layer base {
@@ -92,11 +107,12 @@
   body {
     @apply bg-background text-foreground;
     padding-bottom: var(--tour-height, 0px);
-    font-size: 1.125rem;
+    font-size: 1rem;
     line-height: var(--square);
+    font-variant-numeric: tabular-nums;
   }
   :is(section h2, #day-detail) {
-    scroll-margin-top: var(--square);
+    scroll-margin-top: calc(var(--bar) + 2rem);
   }
   [data-tour-control] {
     scroll-margin-bottom: 0.75rem;
@@ -105,8 +121,8 @@
   h2,
   h3,
   h4 {
-    @apply font-heading font-bold text-balance;
-    letter-spacing: -0.015em;
+    @apply font-heading font-semibold text-balance;
+    letter-spacing: -0.02em;
   }
   p,
   li,
@@ -114,11 +130,11 @@
     text-wrap: pretty;
   }
   a:not([data-slot]) {
-    @apply underline underline-offset-4;
+    @apply underline decoration-pencil underline-offset-4 hover:decoration-foreground;
   }
   a:not([data-slot]):focus-visible,
   summary:focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -129,69 +145,61 @@
 }
 
 @layer components {
-  .squared {
-    background-image:
-      linear-gradient(to right, var(--grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-    background-size: var(--square) var(--square);
-  }
-  /* The ruled margin. */
-  .sheet {
-    --margin: 0.75rem;
-    position: relative;
-    /* The squares are softer where there is writing. */
-    background: linear-gradient(
-      to right,
-      transparent var(--margin),
-      color-mix(in srgb, var(--background) 62%, transparent) var(--margin)
-    );
-  }
-  .sheet::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: var(--margin);
-    width: 4px;
-    border-inline: 1px solid var(--rule);
+  .shell {
+    margin-inline: auto;
+    width: 100%;
+    max-width: 78rem;
+    padding-inline: 1rem;
   }
   @media (min-width: 40rem) {
-    .sheet {
-      --margin: 1.5rem;
+    .shell {
+      padding-inline: 1.5rem;
     }
   }
-  @media (min-width: 64rem) {
-    .sheet {
-      --margin: calc(2.5rem + 10.5rem + 1.75rem - 2px);
-    }
+  /* Everything inside a panel that asks for the page's colour gets the panel's. */
+  .panel {
+    --background: var(--panel);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+  }
+  [data-slot="chart"] .recharts-cartesian-axis .recharts-text {
+    fill: var(--muted-foreground);
   }
   .marker {
-    background: linear-gradient(
-      transparent 12%,
-      var(--highlight) 12%,
-      var(--highlight) 92%,
-      transparent 92%
-    );
+    background: var(--highlight);
+    color: #ffe7a3;
+    border-radius: 3px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    padding: 0 0.15em;
-    margin: 0 -0.15em;
+    padding: 0.08em 0.3em;
+    margin: 0 -0.3em;
   }
 }
 
 /* "Print the lesson" prints that one sheet. Everything that is not the sheet,
    inside it or around it is left out. */
 @media print {
+  :root {
+    color-scheme: light;
+    --background: #ffffff;
+    --panel: #ffffff;
+    --raised: #ffffff;
+    --foreground: #11141a;
+    --muted-foreground: #4b5261;
+    --border: #c5cad3;
+    --grid: #d9dde4;
+    --rule: #8f98a8;
+  }
   [data-print="lesson"] body *:not(.lesson, .lesson *, :has(.lesson)),
   [data-print="lesson"] .lesson .not-printed {
     display: none;
   }
-  [data-print="lesson"] .sheet::before {
-    display: none;
-  }
-  [data-print="lesson"] :is(.sheet, .sheet *) {
+  [data-print="lesson"] :is(.shell, .shell *) {
     margin-top: 0;
     padding-block: 0;
     background: none;
+    border-color: transparent;
   }
   [data-print="lesson"] .lesson {
     font-size: 11pt;

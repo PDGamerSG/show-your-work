@@ -1,39 +1,86 @@
+import type { ReactNode } from "react"
+import { ArrowRightIcon } from "lucide-react"
 import { CHAPTERS, type Chapter } from "@/lib/chapters"
 import { cn } from "@/lib/utils"
 
-/** The chapters, then the sections of the open one. */
+/** The bar that stays at the top. On a phone only the chapters stay. */
+export function TopBar({
+  open,
+  children,
+}: {
+  open: Chapter
+  children: ReactNode
+}) {
+  return (
+    <div className="sticky -top-13 z-20 border-b border-border bg-background/92 backdrop-blur-md lg:top-0 print:hidden">
+      <div className="shell grid grid-cols-[auto_1fr] items-center gap-x-10 lg:h-(--bar) lg:grid-cols-[auto_1fr_auto]">
+        <h1 className="flex h-13 items-center gap-2.5 text-lg whitespace-nowrap max-sm:text-base">
+          <Logo />
+          Show Your Work
+        </h1>
+        <div className="text-right text-sm leading-5 text-muted-foreground lg:order-last">
+          {children}
+        </div>
+        <nav aria-label="Contents" className="max-lg:col-span-2">
+          <ul className="flex max-lg:-mx-2 max-lg:justify-between sm:gap-1 max-lg:sm:justify-start">
+            {CHAPTERS.map((chapter) => (
+              <li key={chapter.id}>
+                <a
+                  href={`#${chapter.id}`}
+                  aria-current={chapter === open ? "true" : undefined}
+                  className={cn(
+                    "relative flex h-(--bar) items-center px-2 text-[0.9375rem] font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 sm:px-3 sm:after:inset-x-3",
+                    chapter === open
+                      ? "text-foreground after:bg-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {chapter.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+/** Six bars. One is real. */
+function Logo() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6">
+      {[9, 14, 6, 18, 11].map((height, i) => (
+        <rect
+          key={i}
+          x={1 + i * 4.75}
+          y={(24 - height) / 2}
+          width="3"
+          height={height}
+          rx="1"
+          fill={i === 3 ? "var(--foreground)" : "var(--pencil)"}
+        />
+      ))}
+    </svg>
+  )
+}
+
+/** The sections of the open chapter. */
 export function Contents({ open }: { open: Chapter }) {
   return (
-    <nav aria-label="Contents" className="w-full">
-      <ul className="flex flex-wrap gap-x-3 border-b border-foreground/30 max-sm:justify-between max-sm:text-base sm:gap-x-7">
-        {CHAPTERS.map((chapter) => (
-          <li key={chapter.id}>
+    <nav aria-label="Sections">
+      <ul className="flex flex-wrap gap-2">
+        {open.sections.map(([id, name]) => (
+          <li key={id}>
             <a
-              href={`#${chapter.id}`}
-              aria-current={chapter === open ? "true" : undefined}
-              className={cn(
-                "-mb-px inline-flex min-h-11 items-center border-b-3 font-heading no-underline!",
-                chapter === open
-                  ? "border-foreground font-bold"
-                  : "border-transparent hover:border-foreground/40"
-              )}
+              href={`#${id}`}
+              className="flex min-h-9 items-center rounded-lg border border-border bg-panel px-3 text-base text-muted-foreground no-underline! transition-colors hover:border-input hover:text-foreground"
             >
-              {chapter.name}
+              {name}
             </a>
           </li>
         ))}
       </ul>
-      {open.sections.length > 1 && (
-        <ul className="mt-1.5 flex flex-wrap gap-x-4 text-base">
-          {open.sections.map(([id, name]) => (
-            <li key={id}>
-              <a href={`#${id}`} className="inline-block py-1">
-                {name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
     </nav>
   )
 }
@@ -43,13 +90,22 @@ export function NextChapter({ after }: { after: Chapter }) {
   const next = CHAPTERS[CHAPTERS.indexOf(after) + 1]
   if (!next) return null
   return (
-    <p className="pb-14 lg:pl-[calc(10.5rem+3.5rem)]">
-      <a
-        href={`#${next.id}`}
-        className="inline-block py-2 font-heading text-2xl font-bold"
-      >
-        Next: {next.question}
-      </a>
-    </p>
+    <a
+      href={`#${next.id}`}
+      className="panel group mt-4 flex items-center justify-between gap-6 px-4 py-8 no-underline! transition-colors hover:border-input sm:px-8 lg:mt-5 lg:px-12"
+    >
+      <span>
+        <span className="block text-base text-muted-foreground">
+          Next: {next.name}
+        </span>
+        <span className="mt-1 block text-2xl leading-tight font-semibold tracking-tight">
+          {next.question}
+        </span>
+      </span>
+      <ArrowRightIcon
+        aria-hidden="true"
+        className="size-6 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none"
+      />
+    </a>
   )
 }

@@ -2,7 +2,7 @@ import { Activity, useState, type ReactNode } from "react"
 import { MotionConfig } from "motion/react"
 import { Calls } from "@/components/calls"
 import { Classrooms } from "@/components/classrooms"
-import { Contents, NextChapter } from "@/components/contents"
+import { Contents, NextChapter, TopBar } from "@/components/contents"
 import { OneDay } from "@/components/day"
 import { Dollar } from "@/components/dollar"
 import { Drills } from "@/components/drills"
@@ -14,6 +14,7 @@ import { Risk } from "@/components/limits"
 import { LeavingOut } from "@/components/leaving-out"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
+import { FakesBeaten, Overview, Ticker } from "@/components/overview"
 import { Peeking } from "@/components/peeking"
 import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
@@ -36,36 +37,32 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <a
         href="#lineup"
-        className="sr-only z-20 bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-40 rounded-lg bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to the first exercise
       </a>
       {index.status === "ready" && index.data.sample && (
         <aside
           aria-label="Sample data"
-          className="sticky top-0 z-10 bg-foreground px-4 py-1.5 text-center text-base leading-6 text-background"
+          className="fixed inset-x-0 bottom-0 z-30 bg-foreground px-4 py-1.5 text-center text-base leading-6 text-background"
         >
           <strong>Sample data.</strong> These numbers are made up to build the
           page. They are not results.
         </aside>
       )}
-      <div className="squared min-h-dvh">
-        <div className="sheet mx-auto max-w-[74rem] pr-4 pl-7 sm:pr-8 sm:pl-12 lg:px-10">
-          {index.status === "loading" && (
-            <div role="status" className="py-20">
-              <span className="sr-only">Loading</span>
-              <Skeleton className="h-96 w-full" />
-            </div>
-          )}
-          {index.status === "error" && (
-            <main className="py-20">
-              <h1 className="mb-6 text-4xl">Show Your Work</h1>
-              <Failed error={index.error} retry={index.retry} />
-            </main>
-          )}
-          {index.status === "ready" && <Book index={index.data} />}
+      {index.status === "loading" && (
+        <div role="status" className="shell py-20">
+          <span className="sr-only">Loading</span>
+          <Skeleton className="h-96 w-full" />
         </div>
-      </div>
+      )}
+      {index.status === "error" && (
+        <main className="shell py-20">
+          <h1 className="mb-6 text-4xl">Show Your Work</h1>
+          <Failed error={index.error} retry={index.retry} />
+        </main>
+      )}
+      {index.status === "ready" && <Book index={index.data} />}
     </MotionConfig>
   )
 }
@@ -76,7 +73,7 @@ function Book({ index }: { index: Index }) {
   const [followed, setFollowed] = useState<string | null>(null)
   if (!period) {
     return (
-      <main className="py-20">
+      <main className="shell py-20">
         <h1 className="mb-6 text-4xl">Show Your Work</h1>
         <Nothing title="No results yet">
           Run "showwork web" to write the data this page reads.
@@ -132,33 +129,38 @@ function Book({ index }: { index: Index }) {
   }
   return (
     <>
-      <header
-        id={open.id}
-        className="grid gap-x-14 pt-6 lg:grid-cols-[10.5rem_minmax(0,1fr)]"
-      >
-        <div className="lg:col-start-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
-            <h1 className="text-xl">Show Your Work</h1>
-            <p className="text-base leading-6 text-muted-foreground">
-              Showing: {PERIOD_NAMES[period]}.{" "}
-              {other && (
-                <button
-                  type="button"
-                  className="min-h-6 cursor-pointer text-foreground underline underline-offset-4"
-                  onClick={() => setPeriod(other)}
-                >
-                  Show {PERIOD_NAMES[other].toLowerCase()} instead
-                </button>
-              )}
-            </p>
-          </div>
+      <TopBar open={open}>
+        <span className="max-sm:hidden">Showing: {PERIOD_NAMES[period]}. </span>
+        {other && (
+          <button
+            type="button"
+            className="min-h-6 cursor-pointer text-foreground underline decoration-pencil underline-offset-4 hover:decoration-foreground"
+            onClick={() => setPeriod(other)}
+          >
+            Show {PERIOD_NAMES[other].toLowerCase()} instead
+          </button>
+        )}
+      </TopBar>
+      <header id={open.id} className="shell scroll-mt-28 pt-8 lg:pt-10">
+        {open.id === "decisions" ? (
+          <>
+            <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              <FrontDoor periods={index.periods} onTour={() => visit(0)} />
+              <Overview period={period} />
+            </div>
+            <Ticker period={period} />
+            <FakesBeaten period={period} />
+          </>
+        ) : (
+          <p className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-5xl">
+            {open.question}
+          </p>
+        )}
+        <div className="mt-6">
           <Contents open={open} />
-          {open.id === "decisions" && (
-            <FrontDoor periods={index.periods} onTour={() => visit(0)} />
-          )}
         </div>
       </header>
-      <main>
+      <main className="shell">
         {Object.entries(chapters).map(([id, sections]) => (
           // A closed chapter keeps its answers, and reads no data until it is opened.
           <Activity key={id} mode={id === open.id ? "visible" : "hidden"}>

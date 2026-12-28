@@ -2,7 +2,7 @@
 <style>
 @page{size:A4;margin:9mm 12mm}
 *{box-sizing:border-box}
-body{font:8.75pt/1.31 "Atkinson Hyperlegible Next","Helvetica Neue",Arial,sans-serif;color:#14213D;margin:0}
+body{font:8.55pt/1.285 "Atkinson Hyperlegible Next","Helvetica Neue",Arial,sans-serif;color:#14213D;margin:0}
 h1{font-size:20pt;margin:0;letter-spacing:-.02em}h2{font-size:10.6pt;margin:7px 0 2px;border-bottom:1px solid #14213D;padding-bottom:1px}
 p{margin:2px 0}ul{margin:2px 0;padding-left:13px}li{margin:1px 0}
 table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px solid #D3DEEB;padding:1.8px 5px;text-align:left;vertical-align:top}th{border-bottom-color:#14213D}
@@ -13,13 +13,13 @@ table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px s
 <p>Live page: <a href="https://showyourwork.pallabdas.me">showyourwork.pallabdas.me</a> &nbsp; Code: <a href="https://github.com/PDGamerSG/show-your-work">github.com/PDGamerSG/show-your-work</a></p>
 
 <h2>Design</h2>
-<p>Once a day, five factors vote on nine currencies against the US dollar. Two net votes mean BUY or SELL. Anything less means STAY OUT. Every decision is saved with its reason. Orders fill at the next daily price, after costs. A separate risk check can cut or refuse any trade.</p>
-<table><tr><th>Factor</th><th>Question</th><th style="white-space:nowrap">Fakes beaten,<br>practice</th><th style="white-space:nowrap">Fakes beaten,<br>final test</th><th>Final verdict</th></tr>
-<tr><td>Trend</td><td>Has it been rising?</td><td>721 of 999</td><td>775 of 999</td><td>Can't tell</td></tr>
-<tr><td>Carry</td><td>Does it pay more interest than the dollar?</td><td>270</td><td>982</td><td>Can't tell</td></tr>
-<tr><td>Value</td><td>Is it cheap after inflation?</td><td>315</td><td>999</td><td>Better than luck, but 74% of the gain is from 2017</td></tr>
-<tr><td>Storm</td><td>Is the market panicking? Then ignore Carry.</td><td>982</td><td>356</td><td>No better than luck</td></tr>
-<tr><td style="white-space:nowrap">Crowd (ours)</td><td>Is a crowded bet breaking up? Uses the US regulator's trader reports.</td><td>545</td><td>823</td><td>Can't tell</td></tr></table>
+<p>Once a day, five factors vote on nine currencies against the US dollar. Two net votes mean BUY or SELL. Anything less means STAY OUT. Every decision is saved with its reason. Orders fill at the next daily price, after costs. A position closes when its net vote no longer leans its way, or at a stop five normal daily moves away. A separate risk check can cut or refuse any trade.</p>
+<table><tr><th>Factor</th><th>Question, and why we chose it</th><th style="white-space:nowrap">Fakes beaten,<br>practice</th><th style="white-space:nowrap">Fakes beaten,<br>final test</th><th>Final verdict</th></tr>
+<tr><td>Trend</td><td>Has it been rising? News and money move slowly, so moves tend to last.</td><td>721 of 999</td><td>775 of 999</td><td>Can't tell</td></tr>
+<tr><td>Carry</td><td>Does it pay more interest? You are paid to carry the risk of a sudden fall.</td><td>270</td><td>982</td><td>Can't tell</td></tr>
+<tr><td>Value</td><td>Is it cheap after inflation? Very cheap currencies tend to recover.</td><td>315</td><td>999</td><td>Better than luck (74% from 2017)</td></tr>
+<tr><td>Storm</td><td>Is the market panicking? Carry breaks in panics, so ignore it then.</td><td>982</td><td>356</td><td>No better than luck</td></tr>
+<tr><td style="white-space:nowrap">Crowd (ours)</td><td>Is a crowded bet breaking up? A crowded room with one door: the danger is people starting to leave. From the US regulator's trader reports.</td><td>545</td><td>823</td><td>Can't tell</td></tr></table>
 <p><b>Why fakes?</b> The usual test removes a factor and checks if profit falls. In 400 made-up markets, a random factor passed that test half the time. So each factor is replayed 999 times on the wrong dates. It helps only if the real dates do better.</p>
 
 <div class="two"><div>
@@ -37,7 +37,7 @@ table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px s
 <ul><li>Planned loss per trade: at most 0.5% of the balance. In a sudden jump: about 2%. A jump can go past both. The worst trade lost 0.75%.</li>
 <li>Down 1.5% in a day or 4% in a month: no new trades for a while.</li>
 <li>Down 6%: half size. Down 12%: close everything and wait. Down 20%: stop for good.</li>
-<li>In the final test the 6%, 12%, 20% and monthly limits never fired, so they are not proven.</li></ul>
+<li>With our own bets the 12% and 20% limits never fired. At 3 times our bets in practice, every limit fired: the largest fall was 20.3%, against 36.0% without them.</li></ul>
 </div></div>
 
 <div class="two"><div>
@@ -45,6 +45,7 @@ table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px s
 <ul><li>The prices are daily reference rates. Nobody can trade at exactly those prices.</li>
 <li>About 79% of the daily swings are one bet: the dollar.</li>
 <li>Storm only switches Carry off. So it is four opinions and a switch.</li>
+<li>43% of the final test profit came from four trades still open on its last day.</li>
 <li>The locked years were new to our code, not to the world or to our AI tools.</li>
 <li>Luck passes the fake test about 12% of the time for a factor as rare as Storm, not 5%.</li></ul>
 </div><div>
@@ -56,8 +57,8 @@ table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px s
 </div></div>
 
 <h2>Doubt it? Try these on the live page (added after the result, no rule or verdict changed)</h2>
-<ul><li><b>“Why didn't you tune it?”</b> Turn six knobs yourself. The best of 729 settings made 15.6% in practice, then lost 14.5% in the final test.</li>
-<li><b>“Did it see the future?”</b> The future was scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time.</li>
+<ul><li><b>“Why didn't you tune it?”</b> Turn six knobs. The best of 729 settings made 15.6% in practice, then lost 14.5% in the final test.</li>
+<li><b>“Did it see the future?”</b> We scrambled it at 226 dates. No earlier decision changed. Two planted cheats were caught every time.</li>
 <li><b>“Did the risk rules save you?”</b> Mostly not. We held nothing in four of five famous crashes, because of the votes. Net dollar exposure once reached 94% against a 75% limit on new trades.</li>
 <li><b>“Would I do better?”</b> Make your own call on five hidden days, change any vote, or pick your own team of factors.</li></ul>
 

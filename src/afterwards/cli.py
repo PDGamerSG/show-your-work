@@ -21,9 +21,11 @@ from afterwards.known_factors import known_factors
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.noticing import noticing
 from afterwards.past_prices import past_prices
 from afterwards.real_order import real_order
 from afterwards.refused import refused
+from afterwards.rules_off import rules_off
 from afterwards.same_money import same_money
 from afterwards.waiting import waiting
 from afterwards.whatif import try_changes
@@ -47,6 +49,8 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "limits": limits,
     "late": late,
     "leaving_out": leaving_out,
+    "noticing": noticing,
+    "rules_off": rules_off,
     "same_money": same_money,
     "real_order": real_order,
     "refused": refused,

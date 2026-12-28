@@ -53,6 +53,7 @@ export const CHAPTERS: Chapter[] = [
     sections: [
       ["dollar", "One bet or many"],
       ["risk", "Crashes and limits"],
+      ["rules-off", "One rule off"],
       ["fire-drill", "Bigger bets"],
       ["drills", "Drills"],
       ["waiting", "The wait"],
@@ -65,6 +66,7 @@ export const CHAPTERS: Chapter[] = [
     allYears: true,
     sections: [
       ["peek", "Did it peek?"],
+      ["noticing", "Could we notice?"],
       ["classrooms", "Made-up schools"],
     ],
   },

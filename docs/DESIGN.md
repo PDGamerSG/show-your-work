@@ -151,8 +151,10 @@ src/afterwards/known_factors.py  how much four plain currency baskets explain, a
 src/afterwards/late.py     every vote moved later
 src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
 src/afterwards/limits.py   how close each limit came
+src/afterwards/noticing.py  how good a system must be before a test this long notices
 src/afterwards/past_prices.py  the real daily prices, for the practice exchange
 src/afterwards/real_order.py  the largest euro order, for the page's order book
+src/afterwards/rules_off.py  one risk rule switched off at a time
 src/afterwards/same_money.py  the same amount invested, without skill
 src/afterwards/waiting.py  how long each start day waited to be ahead
 src/afterwards/your_trade.py  size and exit rules on made-up prices, with engine trades to check the browser
@@ -240,6 +242,7 @@ showwork final              the one final test
 showwork web                refresh the page's index
 afterwards tuning           replay every mix of settings and write tuning.json
 afterwards fire_drill same_money   write those two files for both periods
+afterwards rules_off noticing   write those two files for both periods, in about half a minute
 afterwards leaving_out waiting   write those two files for both periods
 afterwards try decision.enter_votes=3   compare a change with our rules, practice only
 lab                         write the files of the Lab chapter, or name one: lab selling

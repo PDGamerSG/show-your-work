@@ -40,9 +40,9 @@ We take the smallest of three sizes: a 0.5% loss at the stop, a 2% loss in a sud
 
 ### 7. What stops a run of losses?
 
-After a 6% fall we trade at half size, after 12% we close everything and wait, and after 20% we stop for good. The final test fell 5.7% at most, so it never tested them. So we made the bets three times as large on the practice years: every limit fired, and the largest fall was 20.3%.
+After a 6% fall we trade at half size, after 12% we close everything and wait, and after 20% we stop for good. The final test fell 5.7% at most, so it never tested them. So we made the bets three times as large on the practice years: every limit fired, and the largest fall was 20.3%. We also switched off one rule at a time: without the cut to half size, practice would have fallen 13.7%, not 11.1%.
 
-**Proof:** [`Ladder`](../src/showwork/risk.py#L53), [bigger bets](https://trademaster.pallabdas.me/#fire-drill)
+**Proof:** [`Ladder`](../src/showwork/risk.py#L53), [bigger bets](https://trademaster.pallabdas.me/#fire-drill), [one rule off](https://trademaster.pallabdas.me/#rules-off)
 
 ### 8. What if every position jumps against you at once?
 

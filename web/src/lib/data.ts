@@ -12,6 +12,7 @@ import type {
   Delay,
   Dollar,
   Drill,
+  Edge,
   Entries,
   Envelope,
   Equity,
@@ -20,6 +21,7 @@ import type {
   Index,
   KnownFactors,
   KnownFit,
+  Noticing,
   Late,
   Limit,
   Limits,
@@ -33,6 +35,7 @@ import type {
   RealOrder,
   Receipt,
   Refused,
+  RulesOff,
   RefusedRun,
   Story,
   Summary,
@@ -44,6 +47,7 @@ import type {
   Year,
   YourTrade,
 } from "./types"
+import { RULE_NAMES } from "./rules-off"
 
 /** What went wrong, in words a visitor can act on. */
 export class DataError extends Error {
@@ -291,6 +295,46 @@ const isFireDrill: Check = (v) => {
   )
 }
 
+const isRulesRun = (v: unknown) =>
+  isObject(v) &&
+  ["total_return", "largest_fall", "worst_trade", "trades"].every((key) =>
+    Number.isFinite((v as Record<string, unknown>)[key])
+  )
+
+const isRulesOff: Check = (v) => {
+  if (!labelled(v)) return false
+  const { ours, rows } = v as RulesOff
+  return (
+    isRulesRun(ours) &&
+    Array.isArray(rows) &&
+    rows.every(
+      (row) =>
+        isRulesRun(row) &&
+        row.rule in RULE_NAMES &&
+        Number.isInteger(row.acted) &&
+        typeof row.same === "boolean"
+    )
+  )
+}
+
+const isEdge = (v: unknown) =>
+  isObject(v) &&
+  Number.isFinite((v as Edge).edge) &&
+  (v as Edge).noticed >= 0 &&
+  (v as Edge).noticed <= 1
+
+const isNoticing: Check = (v) => {
+  if (!labelled(v)) return false
+  const n = v as Noticing
+  return (
+    [n.periods, n.years, n.often, n.needed].every(Number.isFinite) &&
+    isEdge(n.target) &&
+    Array.isArray(n.rows) &&
+    n.rows.length > 1 &&
+    n.rows.every(isEdge)
+  )
+}
+
 const isEntries: Check = (v) => {
   if (!labelled(v)) return false
   const { by_trade } = v as Entries
@@ -369,7 +413,7 @@ const isSameMoney: Check = (v) =>
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|choosing|crashes|entries|fire_drill|known_factors|late|leaving_out|limits|peeking|real_order|receipt|refused|same_money|teams|tuning|waiting|worse_fills|your_trade)\.json$/
+  /(backers|calls|choosing|crashes|entries|fire_drill|known_factors|late|leaving_out|limits|noticing|peeking|real_order|receipt|refused|rules_off|same_money|teams|tuning|waiting|worse_fills|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -579,6 +623,8 @@ export const load = {
     ),
   fireDrill: (p: Period) =>
     once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
+  rulesOff: (p: Period) => once<RulesOff>(`${p}/rules_off.json`, isRulesOff),
+  noticing: (p: Period) => once<Noticing>(`${p}/noticing.json`, isNoticing),
   choosing: (p: Period) => once<Choosing>(`${p}/choosing.json`, isChoosing),
   knownFactors: (p: Period) =>
     once<KnownFactors>(`${p}/known_factors.json`, isKnownFactors),

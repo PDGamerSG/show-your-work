@@ -315,6 +315,33 @@ Delays from zero through ten have separate rows. The remaining averages cover de
 Only votes move, including earlier votes from before the period. Votes never wrap around. Prices, sizes and stops still use the current fixing.
 At zero delay every balance must match the original replay. The total matches `summary.json` exactly.
 
+## `rules_off.json`
+
+Written by `uv run afterwards rules_off`, after the final result. It switches off one risk rule at a time, keeps every other rule, and trades the same votes again.
+```json
+{"label": "Looked at after the final result. ...",
+ "ours": {"total_return": 0.124408, "largest_fall": -0.056903, "worst_trade": -0.007461, "trades": 382},
+ "rows": [{"rule": "stop", "acted": 10, "same": false, "total_return": 0.130892,
+           "largest_fall": -0.048617, "worst_trade": -0.009804, "trades": 379}]}
+```
+- `acted` counts the times the rule decided in our own system. For `planned`, `jump` and `position` it is the orders whose size that rule set. For `exposure` it is the orders that were cut or refused. For `pause` and `retire` it is days.
+- `same` is true if every daily balance stayed the same. The command stops if a rule never acted and a balance still changed.
+- Without the `stop`, every size stays as it was. Only the exit is gone.
+- `worst_trade` is a share of the balance on the day the trade was ordered.
+
+## `noticing.json`
+
+Written by `uv run afterwards noticing`, after the final result. It asks how large a real yearly profit must be before a test this long would notice it.
+```json
+{"label": "Looked at after the final result. ...", "periods": 1000, "draws": 999, "years": 10.1,
+ "often": 0.8, "needed": 0.023, "target": {"edge": 0.0396, "noticed": 0.998},
+ "rows": [{"edge": 0.01, "noticed": 0.202}]}
+```
+- Our daily returns lose their average, so nothing is left to find. Then the whole period is redrawn `periods` times in random blocks, and a steady yearly profit (`edge`) is added.
+- `noticed` is the share of redrawn periods in which the lower end of the 95% range is above zero. Each range comes from `draws` redraws, with the block length of the published test.
+- `needed` is the smallest profit noticed in a share of `often`. `target` is our monthly target times 12.
+- No number here uses the profit that we made.
+
 ## `fire_drill.json`
 
 Written by `uv run afterwards fire_drill`, after the final result. It multiplies every size and exposure limit, keeps every loss limit, and trades the same votes again.

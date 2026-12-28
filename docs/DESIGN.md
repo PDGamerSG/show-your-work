@@ -85,7 +85,7 @@ Exits are never blocked. The working peak starts at the all-time high and is res
 
 ## Evidence
 
-1. **Removal:** replay without each factor. Easy to misread: an extra vote changes how often two votes agree, so even a random factor can raise profit.
+1. **Removal:** replay without each factor. Easy to misread: an extra vote changes how often two votes agree, so even a random factor can raise profit. In 400 made-up markets it did so in 198 (`tools/check_evidence.py`).
 2. **Fakes:** shift one factor's whole vote table in time by at least 252 fixings, wrapping around, the same shift for all currencies. The fake keeps the factor's habits and loses its timing. 999 shifts. Storm always votes against Carry, so for its fakes the stormy days move and the fake votes against Carry on its new day.
 3. **One lucky year:** the share of each gain that came from its best year. A gain from one crisis is one event, however well it ranks.
 4. **Fair share:** Shapley values over all 32 combinations. They add up to the full result.
@@ -182,7 +182,7 @@ evidence.study(market, votes, rules, start, end) -> Evidence
 - **Was a file edited?** `showwork verify` trades the period again from the raw files. It compares every decision, trade, daily balance, month and story with the page's files, and names each value, missing row and extra row that differs. It shows that nobody changed the results by hand. It cannot show that the code is right.
 - **Are the reasons true?** `tests/test_true_reasons.py` works out all five readings again from the raw files, with its own code. It then reads back every word and number in every development sentence. Planted errors must be caught.
 - **Is the story true?** `tests/test_story.py` does the same for all seven steps and the lesson, for every development trade.
-- **Did it peek?** `afterwards peeking` makes up every number after a cut date, trades again from the raw files and compares everything before the cut. It does this at every 25th fixing. No past decision used a value before its recorded publication date. Two planted cheats show that the test can fail. It trusts our recorded publication dates, and it cannot see revised data or what a person already knew.
+- **Did it peek?** `afterwards peeking` makes up every number after a cut date, trades again from the raw files and compares everything before the cut. It does this at every 25th fixing, 226 dates in all, and no earlier decision changed at any of them. A leak that rarely changes a vote could still slip past. Two planted cheats show that the test can fail. It trusts our recorded publication dates, and it cannot see revised data or what a person already knew.
 - **Did the limits work?** `study.check_limits` finds every pause again from the balances alone. It stops the run if a position was opened in one. Claim 3 says which limits never acted, because a period cannot test those. `afterwards fire_drill` makes them act with bets up to 8 times ours. The largest fall was then 20.5% with the limits and 72.4% without. Bets that size are not our system.
 
 The 20-second demo:
@@ -236,9 +236,9 @@ afterwards try decision.enter_votes=3   compare a change with our rules, practic
 - Interest uses central-bank policy rates, not market forward prices.
 - **The positions are mostly one bet: the dollar.** In the development years it explains 82% of the daily swings in price profit. With buy or sell picked by a coin it would be about 62%, because every trade has the dollar on one side. More open positions raise the share. The basket we measure with includes the currencies we hold, so part of the share is built in. No rule limits this bet, and adding one would change trades.
 - **The trades are mostly Trend plus one other vote.** Trend backed 380 of the 382 trades in the final test and 549 of the 568 in practice. In 309 and 429 of them, only Trend and one other factor voted for the trade. We counted this after the final result.
-- "2% in a jump" covers one fixing. A stop seen at one fixing is filled at the next, so a fall over two fixings can cost more. The pound fell 11.3% from 23 to 27 June 2016, against our 8% jump. A full-size position would have lost 2.8%. Our worst trade lost 0.74%.
-- The 2% is for each trade, not for the whole account. If every open position had met its own jump at once, the loss would have reached 11.2%.
+- "2% in a jump" covers one fixing. A stop seen at one fixing is filled at the next, so a fall over two fixings can cost more. The pound fell 11.3% from 23 to 27 June 2016, against our 8% jump. A full-size position would have lost 2.8%. Our worst trade lost 0.74% in practice and 0.75% in the final test.
+- The 2% is for each trade, not for the whole account. If every open position had met its own jump at once, the loss would have reached 11.2% in practice and 14.1% in the final test.
 - **Exposure limits, looked at after the result.** The limits apply when opening positions. Exits are always allowed. Net dollar exposure peaked at 78.0% in practice and 94.1% in the final test. Both exceeded 75% without breaking an order rule.
-  On 21 September 2026, the account closed an Australian dollar position that offset five others. Net dollar exposure rose from 73.6% to 94.1%. Keeping the position at that day's prices would have left exposure at 73.9%. Exposure stayed above 75% for nine fixings. The [report](../reports/final.md) mentions price changes but misses this exit.
+  On 21 September 2026, the account closed an Australian dollar position that offset five others. Net dollar exposure rose from 73.6% to 94.1%. Keeping the position at that day's prices would have left exposure at 73.9%. Exposure stayed above 75% for nine fixings. The same thing happened on 7 February 2019, from 72.0% to 89.4%, for ten fixings. The [report](../reports/final.md) mentions price changes but misses this exit.
   All positions together reached 150.3% on 29 October 2026. They had fitted the 150% limit at the previous fixing's prices.
 - The quote check only stops what cannot be real. A wrong quote smaller than the stress jump, or one that stays wrong by the same amount, still gets through.

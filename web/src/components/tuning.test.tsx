@@ -54,7 +54,7 @@ it("keeps the final test closed until the visitor opens it", async () => {
   expect(document.activeElement).toBe(answer)
   expect(screen.getByText(/All ten of the best in practice lost/)).toBeTruthy()
   expect(screen.getByText(/they score 0.09/)).toBeTruthy()
-  expect(screen.getByText(/Here, tuning did no harm/)).toBeTruthy()
+  expect(screen.getByText(/It made money, but less than our own settings/)).toBeTruthy()
   expect(screen.queryByRole("button", { name: /Open the locked/ })).toBeNull()
 })
 

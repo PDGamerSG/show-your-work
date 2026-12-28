@@ -315,7 +315,7 @@ function Outcome({
         {tests} dates.{" "}
         {!cheat &&
           caughtAt === 0 &&
-          "No past decision used a value before its recorded publication date. "}
+          "At these dates, no earlier decision used a value before its recorded publication date. "}
         The marks under the chart show each date: tall orange if a decision
         changed, short grey if none did.
       </p>

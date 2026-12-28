@@ -254,8 +254,8 @@ function Opened({
           {madeOrLost(outcome.best_practice)} in practice. Then it{" "}
           {madeOrLost(outcome.its_final)} and came {ordinal(outcome.its_place)}.{" "}
           {outcome.top_ten_lost === 10
-            ? "All ten of the best in practice lost money."
-            : `Of the ten best in practice, ${outcome.top_ten_lost} lost money.`}
+            ? "All ten of the best in practice lost money in the final test."
+            : `Of the ten best in practice, ${outcome.top_ten_lost} lost money in the final test.`}
         </p>
         <Dots t={t} mix={mix} />
         <p className="mt-4 max-w-[42rem]">
@@ -286,7 +286,8 @@ function Opened({
               The best of {count(set.mixes)} {madeOrLost(set.best_practice)} in
               practice. Then it {madeOrLost(set.its_final)} and came{" "}
               {ordinal(set.its_place)}.
-              {set.its_final > 0 && " Here, tuning did no harm."}
+              {set.its_final > 0 &&
+                ` It made money, but less than our own settings, which made ${percent(t.final.returns[t.ours])}.`}
             </li>
           ))}
         </ul>

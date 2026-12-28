@@ -59,6 +59,12 @@ describe("more positions", () => {
       "No. When one is open, the dollar is usually 55% of the risk. When six are open, it is 93%."
     )
     expect(growthNote([group(1, 90, 0.9), group(4, 90, 0.4)])).toMatch(/^Yes/)
+    // The final test: up to 95% with five, then lower with seven.
+    expect(
+      growthNote([group(1, 515, 0.68), group(5, 162, 0.95), group(7, 20, 0.59)])
+    ).toBe(
+      "Mostly not. When one is open, the dollar is usually 68% of the risk. When five are open, it is 95%. It falls after that, to 59% with seven open, on only 20 days."
+    )
     expect(growthNote([group(1, 90, 0.9)])).toMatch(/too few days/)
     expect(growthNote([])).toMatch(/too few days/)
   })

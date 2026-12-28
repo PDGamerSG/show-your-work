@@ -23,7 +23,7 @@ The final test ran once, on ten years we had kept locked.
 
 In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
 
-**Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The 75% limit applies to new positions. Exits are always allowed.
+**Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The same thing happened on 7 February 2019, up to 89.4%. The 75% limit applies to new positions. Exits are always allowed.
 
 ## How one decision is made
 

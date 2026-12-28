@@ -31,7 +31,7 @@ export function LateOrders({ steps }: { steps: Delay[] }) {
     <div className="max-w-3xl">
       <p>
         Delaying the votes sent returns up and down, so luck could explain much
-        of any one total.
+        of any one total. Stops still act on time.
       </p>
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4">
         <p className="text-base">Fixings late</p>

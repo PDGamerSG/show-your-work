@@ -19,7 +19,7 @@ What Problem 1 asks for, and where to find it. Page links open the right section
 | Historical or simulated data only, no real money | The system and its test use past data only. Visitors trade at simulated prices with fake money. One section of the practice exchange shows live prices, to watch only, and nothing uses them | [EXCHANGE.md](EXCHANGE.md) | [Practice exchange](https://trademaster.pallabdas.me/dashboard/#/exchange) |
 | At least two years of daily data | 22 years traded, 28 years loaded | [data](../data/README.md) | |
 | Bonus: a factor of our own | Crowd. A crowded room with one door: being crowded is not the danger, people starting to leave is. Built from the US regulator's weekly trader reports | [factors.py, `_crowd`](../src/showwork/factors.py#L66) | [Factors](https://trademaster.pallabdas.me/#factors) |
-| Working code with setup | `uv sync`, then no internet needed | [README](../README.md#set-up) | |
+| Working code with setup | `uv sync`, then no internet needed | [README](../README.md#quick-start) | |
 | Backtest report | Profit by period, win rate, largest fall and results against the target | [Final test](../reports/final.md), [practice](../reports/development.md) | [Results](https://trademaster.pallabdas.me/#results) |
 | One page with design, limits, what was left out, AI log | | [One-page summary](../submission/one-page.pdf), [AI log](AI_LOG.md) | |
 | A short demo | A one-minute tour of seven stops, and a dashboard to try everything | [web/src/dashboard](../web/src/dashboard) | [Dashboard](https://trademaster.pallabdas.me/dashboard/) |

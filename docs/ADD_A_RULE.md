@@ -4,7 +4,7 @@ Write one small Python file. One command then tests it the way we tested our own
 
 > **Running a rule file runs its code, with all your rights on this computer. Only run files that you trust, and read a stranger's file first.**
 
-You need the [set-up from the README](../README.md#set-up). Then:
+You need the [set-up from the README](../README.md#quick-start). Then:
 
 ```bash
 uv run lab rule examples/rules/slow_average.py

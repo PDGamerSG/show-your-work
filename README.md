@@ -1,16 +1,19 @@
 # TradeMaster
 
-A five-factor currency trading system that must beat its own fakes.
+**Pallab Das**
 
-Once a day, five factors vote on nine currencies against the US dollar. The system decides to BUY, SELL or STAY OUT and writes down why. Then each factor is replayed 999 times with its timing moved, to see whether the real one was better than luck.
+Live link: [trademaster.pallabdas.me](https://trademaster.pallabdas.me/)
 
-**[Open the live page](https://trademaster.pallabdas.me)** · [The final report](reports/final.md) · [One-page summary](submission/one-page.pdf) · [The brief, line by line](docs/BRIEF.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
+<p align="center">
+  <img src="docs/images/first-screen.png" width="760"
+       alt="The TradeMaster homepage: 'It made 12.4%. Luck could explain it.' over five real factor curves in green and 25 fakes in blue">
+</p>
 
-![The homepage: it made 12.4%, luck could explain it, drawn over five real factor curves in green and 25 fakes in blue](docs/images/first-screen.png)
+A five-factor currency trading system that must beat its own fakes. Once a day, five factors vote on nine currencies against the US dollar. The system decides to BUY, SELL or STAY OUT and writes down why. Then each factor is replayed 999 times with its timing moved, to see whether the real one was better than luck.
 
-The project was called Show Your Work until 28 December 2026. The `showwork` command and the files frozen before the final test keep the old name. The old address still works.
+This repository holds the trading engine, the official data files it reads, the locked final test with its receipt, the reports, and the website with its dashboard. It was built for Dumroo Hackathon 2026, Problem 1. The system and its test use past data only. No real money, not advice.
 
-Built for Dumroo Hackathon 2026, Problem 1. The system and its test use past data only. No real money, not advice.
+Start here: [the final report](reports/final.md) · [one-page summary](submission/one-page.pdf) · [the brief, line by line](docs/BRIEF.md) · [design](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
 
 ## The result
 
@@ -29,28 +32,81 @@ In the words we fixed beforehand: **"We can't tell whether it makes money. The t
 
 **Second correction.** [Our promises](docs/PREREGISTRATION.md) say they were written "before any result was computed". That is true for this system only. Before we wrote the rules, a research agent tried another idea, trading dollar-yen inside the Tokyo day, on 2008 to 2017. It lost 1.4% and we dropped it. One of those years, 2017, is also in our final test. The file is frozen, so we correct it here.
 
-## How one decision is made
+## Features
+
+[The dashboard](https://trademaster.pallabdas.me/dashboard/) holds everything in one place. Its tools use past data only. The practice exchange sits beside them and is not part of the test.
+
+| Feature | What it does |
+| --- | --- |
+| Overview | Walks through the years, one day at a time: balance, positions, votes and limits |
+| Trades | Searches all 950 trades. Each one has its bill, its votes and its reason |
+| Build | Tests rules you make yourself. Practice years first, every try counted against luck, and the final years closed until you lock one system |
+| Shock | Moves the prices on any day and shows the loss |
+| Mix | Combines several systems and shows if it helps |
+| [Practice exchange](https://trademaster.pallabdas.me/dashboard/#/exchange) | Lets you trade at simulated prices with fake money, look up past prices, or watch live ones |
+| The test | Shows the evidence in chapters: factors, decisions, results, risk, checks and the Lab |
+| One-minute tour | Visits the main points in seven stops |
+
+## How it works
+
+Official data files go in, five factors vote on each currency, and the engine turns the votes into orders with a size, a stop and a reason.
 
 ```mermaid
-flowchart LR
-  T[Trend<br>Has it been rising?] --> V
-  C[Carry<br>Does it pay more interest?] --> V
-  A[Value<br>Is it cheap?] --> V
-  S[Storm<br>Is the market panicking?] --> V
-  R[Crowd<br>Is a crowded bet breaking up?] --> V
-  V{Add the votes} -->|+2 or more| B[BUY]
-  V -->|-2 or less| L[SELL]
-  V -->|anything else| O[STAY OUT]
-  B --> G[Risk check<br>cut, refuse or pass]
-  L --> G
-  G --> F[Fill at the next<br>daily price, with costs]
+flowchart TB
+  data[("Official daily data<br/>data/raw")]
+  subgraph factors["Five factors vote · showwork/factors.py"]
+    direction LR
+    trend["Trend<br/>Has it been rising?"]
+    carry["Carry<br/>Does it pay more interest?"]
+    value["Value<br/>Is it cheap?"]
+    storm["Storm<br/>Is the market panicking?"]
+    crowd["Crowd<br/>Is a crowded bet breaking up?"]
+  end
+  decide["Add the votes<br/>+2 or more: BUY, -2 or less: SELL<br/>anything else: STAY OUT"]
+  risk["Risk check: cut, refuse or pass<br/>showwork/risk.py"]
+  fill["Fill at the next daily price, with costs<br/>showwork/engine.py"]
+  fakes["Replay each factor 999 times<br/>showwork/evidence.py"]
+  files[("Saved decisions, trades and results<br/>web/public/data")]
+  site["Website and dashboard<br/>web/src"]
+
+  data --> factors
+  factors --> decide
+  decide -- "BUY or SELL" --> risk
+  risk --> fill
+  factors --> fakes
+  fill --> files
+  fakes --> files
+  files --> site
 ```
 
 A position closes when its net vote no longer leans its way, or at a stop five normal daily moves away. A trade plans to lose at most 0.5% of the balance at the stop. After a 6% fall the account trades at half size. After 12% it closes everything and waits. After 20% it stops for good.
 
 Every decision is saved with its votes, its reason, its size and what would have changed it.
 
-![One day: nine currencies, five votes each, the answer and the size](docs/images/one-day.png)
+The website is static. It reads the saved files, so it needs no server of its own. [The design notes](docs/DESIGN.md) explain each step, what we left out, and the code map.
+
+## Screenshots
+
+The dashboard in its dark theme, at a width of 1600 pixels.
+
+<p align="center">
+  <img src="docs/images/dashboard.png" width="860"
+       alt="The dashboard overview on 29 October 2026: the balance against three simple choices, the falls below it, and the limits in use on the right">
+  <br><em>Overview: the account on one day, against three simple choices, with every limit in use.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/one-day.png"
+         alt="One day, 19 February 2020: a table of currencies with five votes each, the answer, the order and the size"></td>
+    <td width="50%"><img src="docs/images/tuning.png"
+         alt="A chart of 729 mixes of settings: the best one in practice made 15.6%, then lost 14.5% in the final test"></td>
+  </tr>
+  <tr>
+    <td><em>One day: five votes for each currency, the answer and the size.</em></td>
+    <td><em>Tuning: the best settings in practice came almost last in the final test.</em></td>
+  </tr>
+</table>
 
 ## Doubt it? Try these
 
@@ -90,65 +146,141 @@ Everything here is on the live page. The ones marked * were added after the fina
 
 </details>
 
-![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
+## Tech stack
 
-## Try it yourself
+| Component | Purpose | License |
+| --- | --- | --- |
+| Python 3.11 or newer, NumPy | The trading engine, the tests against luck and the reports | PSF-2.0, BSD-3-Clause |
+| uv | Installs the Python packages from `uv.lock` | MIT or Apache-2.0 |
+| pytest, Ruff | Python tests and lint | MIT |
+| React, TypeScript | The website, the dashboard and the practice exchange | MIT, Apache-2.0 |
+| Vite, Vitest | Web build and web tests | MIT |
+| Tailwind CSS, Base UI, Motion | Styling, accessible controls and animation | MIT |
+| Recharts, Lightweight Charts | Charts | MIT, Apache-2.0 |
+| IBM Plex Sans, Lucide | Font and icons | OFL-1.1, ISC |
 
-[The dashboard](https://trademaster.pallabdas.me/dashboard/) holds everything in one place. Its tools use past data only. The practice exchange sits beside them and is not part of the test.
+## Quick start
 
-| Tool | What you can do |
-|---|---|
-| Overview | Walk through the years, one day at a time: balance, positions, votes and limits |
-| Trades | Search all 950 trades. Each one has its bill, its votes and its reason |
-| Build | Make your own rules. Practice years first, every try counted against luck, and the final years closed until you lock one system |
-| Shock | Move the prices on any day and see the loss |
-| Mix | Combine several systems and see if it helps |
-| [Practice exchange](https://trademaster.pallabdas.me/dashboard/#/exchange) | Trade at simulated prices with fake money, look up past prices, or watch live ones |
-
-Do you write Python? `uv run lab rule examples/rules/slow_average.py` tests a rule of your own the way we tested ours. [Add a rule in five minutes](docs/ADD_A_RULE.md).
-
-## Set up
+You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). No account or API key is needed, and no internet after `uv sync`.
 
 ```bash
-git clone https://github.com/PDGamerSG/trademaster && cd trademaster
+git clone https://github.com/PDGamerSG/trademaster.git
+cd trademaster
+uv sync
+uv run lab doctor          # checks your setup
+uv run showwork backtest   # about half a minute, writes reports/development.md
 ```
 
-You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). No account, API key or internet is needed after this.
+To see the website, you also need Node 22.13 or newer:
 
 ```bash
-uv sync
-uv run pytest
-uv run showwork backtest
+cd web
+npm ci
+npm run dev                # http://localhost:5173
+```
+
+### Commands to try
+
+```bash
 uv run showwork explain 2008-10-08 AUD
-uv run showwork verify
+uv run showwork verify --period final
 uv run showwork drills
 uv run showwork classroom
 uv run afterwards peeking
 uv run afterwards try decision.enter_votes=3
 uv run orderbook demo
-uv run lab doctor
 uv run lab selling
+uv run lab rule examples/rules/slow_average.py
 ```
 
-`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `peeking` scrambles the future and stops with an error if an earlier decision changes, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. `lab` repeats the tests of the Lab chapter, all of them or one by name, and `lab doctor` checks your setup. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
+| Command | What it does |
+| --- | --- |
+| `showwork explain` | Says why the system did what it did on one day |
+| `showwork verify` | Replays the practice years and checks every saved decision, trade and balance. `--period final` does the same for the final test |
+| `showwork drills` | Replays famous failures with each control off and on |
+| `showwork classroom` | Runs the fake test on made-up school data |
+| `afterwards peeking` | Scrambles the future and stops with an error if an earlier decision changes. Takes one to two minutes |
+| `afterwards try` | Shows what a change would have done in the practice years, and changes nothing. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"` |
+| `orderbook demo` | Shows how buyers and sellers meet, with made-up orders |
+| `lab` | Repeats the tests of the Lab chapter, all of them or one by name |
+| `lab rule` | Tests a rule of your own the way we tested ours. See [Add a rule in five minutes](docs/ADD_A_RULE.md) |
 
-To see the page, you also need Node 22:
+`afterwards` holds what we added after the final test.
+
+### Checks
+
+From the repository root:
 
 ```bash
-cd web && npm ci && npm run dev
+uv run ruff check .
+uv run pytest -q
 ```
 
-## Read next
+From `web/`:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+[The check workflow](.github/workflows/check.yml) runs all six on every pull request and on every push to `main`.
+
+### Deploy
+
+[render.yaml](render.yaml) describes the live site: a static site on Render, built with `npm ci && npm run build` in `web/`. The data files are committed, so the build needs only Node. Render also passes on five read-only price addresses from Backpack Exchange for the live part of the practice exchange.
+
+## Repository map
+
+| Path | What it holds |
+| --- | --- |
+| `rules.toml` | Every number the system uses |
+| `data/raw/` | The official data files. [Sources and terms](data/README.md) |
+| `src/showwork/` | The trading engine, the tests against luck and the reports. Frozen before the final test |
+| `src/afterwards/` | Checks added after the final test |
+| `src/lab/` | Other ideas, tested after the final test, and the dashboard's data |
+| `src/orderbook/` | A teaching order book with made-up orders, not used by the backtest |
+| `web/` | The website, the dashboard and the practice exchange |
+| `tests/` | The Python tests |
+| `examples/rules/` | Four rule files to start from, one of them a cheat |
+| `reports/` | [The practice report](reports/development.md) and [the final report](reports/final.md) |
+| `freeze.json`, `final_receipt.json` | The fingerprints taken before the final test, and its receipt |
+| `submission/` | The one-page summary |
+| `docs/` | The documents listed below |
+
+The project was called Show Your Work until 28 December 2026. The `showwork` command and the files frozen before the final test keep the old name. The old address still works.
+
+## Documentation
 
 - [Fifteen questions a judge may ask](docs/QUESTIONS.md), each with a short answer and its proof
+- [The brief, line by line](docs/BRIEF.md): what Problem 1 asks for, and where to find it
+- [Design](docs/DESIGN.md): how it works, what we left out, and the code map
 - [Making a small change](docs/CHANGING_IT.md), with the result to expect
-- [Design](docs/DESIGN.md): how it works and what we left out
-- [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
-- [The experiment register](docs/EXPERIMENTS.md): every test in the Lab, failures included
-- [Before any real money](docs/BEFORE_REAL_MONEY.md), and [how to read the results](docs/HOW_TO_READ_RESULTS.md)
-- [The practice exchange](docs/EXCHANGE.md): trade nine currencies at simulated prices with fake money, look up any real price our test used, or watch live prices. A side room, not part of the test
+- [Add a rule in five minutes](docs/ADD_A_RULE.md)
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
+- [How to read the results](docs/HOW_TO_READ_RESULTS.md)
+- [The experiment register](docs/EXPERIMENTS.md): every test in the Lab, failures included
+- [Before any real money](docs/BEFORE_REAL_MONEY.md)
+- [The practice exchange](docs/EXCHANGE.md): simulated, past and live prices. Not part of the test
+- [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
+- [The website's data files](docs/WEB_DATA.md)
 - [Data and sources](data/README.md)
 - [What we read, and what we did with it](docs/research/README.md)
 - [AI log](docs/AI_LOG.md)
+
+## Known limits
+
+- **It is not ready for real money.** [3 of 12 checks](docs/BEFORE_REAL_MONEY.md) are met.
+- **Luck is not ruled out.** One factor of five, Value, did better than luck in the final test. None did in practice.
+- **The prices are reference rates.** There is one a day for each currency, and nobody can count on trading at it. The final profit is gone if every order fills 9 hundredths of a percent worse.
+- **The positions are mostly one bet on the dollar.** We found no sign that the system chooses currencies well.
+- **The result depends on the interest rates we used.** With a dollar rate 0.25 points lower, the final test makes 5.9%, not 12.4%.
+- **The lock shows the order of events, not that nobody looked.** The raw files up to December 2026 were in the repository from the start.
+
+[The design notes](docs/DESIGN.md#known-weak-points) list every weak point we know.
+
+## License
+
+The code is under the [MIT License](LICENSE). The files in `data/raw/` keep the terms of the organisations that publish them, listed in [data and sources](data/README.md).

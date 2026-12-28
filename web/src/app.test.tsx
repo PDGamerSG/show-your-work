@@ -124,18 +124,35 @@ it("walks through six section addresses by keyboard, then leaves focus in the bo
 it("lets a reader leave the tour with Close or a normal section link", async () => {
   const user = userEvent.setup()
   render(<App />)
-  const start = await screen.findByRole("link", {
-    name: "Take the one-minute tour",
-  })
-  await user.click(start)
+  const start = () =>
+    screen.findByRole("link", { name: "Take the one-minute tour" })
+  await user.click(await start())
   const bar = () =>
     screen.queryByRole("navigation", { name: "One-minute tour" })
   await user.click(within(bar()!).getByRole("button", { name: "Close" }))
   expect(bar()).toBeNull()
   expect(location.hash).toBe("#day")
-  await user.click(start)
+  goTo("home")
+  await user.click(await start())
   expect(bar()).toBeTruthy()
   goTo("money")
   expect(bar()).toBeNull()
   expect(document.querySelector("header")?.id).toBe("result")
+})
+
+it("leads from the homepage to every chapter, and back", async () => {
+  render(<App />)
+  await screen.findByText(/factors vote to BUY/)
+  const ways = screen.getByRole("navigation", { name: /Check for yourself/ })
+  for (const chapter of CHAPTERS.slice(1)) {
+    const link = within(ways).getByRole("link", {
+      name: new RegExp(chapter.name),
+    })
+    expect(link.getAttribute("href")).toBe(`#${chapter.id}`)
+  }
+  goTo("result")
+  expect(document.querySelector("header")?.id).toBe("result")
+  const brand = screen.getByRole("link", { name: "Show Your Work" })
+  goTo(brand.getAttribute("href")!.slice(1))
+  expect(document.querySelector("header")?.id).toBe("home")
 })

@@ -1,4 +1,5 @@
 import { PERIOD_NAMES } from "@/components/footer"
+import { Trails } from "@/components/home/trails"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { load } from "@/lib/data"
@@ -6,6 +7,7 @@ import { CURRENCY_NAMES, FACTORS } from "@/lib/day"
 import { shortResult } from "@/lib/results"
 import type { Period, Summary } from "@/lib/types"
 import { useData } from "@/lib/use-data"
+import { cn } from "@/lib/utils"
 
 function headline(s: Summary) {
   if (!s.trades) return "It never traded."
@@ -36,79 +38,100 @@ export function FrontDoor({
   const final = summaries.find((s) => s.period === "final")
   const result = final ?? summaries[0]
   return (
-    <div className="w-full lg:pt-3">
-      <div
-        role="status"
-        aria-busy={loading}
-        className="min-h-[2.1em] text-[clamp(2.125rem,9.6vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[3.25rem] lg:min-h-[3.15em] xl:text-[3.5rem]"
-      >
-        {loading ? (
-          <>
-            <span className="sr-only">Loading the results</span>
-            <Skeleton className="h-[1em] w-4/5 motion-reduce:animate-none" />
-          </>
-        ) : result ? (
-          headline(result)
-        ) : (
-          "The results could not be loaded."
-        )}
+    <div className="relative isolate flex min-h-[calc(100svh-6.75rem)] flex-col overflow-hidden sm:min-h-[min(calc(100svh-var(--bar)),54rem)]">
+      <div className="hero-glow absolute inset-0 -z-10" />
+      <div className="-z-10 max-sm:order-1 max-sm:h-56 sm:absolute sm:inset-0">
+        {/* The practice years, so the picture gives no answer to the lineup away. */}
+        <Trails period={periods[0]} />
       </div>
-      <p className="mt-4 max-w-[34rem] text-lg leading-7 text-muted-foreground">
-        Each day, {FACTORS.length} factors vote to BUY, SELL or STAY OUT of{" "}
-        {Object.keys(CURRENCY_NAMES).length} currencies against the US dollar.
-      </p>
-      <dl className="mt-6 grid grid-cols-2 divide-x divide-border border-y border-border py-3 [&>*+*]:pl-5">
-        {periods.map((period, i) => (
-          <div key={period} className="flex flex-col">
-            <dt className="text-base">
-              {PERIOD_NAMES[period]}
-              <span className="block min-h-[1.375em] text-sm text-muted-foreground">
-                {summaries[i] && ` ${yearsOf(summaries[i])}`}
-              </span>
-            </dt>
-            <dd className="mt-1 min-h-7 text-xl leading-7 font-semibold whitespace-nowrap">
-              {loading ? (
-                <Skeleton className="mt-1 h-5 w-24 motion-reduce:animate-none" />
-              ) : (
-                shortResult(summaries[i])
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p className="mt-4 min-h-13 font-semibold">
-        {result && !final && "The final test has not been run yet."}
-        {final?.reading && (
-          <>
-            <span className="sr-only">
-              In the words we fixed before the final test.{" "}
-            </span>
-            <span>{final.reading.join(" ")}</span>
-          </>
-        )}
-      </p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a
-          data-slot="button"
-          className={buttonVariants()}
-          href="#day"
-          onClick={(event) => {
-            if (
-              event.metaKey ||
-              event.ctrlKey ||
-              event.shiftKey ||
-              event.altKey
-            )
-              return
-            event.preventDefault()
-            onTour()
-          }}
+      <div className="shell flex flex-col justify-center pt-10 pb-4 sm:grow sm:py-14">
+        <div
+          role="status"
+          aria-busy={loading}
+          className="min-h-[2em] text-[clamp(1.75rem,9.4vw,3rem)] leading-none font-semibold tracking-[-0.04em] sm:text-[4rem] lg:text-[5.25rem]"
         >
-          Take the one-minute tour
-        </a>
-        <span className="text-sm text-muted-foreground max-sm:w-full">
-          Above cash after costs
-        </span>
+          {loading ? (
+            <>
+              <span className="sr-only">Loading the results</span>
+              <Skeleton className="h-[0.9em] w-4/5 max-w-xl motion-reduce:animate-none" />
+            </>
+          ) : result ? (
+            headline(result)
+          ) : (
+            "The results could not be loaded."
+          )}
+        </div>
+        <p className="mt-5 max-w-[27rem] text-lg leading-7 text-muted-foreground sm:mt-6">
+          Each day, {FACTORS.length} factors vote to BUY, SELL or STAY OUT of{" "}
+          {Object.keys(CURRENCY_NAMES).length} currencies against the US dollar.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3 sm:mt-9">
+          <a
+            data-slot="button"
+            className={cn(buttonVariants(), "h-12 px-6 max-sm:w-full")}
+            href="#day"
+            onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+              )
+                return
+              event.preventDefault()
+              onTour()
+            }}
+          >
+            Take the one-minute tour
+          </a>
+          <a
+            data-slot="button"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "h-12 px-6 max-sm:w-full"
+            )}
+            href="#lineup"
+          >
+            Spot the real one
+          </a>
+        </div>
+      </div>
+      <div className="shell pb-6 max-sm:order-2 max-sm:mt-auto sm:pb-8">
+        <p className="mb-4 text-sm text-muted-foreground sm:text-right">
+          Practice years, smoothed. Green is a real factor. Blue is a fake.
+        </p>
+        <div className="grid gap-x-10 gap-y-3 border-t border-foreground/15 pt-4 sm:grid-cols-[auto_1fr] sm:items-center">
+          <dl className="grid grid-cols-2 gap-x-10">
+            {periods.map((period, i) => (
+              <div key={period}>
+                <dt className="text-sm leading-5">
+                  {PERIOD_NAMES[period]}
+                  <span className="text-muted-foreground">
+                    {summaries[i] && ` ${yearsOf(summaries[i])}`}
+                  </span>
+                </dt>
+                <dd className="min-h-7 text-lg leading-7 font-semibold whitespace-nowrap">
+                  {loading ? (
+                    <Skeleton className="mt-1 h-5 w-24 motion-reduce:animate-none" />
+                  ) : (
+                    shortResult(summaries[i])
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="min-h-12 font-semibold sm:min-h-6 sm:text-right">
+            {result && !final && "The final test has not been run yet."}
+            {final?.reading && (
+              <>
+                <span className="sr-only">
+                  In the words we fixed before the final test.{" "}
+                </span>
+                <span>{final.reading.join(" ")}</span>
+              </>
+            )}
+          </p>
+        </div>
       </div>
     </div>
   )

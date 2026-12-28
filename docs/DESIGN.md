@@ -137,6 +137,8 @@ src/showwork/study.py    one whole period, from data to evidence
 src/showwork/report.py   the written report
 src/showwork/export.py   the files the page reads
 src/showwork/cli.py      showwork <command>
+src/afterwards/          checks written after the final test: afterwards <file>
+src/afterwards/backing.py  who made the trades: how often each factor backed one
 web/                     the exercise-book page, reads web/public/data/*.json
 ```
 
@@ -212,6 +214,7 @@ showwork web                refresh the page's index
 - The commit history was rewritten once, early on 28 December, to remove co-author lines from messages. No file changed.
 - Interest uses central-bank policy rates, not market forward prices.
 - **The positions are mostly one bet: the dollar.** In the development years it explains 82% of the daily swings in price profit. With buy or sell picked by a coin it would be about 62%, because every trade has the dollar on one side. More open positions raise the share. The basket we measure with includes the currencies we hold, so part of the share is built in. No rule limits this bet, and adding one would change trades.
+- **The trades are mostly Trend plus one other vote.** Trend backed 380 of the 382 trades in the final test and 549 of the 568 in practice. In 309 and 429 of them, only Trend and one other factor voted for the trade. We counted this after the final result.
 - "2% in a jump" covers one fixing. A stop seen at one fixing is filled at the next, so a fall over two fixings can cost more. The pound fell 11.3% from 23 to 27 June 2016, against our 8% jump. A full-size position would have lost 2.8%. Our worst trade lost 0.74%.
 - The 2% is for each trade, not for the whole account. If every open position had met its own jump at once, the loss would have reached 11.2%.
 - Exposure limits apply to new orders. Price moves can carry open positions past them: net dollar exposure reached 78% against a limit of 75%.

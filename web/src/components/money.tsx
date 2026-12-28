@@ -300,9 +300,14 @@ function SystemFakes({ system }: { system: MoneyData["system"] }) {
           <span>Open: a fake did as well or better, {count(lost)}</span>
         </p>
       </div>
+      <p className="mt-4 max-w-[42rem]">
+        This asks whether the dates mattered. It does not show that the profit
+        is above zero. That is a separate question, and{" "}
+        <a href="#results">Results</a> answers it.
+      </p>
       <Small>
-        {system.label} The middle fake ended with{" "}
-        <Amount of={system.middle_fake} /> and the real dates with{" "}
+        Looked at after the result. Not promised in advance. The middle fake
+        ended with <Amount of={system.middle_fake} /> and the real dates with{" "}
         <Amount of={system.real_net} />, both without the account limits.
       </Small>
     </Part>

@@ -172,6 +172,23 @@ export interface Money {
   }
 }
 
+/** How often one factor voted for the trades that were opened. */
+export interface Backer {
+  factor: FactorId
+  had_view: number
+  backed: number
+  needed: number
+  against: number
+  with_one_other: number
+}
+
+export interface Backers {
+  label: string
+  trades: number
+  enter_votes: number
+  rows: Backer[]
+}
+
 export interface Lineup {
   factor: FactorId
   dates: string[]

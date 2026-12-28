@@ -1,4 +1,5 @@
 import type {
+  Backers,
   Classroom,
   Days,
   Dollar,
@@ -156,6 +157,15 @@ export const load = {
     once<Money>(
       `${p}/money.json`,
       has("answer", "bridge", "factors", "system", "rules", "storms")
+    ),
+  backers: (p: Period) =>
+    once<Backers>(
+      `${p}/backers.json`,
+      (v) =>
+        has("label", "trades", "enter_votes", "rows")(v) &&
+        listOf(has("factor", "had_view", "backed", "needed", "with_one_other"))(
+          (v as Backers).rows
+        )
     ),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),
   stories: (p: Period) =>

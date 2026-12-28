@@ -2,9 +2,12 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { Index, Period } from "@/lib/types"
 
 export const PERIOD_NAMES: Record<Period, string> = {
-  development: "Development",
+  development: "Practice",
   final: "Final test",
 }
+
+/** The day the one final test ran, from final_receipt.json. footer.test.tsx compares the two. */
+export const OPENED = "28 Dec 2026"
 
 const SOURCES = [
   [
@@ -61,8 +64,10 @@ export function Footer({
               ))}
             </ToggleGroup>
             <p className="mt-2 max-w-[42rem] text-base leading-6 text-muted-foreground">
-              The system is built on the development years. The final years stay
-              locked until the rules are fixed, and the final test runs once.
+              The system was built on the practice years.{" "}
+              {index.periods.includes("final")
+                ? `The final years stayed locked until the rules were fixed. They were opened once, on ${OPENED}, India time.`
+                : "The final years stay locked until the rules are fixed."}
             </p>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { Backers } from "@/components/backers"
 import { VerdictMark } from "@/components/marks"
 import { Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
@@ -25,20 +26,21 @@ const beaten = (f: Factor) =>
     ? "not available"
     : `${count(f.fakes_beaten)} of ${count(f.fakes)}`
 
-function Verdict({ f }: { f: Factor }) {
+const Verdict = ({ f }: { f: Factor }) => (
+  <span className="flex items-start gap-2 leading-snug font-bold">
+    <VerdictMark kind={verdictKind(f.verdict)} />
+    {f.verdict}
+  </span>
+)
+
+function OneYear({ f }: { f: Factor }) {
   const note = oneYearNote(f.best_year, f.best_year_share)
   return (
-    <span className="block">
-      <span className="flex items-start gap-2 leading-snug font-bold">
-        <VerdictMark kind={verdictKind(f.verdict)} />
-        {f.verdict}
+    note && (
+      <span className="mt-1 block text-base leading-snug text-muted-foreground">
+        {note}
       </span>
-      {note && (
-        <span className="mt-1 block text-base leading-snug text-muted-foreground">
-          {note}
-        </span>
-      )}
-    </span>
+    )
   )
 }
 
@@ -116,6 +118,7 @@ export function Factors({ period }: { period: Period }) {
                       <TableCell className="font-mono">{beaten(f)}</TableCell>
                       <TableCell className="pr-0">
                         <Verdict f={f} />
+                        <OneYear f={f} />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -148,6 +151,7 @@ export function Factors({ period }: { period: Period }) {
                         <Verdict f={f} />
                       </dd>
                     </dl>
+                    <OneYear f={f} />
                   </li>
                 ))}
               </ul>
@@ -161,6 +165,7 @@ export function Factors({ period }: { period: Period }) {
           )
         }
       </Await>
+      <Backers period={period} />
     </Section>
   )
 }

@@ -547,6 +547,19 @@ function makePeriod(period, start, end, growth, featured) {
     all_jump_loss: EMPTY ? 0 : 0.09,
     all_jump_date: EMPTY ? null : days[100],
   })
+  write(`${period}/backers.json`, {
+    label: "Made-up numbers.",
+    trades,
+    enter_votes: 2,
+    rows: ["trend", "carry", "value", "storm", "crowd"].map((factor, i) => ({
+      factor,
+      had_view: round(trades * [1, 0.7, 0.6, 0.05, 0.2][i], 0),
+      backed: round(trades * [0.9, 0.6, 0.5, 0.04, 0.2][i], 0),
+      needed: round(trades * [0.8, 0.5, 0.4, 0.04, 0.1][i], 0),
+      against: round(trades * [0.1, 0.1, 0.1, 0.01, 0][i], 0),
+      with_one_other: round(trades * [0.6, 0.3, 0.2, 0, 0.1][i], 0),
+    })),
+  })
   write(`${period}/money.json`, makeMoney(total))
   write(`${period}/days.json`, { dates: days, featured })
   for (const [year, data] of Object.entries(years))

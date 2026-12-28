@@ -151,12 +151,19 @@ export function limitsSentence({ limits }: FixedRules): string {
 export const luckTitle = ({ tries }: Luck) =>
   tries === 1 ? "1 try so far" : `${plural(tries, "try", "tries")} so far`
 
-export function luckSentences(luck: Luck, best: Try): string {
-  const of100 = Math.round(luck.past * 100)
-  if (luck.tries === 1)
-    return "One lucky system lands on 0 on average. Each new try raises the mark."
-  const yours = `Your best scored ${score(best.score)}, and the mark is ${score(luck.mark)}.`
-  return score(best.score) === score(luck.mark) || best.score <= luck.mark
+/** `spread` is how far from 0 the score of one system with no skill usually lands. */
+export function luckSentences(
+  { tries, mark, past }: Luck,
+  best: Try,
+  spread: number
+): string {
+  if (mark === null)
+    return `One good score proves nothing: luck alone moves the score of one system by about ${spread.toFixed(2)} up or down. The luck mark needs 2 tries. If somebody sent you this system, the address does not show how many tries they made.`
+  const yours = `Your best of ${tries} scored ${score(best.score)}, and the mark is ${score(mark)}.`
+  return score(best.score) === score(mark) || best.score <= mark
     ? `${yours} It does not beat the mark. The best of so many lucky systems would score higher on average.`
-    : `${yours} It beats the mark. That proves nothing: luck alone also gets past the mark about ${of100} times in 100.`
+    : `${yours} It beats the mark. That proves nothing: without costs, luck alone gets past the mark about ${Math.round(past * 100)} times in 100. Costs make that rarer.`
 }
+
+export const NO_STORAGE =
+  "This browser keeps nothing for this page. If you load it again, the count and the lock are lost."

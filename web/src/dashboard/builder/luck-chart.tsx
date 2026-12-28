@@ -32,7 +32,7 @@ function wholeTicks(last: number) {
 
 interface Row {
   n: number
-  mark: number
+  mark?: number
   score?: number
   after?: boolean
 }
@@ -64,11 +64,11 @@ export const LuckChart = memo(function LuckChart({
   const last = Math.max(LEAST, tries.length)
   const rows: Row[] = Array.from({ length: last }, (_, i) => ({
     n: i + 1,
-    mark: luckOf(i + 1, days).mark,
+    mark: luckOf(i + 1, days).mark ?? undefined,
     score: tries[i]?.score,
     after: tries[i]?.after,
   }))
-  const ticks = niceTicks(rows.flatMap((r) => [r.mark, r.score ?? 0]))
+  const ticks = niceTicks(rows.flatMap((r) => [r.mark ?? 0, r.score ?? 0]))
   return (
     <ChartContainer
       config={{}}
@@ -77,6 +77,7 @@ export const LuckChart = memo(function LuckChart({
       className="aspect-auto h-60 w-full text-sm"
     >
       <ComposedChart
+        accessibilityLayer={false}
         data={rows}
         margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
       >
@@ -109,7 +110,9 @@ export const LuckChart = memo(function LuckChart({
               <div className="rounded-lg border border-input bg-popover px-3 py-2 text-sm leading-5 text-foreground">
                 <p className="font-semibold">Try {row.n}</p>
                 {row.score !== undefined && <p>Scored {score(row.score)}</p>}
-                <p>Mark for luck {score(row.mark)}</p>
+                {row.mark !== undefined && (
+                  <p>Mark for luck {score(row.mark)}</p>
+                )}
               </div>
             ) : null
           }}

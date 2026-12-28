@@ -13,6 +13,8 @@ function dice(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32
   }
 }
+/** The mark for a number of tries that has one. */
+const markOf = (tries: number, days: number) => luckOf(tries, days).mark ?? NaN
 const average = (list: number[]) =>
   list.reduce((sum, x) => sum + x, 0) / list.length
 
@@ -29,6 +31,12 @@ it("knows the expected highest of a few normal draws", () => {
     expect(expectedHighest(tries)).toBeCloseTo(highest, 3)
 })
 
+it("has no mark for a single try", () => {
+  expect(luckOf(1, 3073).mark).toBeNull()
+  expect(luckOf(0, 3073).mark).toBeNull()
+  expect(luckOf(2, 3073).mark).toBeCloseTo(0.16, 2)
+})
+
 it("agrees with draws from a simulated normal curve", () => {
   const roll = dice(1)
   const draw = () =>
@@ -36,7 +44,8 @@ it("agrees with draws from a simulated normal curve", () => {
   const best = Array.from({ length: 4000 }, () =>
     Math.max(...Array.from({ length: 20 }, draw))
   )
-  const { mark, past } = luckOf(20, 252)
+  const { past } = luckOf(20, 252)
+  const mark = markOf(20, 252)
   expect(Math.abs(average(best) - mark)).toBeLessThan(0.04)
   const beaten = best.filter((x) => x > mark).length / best.length
   expect(Math.abs(beaten - past)).toBeLessThan(0.03)
@@ -73,6 +82,6 @@ it("agrees with systems that have no skill, traded by our engine without costs",
       ...Array.from({ length: 20 }, () => scores[Math.floor(roll() * 400)])
     )
   )
-  expect(Math.abs(average(best) - luckOf(20, days).mark)).toBeLessThan(0.08)
+  expect(Math.abs(average(best) - markOf(20, days))).toBeLessThan(0.08)
   // 400 runs of twelve years. A busy machine needs more than the usual five seconds.
 }, 60_000)

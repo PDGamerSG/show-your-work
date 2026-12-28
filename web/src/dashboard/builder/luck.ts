@@ -9,8 +9,11 @@ import { YEAR } from "./factors"
  * that spread times the expected highest of N normal draws.
  *
  * The paper takes the spread from the tries themselves. We do not: a visitor's tries are often
- * close copies of each other, and then their spread is far too small. The spread used here
- * assumes that all tries are independent, and that nobody pays costs. Both make the mark too high, never too low.
+ * close copies of each other, and then their spread is far too small. The spread used here assumes
+ * that all tries are independent and that nobody pays costs. Copies and costs both make lucky
+ * scores lower than the mark. Without them the mark is close, not exact: real returns have
+ * larger jumps than a normal curve. The best of 100 systems without skill averaged from 0.69 to
+ * 0.77 in our engine, and the mark is 0.72.
  */
 export const spreadOf = (days: number) => Math.sqrt(YEAR / days)
 
@@ -40,9 +43,9 @@ export function expectedHighest(tries: number): number {
 
 export interface Luck {
   tries: number
-  /** The score that the best of so many lucky systems is expected to reach. */
-  mark: number
-  /** How often luck alone still gets past the mark, from 0 to 1. */
+  /** The score that the best of so many lucky systems is expected to reach. One try has no best. */
+  mark: number | null
+  /** How often luck alone still gets past the mark without costs, from 0 to 1. */
   past: number
 }
 
@@ -51,7 +54,7 @@ export function luckOf(tries: number, days: number): Luck {
   const below = BELOW[Math.round((highest + EDGE) / STEP)]
   return {
     tries,
-    mark: highest * spreadOf(days),
+    mark: tries < 2 ? null : highest * spreadOf(days),
     past: 1 - below ** Math.max(1, tries),
   }
 }

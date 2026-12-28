@@ -138,8 +138,12 @@ export function complete(ours: Settings, changes: Partial<Settings>): Settings {
   return { ...s, leave: Math.min(s.leave, lastLeave(s.enter)) }
 }
 
-/** An address can hold anything. What makes no sense becomes our own setting. */
-export function readSettings(
+/**
+ * What an address asks for. It can hold anything, and what makes no sense becomes our own setting.
+ * The closing votes may still be too high for the opening votes: `complete` lowers them for the
+ * run, and the visitor's own choice stays here for when it fits again.
+ */
+export function readAsked(
   params: URLSearchParams,
   ours: Settings,
   currencies: string[]
@@ -163,9 +167,38 @@ export function readSettings(
     if (text !== null && text.trim() !== "")
       changes[key] = onGrid(key, Number(text), ours[key])
   }
-  const s = complete(ours, changes as Partial<Settings>)
+  const s = { ...ours, ...(changes as Partial<Settings>) }
   // Somebody has to be left to trade.
   return s.out.length >= currencies.length ? { ...s, out: ours.out } : s
+}
+
+/** The settings that run. */
+export const readSettings = (
+  params: URLSearchParams,
+  ours: Settings,
+  currencies: string[]
+) => complete(ours, readAsked(params, ours, currencies))
+
+/**
+ * True if the main page shows the final result of these very settings: our own system, and the
+ * variants of these signals in src/lab/families.py, each traded alone at one vote.
+ */
+export function isPublished(s: Settings, ours: Settings): boolean {
+  if (keyOf(s, ours) === "") return true
+  const [id] = s.on
+  if (s.on.length !== 1) return false
+  const alone = { ...ours, on: [id], enter: 1 }
+  for (const key of READS[id]) Object.assign(alone, { [key]: s[key] })
+  if (keyOf(alone, ours) !== keyOf(s, ours)) return false
+  return (
+    {
+      average: [20, 50, 100, 150, 200, 250].includes(s.average),
+      breakout: [20, 100, 250].includes(s.breakout),
+      losers: s.losersTop <= 3,
+      strong: s.strongTop <= 3,
+      interest: s.interest <= 3,
+    }[id as string] ?? false
+  )
 }
 
 const asText = (value: Settings[keyof Settings]) =>

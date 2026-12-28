@@ -189,7 +189,8 @@ export function Signals(props: Props) {
   )
 }
 
-export function Decision(props: Props) {
+export function Decision({ asked, ...props }: Props & { asked: Settings }) {
+  const { leave, enter } = props.s
   return (
     <Panel id="decision" title="Open and close">
       <div className="mt-2">
@@ -197,8 +198,9 @@ export function Decision(props: Props) {
         <Setting id="leave" {...props} max={lastLeave(props.s.enter)} />
       </div>
       <p className="mt-1 text-base leading-5.5 text-muted-foreground">
-        Buy votes minus sell votes. Below 0 waits until the votes turn against
-        the position.
+        {asked.leave > leave
+          ? `You chose to close at ${asked.leave}. That needs more than ${asked.leave} votes to open, so ${leave} is used while it opens at ${enter}.`
+          : "Buy votes minus sell votes. Below 0 waits until the votes turn against the position."}
       </p>
       <h3 className="mt-5 text-base leading-5">Limits you cannot change</h3>
       <p className="mt-1 text-base leading-5.5 text-muted-foreground">

@@ -17,10 +17,21 @@ export interface Session {
   tries: Try[]
   /** The one system whose final years were opened. */
   locked: string | null
+  /** False if the browser stores nothing, so all of this is lost when the page loads again. */
+  kept: boolean
 }
 
 export const STORE = "trademaster.builder"
-const EMPTY: Session = { tries: [], locked: null }
+
+function store(session: Session): boolean {
+  try {
+    const { tries, locked } = session
+    sessionStorage.setItem(STORE, JSON.stringify({ tries, locked }))
+    return true
+  } catch {
+    return false
+  }
+}
 
 function isTry(value: unknown): value is Try {
   if (typeof value !== "object" || value === null) return false
@@ -33,49 +44,51 @@ function isTry(value: unknown): value is Try {
 }
 
 function read(): Session {
+  let found: Partial<Session> | null = null
   try {
-    const kept = JSON.parse(
-      sessionStorage.getItem(STORE) ?? "null"
-    ) as Session | null
-    if (!Array.isArray(kept?.tries)) return EMPTY
-    return {
-      tries: kept.tries.filter(isTry),
-      locked: typeof kept.locked === "string" ? kept.locked : null,
-    }
+    found = JSON.parse(sessionStorage.getItem(STORE) ?? "null")
   } catch {
-    return EMPTY // the browser keeps nothing, or something else wrote here
+    // Something else wrote here, or there is no storage. Writing below tells which.
   }
+  const session = {
+    tries: Array.isArray(found?.tries) ? found.tries.filter(isTry) : [],
+    locked: typeof found?.locked === "string" ? found.locked : null,
+    kept: true,
+  }
+  return { ...session, kept: store(session) }
 }
 
 let session: Session | null = null
 const listeners = new Set<() => void>()
 const now = () => (session ??= read())
 
-function save(next: Session) {
-  session = next
-  try {
-    sessionStorage.setItem(STORE, JSON.stringify(next))
-  } catch {
-    // Without storage the count still holds until the page is closed.
-  }
+function save(changes: Partial<Session>) {
+  const next = { ...now(), ...changes }
+  session = { ...next, kept: store(next) }
   listeners.forEach((tell) => tell())
 }
+
+/** Two settings can lead to the very same trades. Then they are one system. */
+const sameResult = (a: Try, b: Try) =>
+  a.score === b.score &&
+  a.totalReturn === b.totalReturn &&
+  a.largestFall === b.largestFall &&
+  a.trades === b.trades
 
 /** Count a system once. One that never trades has shown nothing, so it is not a try. */
 export function countTry(key: string, facts: Facts) {
   const { tries, locked } = now()
-  if (facts.trades === 0 || tries.some((t) => t.key === key)) return
   const { score, totalReturn, largestFall, trades } = facts
   const after = locked !== null
-  save({
-    locked,
-    tries: [...tries, { key, score, totalReturn, largestFall, trades, after }],
-  })
+  const next = { key, score, totalReturn, largestFall, trades, after }
+  if (trades === 0) return
+  if (tries.some((t) => t.key === key || sameResult(t, next))) return
+  save({ tries: [...tries, next] })
 }
 
 /** Open the final years for one system. There is no way back and no second one. */
 export function lock(key: string) {
-  if (now().locked === null) save({ ...now(), locked: key })
+  if (now().locked === null) save({ locked: key })
 }
 
 /** Only for tests: read the browser's storage again. */

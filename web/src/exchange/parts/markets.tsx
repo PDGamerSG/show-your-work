@@ -1,59 +1,50 @@
-import { Link } from "./link"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import type { Ticker } from "@/exchange/lib/rest"
-import { currentMode, MONEY, pathTo } from "@/exchange/lib/modes"
-import { pricesOf } from "@/exchange/lib/prices"
+import { useEffect, useMemo, useState } from "react"
+import { Button, buttonVariants } from "@/components/ui/button"
 import {
   formatCompact,
   formatPercent,
   formatPrice,
-  rangePosition,
 } from "@/exchange/lib/format"
+import { holdings, worthNow, type Holding } from "@/exchange/lib/holdings"
+import {
+  baseOf,
+  inDollars,
+  isPerp,
+  MICRO,
+  quoteOf,
+  showLots,
+} from "@/exchange/lib/market"
+import { currentMode, MONEY, pathTo } from "@/exchange/lib/modes"
+import { pricesOf } from "@/exchange/lib/prices"
+import type { Ticker } from "@/exchange/lib/rest"
+import { currentAccount } from "@/exchange/lib/session"
 import { useFavorites } from "@/exchange/lib/use-favorites"
-import { CoinLogo } from "./coin-logo"
-import { baseOf, inDollars, isPerp, quoteOf } from "@/exchange/lib/market"
+import { useChanges } from "@/exchange/lib/use-session"
 import { PerpBadge } from "./badge"
-import { Skeleton } from "./skeleton"
-import { Star } from "./star"
-import { ArrowUpRight, Chevron, SearchIcon } from "./icons"
+import { CoinLogo } from "./coin-logo"
+import { Chevron, SearchIcon } from "./icons"
+import { Link } from "./link"
 import { RangeMeter } from "./range-meter"
+import { Skeleton } from "./skeleton"
+import { Spark } from "./spark"
+import { Star } from "./star"
+import { Tabs } from "./tabs"
 
-type SortKey =
-  "symbol" | "lastPrice" | "high" | "quoteVolume" | "priceChangePercent"
+type SortKey = "symbol" | "lastPrice" | "quoteVolume" | "priceChangePercent"
 type Sort = { key: SortKey; dir: "asc" | "desc" }
-type Filter = "all" | "gainers" | "losers" | "favorites"
-type MarketType = "all" | "spot" | "perpetual"
+type Filter = "all" | "favorites" | "gainers" | "losers"
+type Kind = "spot" | "perpetual" | "all"
+
 const PAGE_SIZE = 12
-const filters: { value: Filter; label: string }[] = [
-  { value: "all", label: "All markets" },
-  { value: "favorites", label: "Watchlist" },
-  { value: "gainers", label: "Gainers" },
-  { value: "losers", label: "Losers" },
-]
-const columns: { label: string; key: SortKey; visibility: string }[] = [
-  { label: "Asset", key: "symbol", visibility: "" },
-  { label: "Price", key: "lastPrice", visibility: "" },
-  {
-    label: "24h change",
-    key: "priceChangePercent",
-    visibility: "hidden sm:table-cell",
-  },
-  {
-    label: "24h volume",
-    key: "quoteVolume",
-    visibility: "hidden md:table-cell",
-  },
-  { label: "24h range", key: "high", visibility: "hidden xl:table-cell" },
-]
+const REFRESH_MS = { dummy: 2_000, live: 10_000 }
 const FEATURED = {
   dummy: ["EUR_USD", "GBP_USD", "JPY_USD"],
   live: ["BTC_USDC", "ETH_USDC", "SOL_USDC"],
 }
-const assetNames: Record<string, string> = {
+const NAMES: Record<string, string> = {
   BTC: "Bitcoin",
   ETH: "Ethereum",
   SOL: "Solana",
-  USDC: "USD Coin",
   USDT: "Tether",
   SUI: "Sui",
   XRP: "XRP",
@@ -74,504 +65,196 @@ const assetNames: Record<string, string> = {
   SEK: "Swedish krona",
   NOK: "Norwegian krone",
 }
+const nameOf = (symbol: string) => NAMES[baseOf(symbol)] ?? baseOf(symbol)
+const move = (t: Ticker) => Number(t.priceChangePercent)
+const tone = (t: Ticker) => (move(t) >= 0 ? "text-up" : "text-down")
+const plain = (text: string) => text.toLowerCase().replace(/[/_\s]/g, "")
+const dollars = (micro: number) => `$${formatPrice(micro / MICRO, 2)}`
 
+/** Every market of the open section, with a way to trade or watch each one. */
 export function Markets() {
+  const mode = currentMode()
+  const trades = mode === "dummy"
   const [tickers, setTickers] = useState<Ticker[]>()
-  const [error, setError] = useState(false)
-  const [refreshing, setRefreshing] = useState(false)
-  const [sort, setSort] = useState<Sort>({ key: "quoteVolume", dir: "desc" })
-  const [filter, setFilter] = useState<Filter>("all")
-  const [marketType, setMarketType] = useState<MarketType>("spot")
-  const [query, setQuery] = useState("")
-  const [page, setPage] = useState(0)
-  const { favorites, toggle, isFavorite } = useFavorites()
-
-  const retry = useCallback(async () => {
-    setRefreshing(true)
-    try {
-      setTickers(await pricesOf().getTickers())
-      setError(false)
-    } catch {
-      setError(true)
-    } finally {
-      setRefreshing(false)
-    }
-  }, [])
+  const [failed, setFailed] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    let disposed = false
-    const load = async () => {
-      try {
-        const data = await pricesOf().getTickers()
-        if (!disposed) {
-          setTickers(data)
-          setError(false)
-        }
-      } catch {
-        if (!disposed) setError(true)
-      }
-    }
+    let current = true
+    const load = () =>
+      pricesOf(mode)
+        .getTickers()
+        .then(
+          (found) => {
+            if (!current) return
+            setTickers(found)
+            setFailed(false)
+          },
+          () => current && setFailed(true)
+        )
     void load()
-    const timer = window.setInterval(load, 10_000)
+    const timer = setInterval(load, REFRESH_MS[mode])
     return () => {
-      disposed = true
-      window.clearInterval(timer)
+      current = false
+      clearInterval(timer)
     }
-  }, [])
-
-  const rows = useMemo(() => {
-    if (!tickers) return undefined
-    const needle = query
-      .trim()
-      .toLowerCase()
-      .replace(/[/_\s]/g, "")
-    return tickers
-      .filter((t) => {
-        const name = assetNames[baseOf(t.symbol)]?.toLowerCase() ?? ""
-        if (
-          needle &&
-          !t.symbol.toLowerCase().replace(/_/g, "").includes(needle) &&
-          !name.includes(needle)
-        )
-          return false
-        if (marketType === "spot" && isPerp(t.symbol)) return false
-        if (marketType === "perpetual" && !isPerp(t.symbol)) return false
-        if (filter === "gainers") return Number(t.priceChangePercent) > 0
-        if (filter === "losers") return Number(t.priceChangePercent) < 0
-        if (filter === "favorites") return favorites.includes(t.symbol)
-        return true
-      })
-      .sort((a, b) => {
-        const flip = sort.dir === "asc" ? 1 : -1
-        return (
-          flip *
-          (sort.key === "symbol"
-            ? a.symbol.localeCompare(b.symbol)
-            : Number(a[sort.key]) - Number(b[sort.key]))
-        )
-      })
-  }, [tickers, query, marketType, filter, favorites, sort])
-
-  const totalPages = Math.max(1, Math.ceil((rows?.length ?? 0) / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages - 1)
-  const visibleRows = rows?.slice(
-    currentPage * PAGE_SIZE,
-    (currentPage + 1) * PAGE_SIZE
-  )
-  const selectFilter = (value: Filter) => {
-    setFilter(value)
-    setPage(0)
-  }
-  const toggleSort = (key: SortKey) => {
-    setPage(0)
-    setSort((prev) =>
-      prev.key === key
-        ? { key, dir: prev.dir === "asc" ? "desc" : "asc" }
-        : { key, dir: key === "symbol" ? "asc" : "desc" }
-    )
-  }
+  }, [mode, attempt])
 
   return (
-    <div className="flex flex-col gap-7">
-      <Overview tickers={tickers} error={error} />
-      {error && (
+    <div className="flex flex-col gap-5">
+      {trades ? <YourMoney /> : <Totals tickers={tickers} />}
+      {failed && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-3"
         >
-          <p className="text-muted-foreground">
+          <p className="text-sm">
             {tickers
-              ? "Prices may be out of date. The next update will retry automatically."
-              : "Market data is temporarily unavailable. Try loading it again."}
+              ? "These prices may be old. We keep trying."
+              : "Prices cannot be reached right now."}
           </p>
-          <button
-            type="button"
-            onClick={retry}
-            disabled={refreshing}
-            className="rounded-lg bg-foreground px-4 py-2 font-medium text-background transition-opacity hover:opacity-80 disabled:opacity-50"
-          >
-            {refreshing ? "Retrying…" : "Retry connection"}
-          </button>
+          <Button variant="outline" onClick={() => setAttempt(attempt + 1)}>
+            Try again
+          </Button>
         </div>
       )}
-      <FeaturedMarkets tickers={tickers} unavailable={error && !tickers} />
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_268px] xl:gap-7">
-        <section
-          aria-label="Market directory"
-          className="min-w-0 overflow-hidden rounded-xl border border-border bg-card"
-        >
-          <div className="flex flex-col gap-4 px-4 pt-5 sm:px-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold tracking-tight">
-                Explore markets{" "}
-                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  {tickers?.length ?? "—"} pairs
-                </span>
-              </h2>
-              <select
-                aria-label="Market type"
-                value={marketType}
-                onChange={(e) => {
-                  setMarketType(e.target.value as MarketType)
-                  setPage(0)
-                }}
-                className="h-9 rounded-lg border border-border bg-card px-3 text-xs text-muted-foreground"
-              >
-                <option value="all">Spot & perpetuals</option>
-                <option value="spot">Spot only</option>
-                <option value="perpetual">Perpetuals only</option>
-              </select>
-            </div>
-            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-              <div
-                className="flex gap-1"
-                role="group"
-                aria-label="Filter markets"
-              >
-                {filters.map(({ value, label }) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={filter === value}
-                    onClick={() => selectFilter(value)}
-                    className={`market-filter min-h-10 rounded-lg px-3 text-xs font-medium whitespace-nowrap transition-colors sm:text-sm ${filter === value ? "bg-foreground/10 text-foreground" : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"}`}
-                  >
-                    {label}
-                    {value === "favorites" && favorites.length > 0 && (
-                      <span className="ml-1.5 text-xs text-muted-foreground">
-                        {favorites.length}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-              <div className="relative w-full xl:w-48">
-                <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="search"
-                  name="market-search"
-                  autoComplete="off"
-                  spellCheck={false}
-                  aria-label="Search markets"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value)
-                    setPage(0)
-                  }}
-                  placeholder="Search assets…"
-                  className="h-10 w-full rounded-lg border border-border bg-background/40 pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:border-ring"
-                />
-              </div>
-            </div>
-          </div>
-          <div className="thin-scrollbar mt-4 overflow-x-auto">
-            <table className="market-table w-full table-auto">
-              <caption className="sr-only">
-                Live markets. Select an asset to trade or a column heading to
-                sort.
-              </caption>
-              <thead>
-                <tr>
-                  {columns.map(({ label, key, visibility }, i) => (
-                    <th
-                      scope="col"
-                      key={key}
-                      aria-sort={
-                        sort.key === key
-                          ? sort.dir === "asc"
-                            ? "ascending"
-                            : "descending"
-                          : "none"
-                      }
-                      className={`market-cell ${visibility} ${i === 0 ? "text-left" : "text-right"}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => toggleSort(key)}
-                        className={`inline-flex min-h-8 items-center gap-1 text-[11px] font-medium whitespace-nowrap transition-colors hover:text-foreground ${sort.key === key ? "text-foreground" : "text-muted-foreground"}`}
-                      >
-                        {label}
-                        <svg
-                          viewBox="0 0 12 12"
-                          className={`h-3 w-3 ${sort.key === key ? "" : "opacity-30"}`}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.2"
-                          aria-hidden="true"
-                        >
-                          <path
-                            d={
-                              sort.key === key && sort.dir === "asc"
-                                ? "m3 7 3-3 3 3"
-                                : "m3 5 3 3 3-3"
-                            }
-                          />
-                        </svg>
-                      </button>
-                    </th>
-                  ))}
-                  <th scope="col" className="hidden w-10 pr-4 xl:table-cell">
-                    <span className="sr-only">Trade</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {!rows &&
-                  !error &&
-                  Array.from({ length: 8 }, (_, i) => <SkeletonRow key={i} />)}
-                {visibleRows?.map((market) => (
-                  <MarketRow
-                    key={market.symbol}
-                    market={market}
-                    starred={isFavorite(market.symbol)}
-                    onStar={() => toggle(market.symbol)}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {rows?.length === 0 && (
-            <div className="border-t border-border px-5 py-16 text-center">
-              <p className="font-medium">
-                {filter === "favorites" && !query
-                  ? "Your watchlist starts here"
-                  : "No markets found"}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {filter === "favorites" && !query
-                  ? "Select the star beside any market to keep it close."
-                  : "Try another asset name or adjust your filters."}
-              </p>
-              {(query || marketType !== "spot") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery("")
-                    setMarketType("spot")
-                    setFilter("all")
-                    setPage(0)
-                  }}
-                  className="mt-4 min-h-10 rounded-lg border border-border px-4 text-sm transition-colors hover:bg-muted"
-                >
-                  Clear filters
-                </button>
-              )}
-            </div>
-          )}
-          {!rows && error && (
-            <p className="border-t border-border px-5 py-16 text-center text-sm text-muted-foreground">
-              Connect to market data to explore the latest prices.
-            </p>
-          )}
-          <div className="flex min-h-16 items-center justify-between gap-3 border-t border-border px-4 text-xs text-muted-foreground sm:px-5">
-            <span aria-live="polite">
-              {rows
-                ? rows.length
-                  ? `${currentPage * PAGE_SIZE + 1}–${Math.min((currentPage + 1) * PAGE_SIZE, rows.length)} of ${rows.length} markets`
-                  : "0 markets"
-                : "Waiting for market data"}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Previous page"
-                disabled={currentPage === 0}
-                onClick={() => setPage(currentPage - 1)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border transition-colors hover:bg-muted disabled:cursor-default disabled:opacity-30"
-              >
-                <Chevron direction="left" className="h-4 w-4" />
-              </button>
-              <span className="px-1 tabular-nums">
-                {currentPage + 1} / {totalPages}
-              </span>
-              <button
-                type="button"
-                aria-label="Next page"
-                disabled={currentPage >= totalPages - 1}
-                onClick={() => setPage(currentPage + 1)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border transition-colors hover:bg-muted disabled:cursor-default disabled:opacity-30"
-              >
-                <Chevron className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </section>
-        <MarketPulse
-          tickers={tickers}
-          unavailable={error && !tickers}
-          favorites={favorites}
-          onWatchlist={() => {
-            selectFilter("favorites")
-            document
-              .querySelector('[aria-label="Market directory"]')
-              ?.scrollIntoView({ block: "start", behavior: "instant" })
-          }}
-        />
-      </div>
+      <Featured
+        tickers={tickers}
+        symbols={FEATURED[mode]}
+        hidden={failed && !tickers}
+      />
+      {tickers && <Movers tickers={tickers} />}
+      <Directory tickers={tickers} trades={trades} failed={failed} />
     </div>
   )
 }
 
-function Overview({ tickers, error }: { tickers?: Ticker[]; error: boolean }) {
-  const stats = useMemo(() => {
-    if (!tickers?.length) return undefined
-    // Aggregate only USDC pairs; other quote currencies have different units.
-    const usdc = tickers.filter((t) => inDollars(t.symbol))
-    return {
-      volume: usdc.reduce((sum, t) => sum + Number(t.quoteVolume || 0), 0),
-      gainers: tickers.filter((t) => Number(t.priceChangePercent) > 0).length,
-      losers: tickers.filter((t) => Number(t.priceChangePercent) < 0).length,
-    }
-  }, [tickers])
+/** What the visitor has, in one line, so the page starts with something of their own. */
+function YourMoney() {
+  useChanges()
+  const account = currentAccount()
+  const { total, change } = worthNow(account, holdings(account))
+  const facts: [string, string, string?][] = [
+    ["Worth now", dollars(total)],
+    [
+      "Against what you put in",
+      `${change < 0 ? "−" : change > 0 ? "+" : ""}${dollars(Math.abs(change))}`,
+      change < 0 ? "text-down" : change > 0 ? "text-up" : "",
+    ],
+    ["Free to spend", dollars(account.cash)],
+    ["Waiting orders", String(account.orders.length)],
+  ]
   return (
-    <div className="overview-strip flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-y border-border py-5">
-      <div className="grid w-full grid-cols-[1fr_0.8fr_1fr] gap-3 sm:flex sm:w-auto sm:gap-x-10">
-        <div>
-          <p className="text-xs text-muted-foreground">
-            24h volume{" "}
-            <span className="hidden text-[10px] sm:inline">
-              · {MONEY[currentMode()]} pairs
-            </span>
-          </p>
-          <p className="mt-1.5 text-lg font-semibold tabular-nums sm:text-xl">
-            {stats ? `$${formatCompact(stats.volume)}` : "—"}
-          </p>
-          <span className="text-[10px] text-muted-foreground sm:hidden">
-            {MONEY[currentMode()]} pairs
-          </span>
+    <dl
+      aria-label="Your fake money"
+      className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card px-5 py-4 sm:grid-cols-4"
+    >
+      {facts.map(([name, value, colour]) => (
+        <div key={name}>
+          <dt className="text-xs text-muted-foreground">{name}</dt>
+          <dd
+            className={`mt-1 text-lg font-semibold tabular-nums sm:text-xl ${colour ?? ""}`}
+          >
+            {value}
+          </dd>
         </div>
-        <div>
-          <p className="text-xs text-muted-foreground">Listed markets</p>
-          <p className="mt-1.5 text-xl font-semibold tabular-nums">
-            {tickers ? tickers.length : "—"}
-          </p>
-        </div>
-        <div>
-          <p className="text-xs text-muted-foreground">
-            <span className="sm:hidden">Up / down</span>
-            <span className="hidden sm:inline">Advancing / declining</span>
-          </p>
-          <p className="mt-1.5 text-lg font-semibold tabular-nums sm:text-xl">
-            <span className="text-up">{stats?.gainers ?? "—"}</span>
-            <span className="mx-2 font-normal text-foreground/20">/</span>
-            <span className="text-down">{stats?.losers ?? "—"}</span>
-          </p>
-        </div>
-      </div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <span
-          className={`h-1.5 w-1.5 rounded-full ${error ? "bg-down" : tickers ? "bg-up" : "bg-muted-foreground"}`}
-        />
-        <span>
-          {error
-            ? "Updates interrupted"
-            : tickers
-              ? currentMode() === "live"
-                ? "Live market data"
-                : "Simulated on this page"
-              : "Connecting to markets"}
-        </span>
-      </div>
-    </div>
+      ))}
+    </dl>
   )
 }
 
-function FeaturedMarkets({
+function Totals({ tickers }: { tickers?: Ticker[] }) {
+  const facts: [string, string][] = [
+    ["Markets", tickers ? String(tickers.length) : "—"],
+    [
+      `Traded in 24 hours, ${MONEY.live}`,
+      tickers
+        ? `$${formatCompact(tickers.filter((t) => inDollars(t.symbol)).reduce((n, t) => n + Number(t.quoteVolume || 0), 0))}`
+        : "—",
+    ],
+    [
+      "Rising",
+      tickers ? String(tickers.filter((t) => move(t) > 0).length) : "—",
+    ],
+    [
+      "Falling",
+      tickers ? String(tickers.filter((t) => move(t) < 0).length) : "—",
+    ],
+  ]
+  return (
+    <dl
+      aria-label="All live markets"
+      className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl border border-border bg-card px-5 py-4 sm:grid-cols-4"
+    >
+      {facts.map(([name, value]) => (
+        <div key={name}>
+          <dt className="text-xs text-muted-foreground">{name}</dt>
+          <dd className="mt-1 text-lg font-semibold tabular-nums sm:text-xl">
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function Featured({
   tickers,
-  unavailable,
+  symbols,
+  hidden,
 }: {
   tickers?: Ticker[]
-  unavailable: boolean
+  symbols: string[]
+  hidden: boolean
 }) {
-  const featured = FEATURED[currentMode()].map((symbol) =>
-    tickers?.find((t) => t.symbol === symbol)
-  )
-  if (unavailable) return null
-  if (tickers && !featured.some(Boolean)) return null
+  if (hidden) return null
   return (
-    <section
-      aria-label="Major markets"
-      className="thin-scrollbar grid auto-cols-[minmax(260px,1fr)] grid-flow-col gap-4 overflow-x-auto pb-1 sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible sm:pb-0"
-    >
-      {featured.map((market, i) => {
-        if (!market)
-          return (
+    <section aria-label="Main markets" className="grid gap-3 sm:grid-cols-3">
+      {symbols.map((symbol) => {
+        const t = tickers?.find((x) => x.symbol === symbol)
+        if (!t)
+          return tickers ? null : (
             <div
-              key={i}
-              className="min-h-[216px] rounded-xl border border-border bg-card p-5"
+              key={symbol}
+              className="h-36 rounded-xl border border-border bg-card p-4"
             >
-              {unavailable || tickers ? (
-                <p className="text-sm text-muted-foreground">
-                  Market unavailable
-                </p>
-              ) : (
-                <>
-                  <Skeleton className="h-9 w-32" />
-                  <Skeleton className="mt-6 h-8 w-40" />
-                  <Skeleton className="mt-8 h-5 w-full" />
-                </>
-              )}
+              <Skeleton className="h-8 w-28" />
+              <Skeleton className="mt-4 h-7 w-36" />
             </div>
           )
-        const base = baseOf(market.symbol)
-        const up = Number(market.priceChangePercent) >= 0
         return (
           <Link
-            key={market.symbol}
-            href={pathTo(`/trade/${market.symbol}`)}
-            className="featured-market group block rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/30 sm:p-6"
+            key={symbol}
+            href={pathTo(`/trade/${symbol}`)}
+            className="group block rounded-xl border border-border bg-card p-4 transition-[border-color,background-color,scale] hover:border-foreground/40 hover:bg-foreground/[0.03] active:scale-[0.99]"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <CoinLogo asset={base} className="h-9 w-9" />
-                <div>
-                  <h2 className="text-sm font-semibold">
-                    {assetNames[base] ?? base}
-                  </h2>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">
-                    {base} <span className="mx-1 text-foreground/20">/</span>{" "}
-                    {quoteOf(market.symbol)}
-                  </p>
-                </div>
-              </div>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-foreground" />
-            </div>
-            <div className="mt-6 mb-7 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] tabular-nums">
-                ${formatPrice(market.lastPrice)}
-              </p>
-              <span
-                className={`text-xs font-medium tabular-nums ${up ? "text-up" : "text-down"}`}
-              >
-                {formatPercent(market.priceChangePercent)}
-              </span>
-            </div>
-            <div className="flex justify-between gap-2 text-[10px] text-muted-foreground">
-              <span>
-                24h low{" "}
-                <span className="ml-1 text-foreground/80">
-                  {formatPrice(market.low)}
+            <span className="flex items-center gap-3">
+              <CoinLogo asset={baseOf(symbol)} className="h-9 w-9" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">
+                  {nameOf(symbol)}
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  {baseOf(symbol)} / {quoteOf(symbol)}
                 </span>
               </span>
-              <span>
-                24h high{" "}
-                <span className="ml-1 text-foreground/80">
-                  {formatPrice(market.high)}
+              <Chevron className="ml-auto h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+            </span>
+            <span className="mt-3 flex items-end justify-between gap-4">
+              <span className="flex-none">
+                <span className="block text-2xl leading-8 font-semibold tracking-tight tabular-nums">
+                  {formatPrice(t.lastPrice)}
+                </span>
+                <span className={`text-sm font-medium tabular-nums ${tone(t)}`}>
+                  {formatPercent(t.priceChangePercent)}
                 </span>
               </span>
-            </div>
-            <div
-              className="relative mt-2 h-1 rounded-full bg-foreground/10"
-              role="img"
-              aria-label={`Current price within 24 hour range: ${formatPrice(market.low)} to ${formatPrice(market.high)}`}
-            >
-              <span
-                className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-card bg-foreground"
-                style={{
-                  left: `calc(${rangePosition(market.low, market.high, market.lastPrice) * 100}% - 5px)`,
-                }}
+              <Spark
+                symbol={symbol}
+                up={move(t) >= 0}
+                className="h-11 w-24 min-w-0 shrink"
               />
-            </div>
+            </span>
           </Link>
         )
       })}
@@ -579,238 +262,428 @@ function FeaturedMarkets({
   )
 }
 
-function MarketPulse({
-  tickers,
-  unavailable,
-  favorites,
-  onWatchlist,
-}: {
-  tickers?: Ticker[]
-  unavailable: boolean
-  favorites: string[]
-  onWatchlist: () => void
-}) {
-  const [mode, setMode] = useState<"gainers" | "volume">("gainers")
-  const movers = useMemo(
-    () =>
-      tickers
-        ?.filter(
-          (t) =>
-            !isPerp(t.symbol) &&
-            inDollars(t.symbol) &&
-            (mode === "volume" || Number(t.priceChangePercent) > 0)
-        )
-        .sort((a, b) =>
-          mode === "gainers"
-            ? Number(b.priceChangePercent) - Number(a.priceChangePercent)
-            : Number(b.quoteVolume) - Number(a.quoteVolume)
-        )
-        .slice(0, 5),
-    [tickers, mode]
-  )
+/** The three that moved most, up and down. Each opens its market. */
+function Movers({ tickers }: { tickers: Ticker[] }) {
+  const spot = tickers.filter((t) => !isPerp(t.symbol) && inDollars(t.symbol))
+  const by = [...spot].sort((a, b) => move(b) - move(a))
+  const lists: [string, Ticker[]][] = [
+    ["Rising most", by.filter((t) => move(t) > 0).slice(0, 3)],
+    [
+      "Falling most",
+      by
+        .filter((t) => move(t) < 0)
+        .slice(-3)
+        .reverse(),
+    ],
+  ]
   return (
-    <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
-      <section className="rounded-xl border border-border bg-card p-5">
-        <h2 className="text-lg font-semibold tracking-tight">Market movers</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          A closer look at {MONEY[currentMode()]} spot markets.
-        </p>
-        <div
-          className="mt-5 mb-2 flex gap-5 border-b border-border"
-          role="group"
-          aria-label="Market movers ranking"
-        >
-          {(["gainers", "volume"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={mode === value}
-              onClick={() => setMode(value)}
-              className={`relative min-h-10 pb-3 text-xs font-medium transition-colors hover:text-foreground ${mode === value ? "text-foreground" : "text-muted-foreground"}`}
+    <section
+      aria-label="What moved most in 24 hours"
+      className="grid gap-x-8 gap-y-3 lg:grid-cols-2"
+    >
+      {lists.map(([title, list]) => (
+        <div key={title} className="flex flex-wrap items-center gap-2">
+          <h2 className="w-24 text-sm text-muted-foreground">{title}</h2>
+          {list.length === 0 && <p className="text-sm">None right now.</p>}
+          {list.map((t) => (
+            <Link
+              key={t.symbol}
+              href={pathTo(`/trade/${t.symbol}`)}
+              className={buttonVariants({
+                variant: "outline",
+                className: "min-h-10 gap-2 px-3 text-sm",
+              })}
             >
-              {value === "gainers" ? "Top gainers" : "Most traded"}
-              {mode === value && (
-                <span className="absolute inset-x-0 -bottom-px h-px bg-foreground" />
-              )}
-            </button>
-          ))}
-        </div>
-        {!movers &&
-          !unavailable &&
-          Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex items-center gap-3 py-3">
-              <Skeleton className="h-8 w-8 rounded-full" />
-              <Skeleton className="h-4 flex-1" />
-            </div>
-          ))}
-        {unavailable && (
-          <p className="py-8 text-xs text-muted-foreground">
-            Waiting for market data. Retry the connection to see movers.
-          </p>
-        )}
-        {movers?.map((t, i) => (
-          <Link
-            key={t.symbol}
-            href={pathTo(`/trade/${t.symbol}`)}
-            className="group -mx-2 flex items-center gap-2 rounded-lg px-2 py-3 transition-colors hover:bg-foreground/5"
-          >
-            <span className="w-3 text-[10px] text-muted-foreground">
-              {i + 1}
-            </span>
-            <CoinLogo asset={baseOf(t.symbol)} className="h-7 w-7" />
-            <span className="min-w-0 flex-1 text-xs font-semibold">
               {baseOf(t.symbol)}
-              <span className="mt-1 block font-normal text-muted-foreground">
-                {quoteOf(t.symbol)}
+              <span className={`font-medium tabular-nums ${tone(t)}`}>
+                {formatPercent(t.priceChangePercent)}
               </span>
-            </span>
-            <span className="text-right">
-              <span
-                className={`block text-xs font-medium tabular-nums ${mode === "gainers" ? "text-up" : "text-foreground"}`}
-              >
-                {mode === "gainers"
-                  ? formatPercent(t.priceChangePercent)
-                  : `$${formatCompact(t.quoteVolume)}`}
-              </span>
-              <span className="mt-1 block text-[10px] text-muted-foreground tabular-nums">
-                {formatPrice(t.lastPrice)}
-              </span>
-            </span>
-          </Link>
-        ))}
-        {movers?.length === 0 && (
-          <p className="py-8 text-xs text-muted-foreground">
-            No matching spot markets right now.
-          </p>
-        )}
-      </section>
-      <section className="px-1">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-semibold">Your watchlist</h2>
-          <span className="text-xs text-muted-foreground">
-            {favorites.length} saved
-          </span>
+            </Link>
+          ))}
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-          {favorites.length
-            ? "Your saved markets, ready when you are."
-            : "Keep the markets you follow within reach. Select a star to save your first pair."}
-        </p>
-        <button
-          type="button"
-          onClick={onWatchlist}
-          className="mt-4 inline-flex min-h-10 items-center gap-2 text-xs font-medium transition-colors hover:text-muted-foreground"
-        >
-          View watchlist <ArrowUpRight className="h-3.5 w-3.5" />
-        </button>
-      </section>
-    </aside>
+      ))}
+    </section>
   )
 }
 
-function MarketRow({
-  market,
+const COLUMNS: { label: string; key: SortKey | null; className: string }[] = [
+  { label: "Market", key: "symbol", className: "text-left" },
+  { label: "Price", key: "lastPrice", className: "text-right" },
+  {
+    label: "24h change",
+    key: "priceChangePercent",
+    className: "hidden text-right sm:table-cell",
+  },
+  { label: "Last 24 hours", key: null, className: "hidden md:table-cell" },
+  { label: "Low to high", key: null, className: "hidden 2xl:table-cell" },
+  {
+    label: "24h volume",
+    key: "quoteVolume",
+    className: "hidden text-right lg:table-cell",
+  },
+]
+
+function Directory({
+  tickers,
+  trades,
+  failed,
+}: {
+  tickers?: Ticker[]
+  trades: boolean
+  failed: boolean
+}) {
+  useChanges()
+  const [sort, setSort] = useState<Sort>({ key: "quoteVolume", dir: "desc" })
+  const [filter, setFilter] = useState<Filter>("all")
+  const [kind, setKind] = useState<Kind>("spot")
+  const [query, setQuery] = useState("")
+  const [page, setPage] = useState(0)
+  const { favorites, toggle, isFavorite } = useFavorites()
+  const held = trades ? holdings(currentAccount()) : []
+
+  const rows = useMemo(() => {
+    const wanted = plain(query)
+    return tickers
+      ?.filter((t) => {
+        if (kind !== "all" && isPerp(t.symbol) !== (kind === "perpetual"))
+          return false
+        if (filter === "favorites" && !favorites.includes(t.symbol))
+          return false
+        if (filter === "gainers" && move(t) <= 0) return false
+        if (filter === "losers" && move(t) >= 0) return false
+        return (
+          plain(t.symbol).includes(wanted) ||
+          plain(nameOf(t.symbol)).includes(wanted)
+        )
+      })
+      .sort((a, b) => {
+        const flip = sort.dir === "asc" ? 1 : -1
+        return sort.key === "symbol"
+          ? flip * nameOf(a.symbol).localeCompare(nameOf(b.symbol))
+          : flip * (Number(a[sort.key]) - Number(b[sort.key]))
+      })
+  }, [tickers, query, kind, filter, favorites, sort])
+
+  const pages = Math.max(1, Math.ceil((rows?.length ?? 0) / PAGE_SIZE))
+  const open = Math.min(page, pages - 1)
+  const shown = rows?.slice(open * PAGE_SIZE, (open + 1) * PAGE_SIZE)
+  const mine = favorites.filter((s) => tickers?.some((t) => t.symbol === s))
+  const columns = COLUMNS.length + (trades ? 2 : 1)
+  const change =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value)
+      setPage(0)
+    }
+  const sortBy = change((key: SortKey) =>
+    setSort((now) =>
+      now.key === key
+        ? { key, dir: now.dir === "asc" ? "desc" : "asc" }
+        : { key, dir: key === "symbol" ? "asc" : "desc" }
+    )
+  )
+  const narrowed = query !== "" || filter !== "all" || kind !== "spot"
+
+  return (
+    <section
+      aria-label="All markets"
+      className="overflow-hidden rounded-xl border border-border bg-card"
+    >
+      <div className="flex flex-col gap-3 p-4 lg:flex-row lg:items-center">
+        <Tabs
+          size="md"
+          label="Which markets"
+          className="w-full lg:w-auto lg:min-w-96"
+          options={[
+            { value: "all", label: "All" },
+            { value: "favorites", label: `★ Starred (${mine.length})` },
+            { value: "gainers", label: "Rising" },
+            { value: "losers", label: "Falling" },
+          ]}
+          value={filter}
+          onChange={change(setFilter)}
+        />
+        {!trades && (
+          <select
+            aria-label="Kind of market"
+            value={kind}
+            onChange={(e) => change(setKind)(e.target.value as Kind)}
+            className="h-11 rounded-lg border border-border bg-raised px-3 text-sm transition-colors hover:border-foreground/40"
+          >
+            <option value="spot">Spot</option>
+            <option value="perpetual">Perpetuals</option>
+            <option value="all">Both</option>
+          </select>
+        )}
+        <div className="relative lg:ml-auto lg:w-64">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Search markets"
+            value={query}
+            onChange={(e) => change(setQuery)(e.target.value)}
+            onKeyDown={(e) => e.key === "Escape" && change(setQuery)("")}
+            placeholder={trades ? "Search, for example yen" : "Search markets"}
+            className="h-11 w-full rounded-lg border border-border bg-raised pr-11 pl-9 text-sm transition-colors placeholder:text-muted-foreground hover:border-foreground/40"
+          />
+          {query && (
+            <button
+              type="button"
+              aria-label="Clear the search"
+              onClick={() => change(setQuery)("")}
+              className="absolute top-1/2 right-1 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
+            >
+              ×
+            </button>
+          )}
+        </div>
+      </div>
+      <table className="market-table w-full">
+        <caption className="sr-only">
+          Markets. Use a column heading to sort.
+        </caption>
+        <thead>
+          <tr>
+            {COLUMNS.map(({ label, key, className }) => (
+              <th
+                key={label}
+                scope="col"
+                aria-sort={
+                  key && sort.key === key
+                    ? sort.dir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : undefined
+                }
+                className={`market-cell font-normal ${className}`}
+              >
+                {key ? (
+                  <SortButton
+                    label={label}
+                    dir={sort.key === key ? sort.dir : null}
+                    onClick={() => sortBy(key)}
+                  />
+                ) : (
+                  <span className="text-xs text-muted-foreground">{label}</span>
+                )}
+              </th>
+            ))}
+            {trades && (
+              <th
+                scope="col"
+                className="market-cell hidden text-right text-xs font-normal text-muted-foreground lg:table-cell"
+              >
+                You hold
+              </th>
+            )}
+            <th scope="col" className="market-cell">
+              <span className="sr-only">{trades ? "Trade" : "Watch"}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {!rows &&
+            !failed &&
+            Array.from({ length: 9 }, (_, i) => (
+              <tr key={i} className="border-t border-border/70">
+                <td colSpan={columns} className="market-cell">
+                  <Skeleton className="h-9 w-full" />
+                </td>
+              </tr>
+            ))}
+          {shown?.map((t) => (
+            <Row
+              key={t.symbol}
+              ticker={t}
+              trades={trades}
+              held={held.find((h) => h.market.symbol === t.symbol)}
+              starred={isFavorite(t.symbol)}
+              onStar={() => toggle(t.symbol)}
+            />
+          ))}
+        </tbody>
+      </table>
+      {rows?.length === 0 && (
+        <div className="flex flex-col items-center gap-3 border-t border-border px-5 py-12 text-center">
+          <p>
+            {filter === "favorites" && !query
+              ? "Press the star beside a market to keep it here."
+              : filter === "gainers" && !query
+                ? "Nothing is rising right now."
+                : filter === "losers" && !query
+                  ? "Nothing is falling right now."
+                  : `No market matches “${query}”.`}
+          </p>
+          {narrowed && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setQuery("")
+                setFilter("all")
+                setKind("spot")
+                setPage(0)
+              }}
+            >
+              Show all markets
+            </Button>
+          )}
+        </div>
+      )}
+      {pages > 1 && (
+        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm">
+          <span aria-live="polite" className="text-muted-foreground">
+            {open * PAGE_SIZE + 1} to{" "}
+            {Math.min((open + 1) * PAGE_SIZE, rows!.length)} of {rows!.length}
+          </span>
+          <span className="flex gap-2">
+            <Button
+              variant="outline"
+              disabled={open === 0}
+              onClick={() => setPage(open - 1)}
+            >
+              <Chevron direction="left" /> Back
+            </Button>
+            <Button
+              variant="outline"
+              disabled={open === pages - 1}
+              onClick={() => setPage(open + 1)}
+            >
+              Next <Chevron />
+            </Button>
+          </span>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function SortButton({
+  label,
+  dir,
+  onClick,
+}: {
+  label: string
+  dir: Sort["dir"] | null
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`-mx-2 inline-flex min-h-9 items-center gap-1.5 rounded-md px-2 text-xs whitespace-nowrap transition-colors hover:bg-foreground/5 hover:text-foreground ${dir ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+    >
+      {label}
+      <svg viewBox="0 0 10 14" aria-hidden="true" className="h-3.5 w-2.5">
+        <path
+          d="M5 1 9 6H1Z"
+          fill="currentColor"
+          opacity={dir === "asc" ? 1 : 0.3}
+        />
+        <path
+          d="M5 13 1 8h8Z"
+          fill="currentColor"
+          opacity={dir === "desc" ? 1 : 0.3}
+        />
+      </svg>
+    </button>
+  )
+}
+
+function Row({
+  ticker: t,
+  trades,
+  held,
   starred,
   onStar,
 }: {
-  market: Ticker
+  ticker: Ticker
+  trades: boolean
+  held?: Holding
   starred: boolean
   onStar: () => void
 }) {
-  const base = baseOf(market.symbol)
-  const tone = Number(market.priceChangePercent) >= 0 ? "text-up" : "text-down"
+  const base = baseOf(t.symbol)
+  const href = pathTo(`/trade/${t.symbol}`)
+  const percent = (
+    <span className={`tabular-nums ${tone(t)}`}>
+      {formatPercent(t.priceChangePercent)}
+    </span>
+  )
   return (
-    <tr className="group border-t border-border/70 transition-colors hover:bg-foreground/[0.025]">
+    <tr className="border-t border-border/70 transition-colors hover:bg-foreground/[0.04]">
       <td className="market-cell">
         <div className="flex items-center gap-1 sm:gap-2">
           <Star
             active={starred}
             onToggle={onStar}
-            label={market.symbol}
-            className="-ml-2 flex-none"
+            label={nameOf(t.symbol)}
+            className="-ml-2"
           />
-          <Link
-            href={pathTo(`/trade/${market.symbol}`)}
-            className="flex min-w-0 items-center gap-2 sm:gap-3"
-          >
-            <CoinLogo asset={base} className="h-8 w-8 flex-none" />
-            <span className="flex min-w-0 flex-col">
-              <span className="flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap">
+          <Link href={href} className="group flex min-w-0 items-center gap-3">
+            <CoinLogo
+              asset={base}
+              className="h-8 w-8 flex-none max-[26rem]:hidden"
+            />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 text-sm font-semibold group-hover:underline">
                 {base}
-                {isPerp(market.symbol) && <PerpBadge />}
+                {isPerp(t.symbol) && <PerpBadge />}
               </span>
-              <span className="mt-1 text-[11px] whitespace-nowrap text-muted-foreground">
-                {assetNames[base] ?? base}
-                <span className="mx-1 text-foreground/25">/</span>
-                {quoteOf(market.symbol)}
+              <span className="block text-xs leading-4 text-muted-foreground">
+                {nameOf(t.symbol)}
               </span>
             </span>
           </Link>
         </div>
       </td>
-      <td className="market-cell text-right">
-        <Link href={pathTo(`/trade/${market.symbol}`)} className="block">
-          <span className="font-mono text-xs whitespace-nowrap tabular-nums">
-            {formatPrice(market.lastPrice)}
-          </span>
-          <span
-            className={`mt-1 block text-[11px] tabular-nums sm:hidden ${tone}`}
-          >
-            {formatPercent(market.priceChangePercent)}
-          </span>
-        </Link>
+      <td className="market-cell text-right text-sm whitespace-nowrap tabular-nums">
+        {formatPrice(t.lastPrice)}
+        <span className="block text-xs sm:hidden">{percent}</span>
       </td>
-      <td className="market-cell hidden text-right text-xs font-medium whitespace-nowrap tabular-nums sm:table-cell">
-        <span className={tone}>{formatPercent(market.priceChangePercent)}</span>
-      </td>
-      <td className="market-cell hidden text-right font-mono text-xs whitespace-nowrap text-muted-foreground tabular-nums md:table-cell">
-        {formatCompact(market.quoteVolume)}
-        <span className="ml-1 font-sans text-[10px]">
-          {quoteOf(market.symbol)}
-        </span>
-      </td>
-      <td className="market-cell hidden xl:table-cell">
-        <RangeMeter
-          low={market.low}
-          high={market.high}
-          last={market.lastPrice}
-        />
-      </td>
-      <td className="hidden pr-4 xl:table-cell">
-        <Link
-          href={pathTo(`/trade/${market.symbol}`)}
-          aria-label={`Trade ${market.symbol.replace(/_/g, "/")}`}
-          className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
-        >
-          <ArrowUpRight className="h-4 w-4" />
-        </Link>
-      </td>
-    </tr>
-  )
-}
-
-function SkeletonRow() {
-  return (
-    <tr className="border-t border-border/70">
-      <td className="market-cell">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-8 w-8 rounded-full" />
-          <Skeleton className="h-4 w-16" />
-        </div>
-      </td>
-      <td className="market-cell">
-        <Skeleton className="ml-auto h-4 w-20" />
-      </td>
-      <td className="market-cell hidden sm:table-cell">
-        <Skeleton className="ml-auto h-4 w-12" />
+      <td className="market-cell hidden text-right text-sm sm:table-cell">
+        {percent}
       </td>
       <td className="market-cell hidden md:table-cell">
-        <Skeleton className="ml-auto h-4 w-16" />
+        <Spark
+          symbol={t.symbol}
+          up={move(t) >= 0}
+          className="h-8 w-full min-w-24"
+        />
       </td>
-      <td className="market-cell hidden xl:table-cell">
-        <Skeleton className="h-3 w-full" />
+      <td className="market-cell hidden 2xl:table-cell">
+        <RangeMeter low={t.low} high={t.high} last={t.lastPrice} />
       </td>
-      <td className="hidden xl:table-cell" />
+      <td className="market-cell hidden text-right text-sm whitespace-nowrap text-muted-foreground tabular-nums lg:table-cell">
+        {formatCompact(t.quoteVolume)}
+      </td>
+      {trades && (
+        <td className="market-cell hidden text-right text-sm whitespace-nowrap tabular-nums lg:table-cell">
+          {held ? (
+            <>
+              {Number(showLots(held.market, held.lots)).toLocaleString("en-US")}
+              <span className="block text-xs text-muted-foreground">
+                {dollars(held.value)}
+              </span>
+            </>
+          ) : (
+            <span className="text-muted-foreground">nothing</span>
+          )}
+        </td>
+      )}
+      <td className="market-cell w-0 text-right">
+        <Link
+          href={href}
+          aria-label={`${trades ? "Trade" : "Watch"} ${nameOf(t.symbol)}`}
+          className={buttonVariants({
+            variant: "outline",
+            className: "min-h-10 px-3.5 text-sm",
+          })}
+        >
+          {trades ? "Trade" : "Watch"}
+        </Link>
+      </td>
     </tr>
   )
 }

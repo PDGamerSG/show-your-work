@@ -1,4 +1,5 @@
 import { formatPrice, formatQty } from "@/exchange/lib/format"
+import { Pressable } from "./pressable"
 
 export const ROW_HEIGHT = 22
 
@@ -23,7 +24,8 @@ export function DepthSide({
   sizeDecimals: number
   /** Prices where the visitor has an order waiting. */
   mine: ReadonlySet<string>
-  onSelect: (row: DepthRow) => void
+  /** Null where nothing can be traded. The rows are then only to look at. */
+  onSelect: ((row: DepthRow) => void) | null
   align?: "top" | "bottom"
 }) {
   const tone = side === "bid" ? "text-up" : "text-down"
@@ -37,12 +39,11 @@ export function DepthSide({
       className={`flex min-h-0 flex-1 flex-col overflow-hidden ${align === "bottom" ? "justify-end" : "justify-start"}`}
     >
       {rows.map((row) => (
-        <button
+        <Pressable
           key={row.price}
-          type="button"
-          onClick={() => onSelect(row)}
-          title={`Fill ${formatPrice(row.price, priceDecimals)} into the order form`}
-          className="relative flex w-full flex-none items-center px-3 transition-colors duration-150 hover:bg-foreground/[0.06]"
+          onPress={onSelect && (() => onSelect(row))}
+          title={`Use ${formatPrice(row.price, priceDecimals)} in your order`}
+          className="relative flex w-full flex-none items-center px-3"
           style={{ height: ROW_HEIGHT }}
         >
           <div
@@ -66,9 +67,9 @@ export function DepthSide({
             {formatQty(row.quantity, sizeDecimals)}
           </span>
           <span className="relative z-10 flex-1 text-right font-mono text-xs text-muted-foreground tabular-nums">
-            {formatQty(row.total, 2)}
+            {formatQty(row.total, Math.min(sizeDecimals, 2))}
           </span>
-        </button>
+        </Pressable>
       ))}
     </div>
   )

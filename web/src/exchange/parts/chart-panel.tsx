@@ -96,10 +96,10 @@ export function ChartPanel({
               type="button"
               onClick={() => setIntervalValue(value)}
               aria-pressed={value === interval}
-              className={`h-7 min-w-[2.25rem] rounded-md px-2 font-mono text-xs transition-colors duration-200 ${
+              className={`min-h-10 min-w-10 rounded-md px-2 text-xs transition-[background-color,color,scale] active:scale-95 lg:min-h-8 ${
                 value === interval
-                  ? "bg-foreground/10 font-semibold text-foreground"
-                  : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+                  ? "bg-foreground font-semibold text-background"
+                  : "text-muted-foreground hover:bg-foreground/10 hover:text-foreground"
               }`}
             >
               {label}

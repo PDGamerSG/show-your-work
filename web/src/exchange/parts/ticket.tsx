@@ -1,4 +1,5 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
+import { Button } from "@/components/ui/button"
 import { FEES, setAside, type Fill } from "@/exchange/lib/fake"
 import { formatPrice } from "@/exchange/lib/format"
 import {
@@ -21,14 +22,14 @@ import { WhatHappened } from "./what-happened"
 
 const KINDS: { value: Kind; label: string; means: string }[] = [
   {
-    value: "limit",
-    label: "Limit",
-    means: "Trades up to your price. The rest waits.",
-  },
-  {
     value: "market",
     label: "Market",
     means: "Trades now, at the best prices there are.",
+  },
+  {
+    value: "limit",
+    label: "Limit",
+    means: "Trades up to your price. The rest waits.",
   },
   {
     value: "post_only",
@@ -60,6 +61,7 @@ export function Ticket() {
   } = useOrderForm()
   const [said, setSaid] = useState<{ good: boolean; text: string } | null>(null)
   const [met, setMet] = useState<{ fills: Fill[]; middle: number | null }>()
+  const form = useRef<HTMLFormElement>(null)
   const buying = side === "buy"
   const base = market?.base ?? session.symbol.split("_")[0]
   const quote = market?.quote ?? MONEY[currentMode()]
@@ -109,6 +111,23 @@ export function Ticket() {
 
   const submit = () => {
     if (!market) return
+    // Say what is missing, and go to it.
+    const missing =
+      type !== "market" && !(ticks! > 0)
+        ? "Price"
+        : !(lots > 0)
+          ? "Amount"
+          : null
+    if (missing) {
+      form.current
+        ?.querySelector<HTMLInputElement>(`#field-${missing}`)
+        ?.focus()
+      setMet(undefined)
+      return setSaid({
+        good: false,
+        text: `Enter ${missing === "Price" ? "a price" : "an amount"} first.`,
+      })
+    }
     const best = (name: "bids" | "asks") => real?.levels(name, 1)[0]?.[0]
     const [bid, ask] = [best("bids"), best("asks")]
     const before = account.fills.length
@@ -140,6 +159,7 @@ export function Ticket() {
 
   return (
     <form
+      ref={form}
       noValidate
       className="flex flex-col gap-4 p-4"
       onSubmit={(event) => {
@@ -165,7 +185,7 @@ export function Ticket() {
       />
       <div>
         <div
-          className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border px-1 pb-1"
+          className="grid grid-cols-3 gap-1.5"
           role="group"
           aria-label="Kind of order"
         >
@@ -175,7 +195,7 @@ export function Ticket() {
               type="button"
               aria-pressed={type === value}
               onClick={() => setType(value)}
-              className={`min-h-8 text-sm transition-colors ${type === value ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              className={`min-h-9 rounded-lg border px-2 text-sm font-medium transition-[background-color,border-color,color,scale] active:scale-[0.97] ${type === value ? "border-foreground bg-foreground/10 text-foreground" : "border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"}`}
             >
               {label}
             </button>
@@ -238,15 +258,15 @@ export function Ticket() {
         />
         <div className="grid grid-cols-4 gap-2">
           {[25, 50, 75, 100].map((percent) => (
-            <button
+            <Button
               key={percent}
-              type="button"
+              variant="outline"
               disabled={most === 0}
               onClick={() => setShare(percent)}
-              className="h-9 rounded-full border border-border text-xs text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground disabled:opacity-40"
+              className="min-h-10 px-1 text-sm lg:min-h-9"
             >
               {percent === 100 ? "Max" : `${percent}%`}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -261,7 +281,7 @@ export function Ticket() {
       <button
         type="submit"
         disabled={status !== "live"}
-        className={`h-12 rounded-xl text-base font-semibold text-background transition-opacity hover:opacity-90 disabled:opacity-50 ${buying ? "bg-up" : "bg-down"}`}
+        className={`h-12 rounded-xl text-base font-semibold text-background transition-[filter,scale] hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${buying ? "bg-up" : "bg-down"}`}
       >
         {status === "live"
           ? `${buying ? "Buy" : "Sell"} fake ${base}`
@@ -301,7 +321,7 @@ function Field({
           <button
             type="button"
             onClick={action.onClick}
-            className="min-h-6 underline underline-offset-2 hover:text-foreground"
+            className="min-h-7 rounded px-1 text-foreground underline underline-offset-2 hover:bg-foreground/10"
           >
             {action.label}
           </button>
@@ -321,7 +341,7 @@ function Field({
               .split(".")
             onChange(rest.length ? `${whole}.${rest.join("")}` : whole)
           }}
-          className="h-12 w-full rounded-xl border border-border bg-foreground/5 pr-14 pl-3 text-right text-xl tabular-nums placeholder:text-muted-foreground focus:border-foreground/40"
+          className="h-12 w-full rounded-xl border border-border bg-foreground/5 pr-14 pl-3 text-right text-xl tabular-nums transition-colors placeholder:text-muted-foreground hover:border-foreground/40"
         />
         <CoinLogo
           asset={asset}

@@ -1,38 +1,41 @@
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { formatPrice, formatTime } from "@/exchange/lib/format"
+import { holdings, knownMarket, worthNow } from "@/exchange/lib/holdings"
 import {
   baseOf,
   MICRO,
   showLots,
   showTicks,
   worth,
-  type Market,
 } from "@/exchange/lib/market"
+import { pathTo } from "@/exchange/lib/modes"
 import { currentAccount, startAgain } from "@/exchange/lib/session"
 import { useSession } from "@/exchange/lib/use-session"
+import { Link } from "./link"
 import { Panel } from "./panel"
 import { Tabs } from "./tabs"
 
 type Tab = "orders" | "trades" | "balances"
 const SHOWN = 100
 const dollars = (micro: number) => formatPrice(micro / MICRO, 2)
+const small = "min-h-9 px-3 text-sm lg:min-h-8"
 
-/** The visitor's side of the fake exchange. Other markets are listed, but only this one has prices. */
+/** The visitor's side of the fake exchange: what waits, what traded and what they have. */
 export function Account({ className }: { className?: string }) {
-  const session = useSession()
   const [tab, setTab] = useState<Tab>("orders")
-  const account = currentAccount()
-  const { orders, fills } = account
+  useSession()
+  const { orders, fills } = currentAccount()
   return (
     <Panel
       className={className}
       header={
         <Tabs
-          className="w-full max-w-md"
+          className="w-full max-w-lg"
           label="Your fake account"
           options={[
             { value: "orders", label: `Open orders (${orders.length})` },
-            { value: "trades", label: "Your trades" },
+            { value: "trades", label: `Your trades (${fills.length})` },
             { value: "balances", label: "Balances" },
           ]}
           value={tab}
@@ -40,181 +43,217 @@ export function Account({ className }: { className?: string }) {
         />
       }
     >
-      <div className="thin-scrollbar min-h-0 flex-1 overflow-auto px-3 pb-2 text-xs">
-        {tab === "orders" &&
-          (orders.length === 0 ? (
-            <Empty>No orders are waiting.</Empty>
-          ) : (
-            <Rows head={["Market", "Side", "Price", "Left", ""]}>
-              {orders.toReversed().map((o) => (
-                <tr key={o.id} className="border-t border-border/70">
-                  <Cell>{baseOf(o.symbol)}</Cell>
-                  <SideCell side={o.side} />
-                  <Cell>
-                    {here(session.market, o.symbol, (m) =>
-                      formatPrice(showTicks(m, o.price))
-                    )}
-                  </Cell>
-                  <Cell>
-                    {here(
-                      session.market,
-                      o.symbol,
-                      (m) => `${showLots(m, o.left)} of ${showLots(m, o.size)}`
-                    )}
-                  </Cell>
-                  <Cell>
-                    <button
-                      type="button"
-                      aria-label={`Cancel the ${o.side} order for ${baseOf(o.symbol)}`}
-                      onClick={() => session.cancel(o.id)}
-                      className="min-h-7 rounded border border-border px-2 hover:bg-foreground/5"
-                    >
-                      Cancel
-                    </button>
-                  </Cell>
-                </tr>
-              ))}
-            </Rows>
-          ))}
-        {tab === "trades" &&
-          (fills.length === 0 ? (
-            <Empty>You have not traded yet.</Empty>
-          ) : (
-            <Rows head={["Time", "Market", "Side", "Worth", "Fee"]}>
-              {fills
-                .slice(-SHOWN)
-                .toReversed()
-                .map((f) => (
-                  <tr key={f.id} className="border-t border-border/70">
-                    <Cell>{formatTime(f.at)}</Cell>
-                    <Cell>
-                      {here(
-                        session.market,
-                        f.symbol,
-                        (m) =>
-                          `${showLots(m, f.size)} at ${formatPrice(showTicks(m, f.price))}`,
-                        baseOf(f.symbol)
-                      )}
-                    </Cell>
-                    <SideCell side={f.side} />
-                    <Cell>{dollars(f.value)}</Cell>
-                    <Cell>{formatPrice(f.fee / MICRO, 4)}</Cell>
-                  </tr>
-                ))}
-            </Rows>
-          ))}
-        {tab === "balances" && <Balances />}
+      <div className="thin-scrollbar min-h-0 flex-1 overflow-auto px-3 pb-2 text-sm">
+        {tab === "orders" ? (
+          <Orders />
+        ) : tab === "trades" ? (
+          <YourTrades />
+        ) : (
+          <Balances />
+        )}
       </div>
     </Panel>
+  )
+}
+
+function Orders() {
+  const session = useSession()
+  const { orders } = currentAccount()
+  if (orders.length === 0)
+    return (
+      <Empty>
+        No orders are waiting. A Limit order waits here until its price comes.
+      </Empty>
+    )
+  return (
+    <>
+      <Rows head={["Market", "Side", "Price", "Left", "Cancel"]}>
+        {orders.toReversed().map((o) => {
+          const market = knownMarket(o.symbol, session.market)
+          return (
+            <tr key={o.id} className="border-t border-border/70">
+              <MarketCell symbol={o.symbol} open={session.symbol} />
+              <SideCell side={o.side} />
+              <Cell>
+                {market ? formatPrice(showTicks(market, o.price)) : "—"}
+              </Cell>
+              <Cell>
+                {market
+                  ? `${showLots(market, o.left)} of ${showLots(market, o.size)}`
+                  : "—"}
+              </Cell>
+              <Cell>
+                <Button
+                  variant="outline"
+                  className={small}
+                  aria-label={`Cancel the ${o.side} order for ${baseOf(o.symbol)}`}
+                  onClick={() => session.cancel(o.id)}
+                >
+                  Cancel
+                </Button>
+              </Cell>
+            </tr>
+          )
+        })}
+      </Rows>
+      {orders.length > 1 && (
+        <Button
+          variant="outline"
+          className={`mt-2 ${small}`}
+          onClick={() =>
+            orders.map((o) => o.id).forEach((id) => session.cancel(id))
+          }
+        >
+          Cancel all {orders.length}
+        </Button>
+      )}
+      {orders.some((o) => o.symbol !== session.symbol) && (
+        <p className="py-2 text-xs text-muted-foreground">
+          An order trades only while its own market is open on your screen.
+        </p>
+      )}
+    </>
+  )
+}
+
+function YourTrades() {
+  const session = useSession()
+  const { fills } = currentAccount()
+  if (fills.length === 0)
+    return <Empty>You have not traded yet. Try a Market order for 100.</Empty>
+  return (
+    <Rows head={["Time", "Market", "Side", "Amount", "Price", "Worth", "Fee"]}>
+      {fills
+        .slice(-SHOWN)
+        .toReversed()
+        .map((f) => {
+          const market = knownMarket(f.symbol, session.market)
+          return (
+            <tr key={f.id} className="border-t border-border/70">
+              <Cell>{formatTime(f.at)}</Cell>
+              <MarketCell symbol={f.symbol} open={session.symbol} />
+              <SideCell side={f.side} />
+              <Cell>{market ? showLots(market, f.size) : "—"}</Cell>
+              <Cell>
+                {market ? formatPrice(showTicks(market, f.price)) : "—"}
+              </Cell>
+              <Cell>${dollars(f.value)}</Cell>
+              <Cell>${formatPrice(f.fee / MICRO, 2)}</Cell>
+            </tr>
+          )
+        })}
+    </Rows>
   )
 }
 
 function Balances() {
   const { market, real, symbol } = useSession()
   const account = currentAccount()
-  const waiting = (test: (o: (typeof account.orders)[number]) => boolean) =>
-    account.orders.reduce((n, o) => n + (test(o) ? o.held : 0), 0)
-  const heldCash = waiting((o) => o.side === "buy")
-  const coins =
-    (account.coins[symbol] ?? 0) +
-    waiting((o) => o.side === "sell" && o.symbol === symbol)
+  const held = holdings(account)
+  // A live market has no simulated price, so its coins are priced from the open book.
   const bid = real?.levels("bids", 1)[0]?.[0]
-  const value = market && bid ? Math.floor(worth(market, bid, coins)) : 0
-  const others = Object.entries(account.coins).filter(
-    ([s, lots]) =>
-      s !== symbol && (lots > 0 || account.orders.some((o) => o.symbol === s))
-  )
-  const rows: [string, string][] = [
-    ["Fake dollars, free", dollars(account.cash)],
-    ["Fake dollars, set aside for orders", dollars(heldCash)],
-  ]
-  if (market)
-    rows.push([
-      `Fake ${market.base}`,
-      `${showLots(market, coins)}, worth ${dollars(value)} at the best buy price`,
-    ])
-  const total = account.cash + heldCash + value
-  const change = total - account.deposited
+  const coins = account.coins[symbol] ?? 0
+  if (market && bid && coins && !held.some((h) => h.market.symbol === symbol))
+    held.push({
+      market,
+      lots: coins,
+      value: Math.floor(worth(market, bid, coins)),
+    })
+  const { waiting, total, change } = worthNow(account, held)
   return (
-    <div className="max-w-xl py-1">
-      <dl>
-        {rows.map(([name, text]) => (
-          <div
-            key={name}
-            className="flex justify-between gap-6 border-b border-border/70 py-2"
-          >
-            <dt className="text-muted-foreground">{name}</dt>
-            <dd className="text-right tabular-nums">{text}</dd>
-          </div>
+    <>
+      <Rows head={["What", "Amount", "Worth now", "Open"]}>
+        <tr className="border-t border-border/70">
+          <Cell>Dollars, free</Cell>
+          <Cell>{dollars(account.cash)}</Cell>
+          <Cell>${dollars(account.cash)}</Cell>
+          <Cell> </Cell>
+        </tr>
+        {waiting > 0 && (
+          <tr className="border-t border-border/70">
+            <Cell>Dollars, set aside for orders</Cell>
+            <Cell>{dollars(waiting)}</Cell>
+            <Cell>${dollars(waiting)}</Cell>
+            <Cell> </Cell>
+          </tr>
+        )}
+        {held.map(({ market: m, lots, value }) => (
+          <tr key={m.symbol} className="border-t border-border/70">
+            <Cell>{m.base}</Cell>
+            <Cell>{showLots(m, lots)}</Cell>
+            <Cell>${dollars(value)}</Cell>
+            <Cell>
+              {m.symbol === symbol ? (
+                <span className="text-muted-foreground">open now</span>
+              ) : (
+                <Link
+                  href={pathTo(`/trade/${m.symbol}`)}
+                  aria-label={`Trade ${m.base}`}
+                  className={buttonVariants({
+                    variant: "outline",
+                    className: small,
+                  })}
+                >
+                  Trade
+                </Link>
+              )}
+            </Cell>
+          </tr>
         ))}
-      </dl>
-      {others.length > 0 ? (
-        <p className="py-2 text-muted-foreground">
-          You also hold {others.map(([s]) => baseOf(s)).join(", ")}. Open those
-          markets to see what they are worth.
-        </p>
-      ) : (
-        <p className="flex justify-between gap-6 py-2 text-sm font-semibold">
-          <span>Everything, against what you put in</span>
-          <span
-            className={`tabular-nums ${change < 0 ? "text-down" : change > 0 ? "text-up" : ""}`}
-          >
-            {change < 0 ? "−" : "+"}
-            {dollars(Math.abs(change))}
-          </span>
-        </p>
-      )}
+      </Rows>
+      <p className="flex flex-wrap justify-between gap-x-6 border-t border-border py-2.5 font-semibold">
+        <span>
+          Worth ${dollars(total)}, against ${dollars(account.deposited)} put in
+        </span>
+        <span
+          className={`tabular-nums ${change < 0 ? "text-down" : change > 0 ? "text-up" : ""}`}
+        >
+          {change < 0 ? "−" : change > 0 ? "+" : ""}${dollars(Math.abs(change))}
+        </span>
+      </p>
       <StartAgain />
-    </div>
+    </>
   )
 }
 
 function StartAgain() {
   const [sure, setSure] = useState(false)
   return (
-    <button
-      type="button"
+    <Button
+      variant="outline"
+      className={small}
       onClick={() => {
         if (sure) startAgain()
         setSure(!sure)
       }}
       onBlur={() => setSure(false)}
-      className="mt-2 min-h-9 rounded-lg border border-border px-3 hover:bg-foreground/5 sm:hidden"
     >
-      {sure ? "Press again to clear everything" : "Start again"}
-    </button>
+      {sure ? "Press again to clear everything" : "Start again with $10,000"}
+    </Button>
   )
 }
 
-/** Sizes and prices of a market are only known while it is open. */
-const here = (
-  market: Market | null,
-  symbol: string,
-  show: (m: Market) => string,
-  other = "open it to see"
-) => (market?.symbol === symbol ? show(market) : other)
-
-const Empty = ({ children }: { children: string }) => (
-  <p className="py-8 text-center text-sm text-muted-foreground">{children}</p>
+const Empty = ({ children }: { children: ReactNode }) => (
+  <p className="mx-auto max-w-sm py-8 text-center text-muted-foreground">
+    {children}
+  </p>
 )
 
-const Rows = ({
-  head,
-  children,
-}: {
-  head: string[]
-  children: React.ReactNode
-}) => (
+const Rows = ({ head, children }: { head: string[]; children: ReactNode }) => (
   <table className="w-full">
     <thead>
-      <tr className="text-left text-muted-foreground">
-        {head.map((name, i) => (
+      <tr className="text-left text-xs text-muted-foreground">
+        {head.map((name) => (
           <th
-            key={i}
+            key={name}
             scope="col"
             className="py-2 pr-3 font-normal last:pr-0 last:text-right"
           >
-            {name || <span className="sr-only">Cancel</span>}
+            {name === "Cancel" || name === "Open" ? (
+              <span className="sr-only">{name}</span>
+            ) : (
+              name
+            )}
           </th>
         ))}
       </tr>
@@ -223,9 +262,25 @@ const Rows = ({
   </table>
 )
 
-const Cell = ({ children }: { children: React.ReactNode }) => (
+const Cell = ({ children }: { children: ReactNode }) => (
   <td className="py-1.5 pr-3 tabular-nums last:pr-0 last:text-right">
     {children}
+  </td>
+)
+
+/** A market that is not open is a link to it. */
+const MarketCell = ({ symbol, open }: { symbol: string; open: string }) => (
+  <td className="py-1.5 pr-3 font-semibold">
+    {symbol === open ? (
+      baseOf(symbol)
+    ) : (
+      <Link
+        href={pathTo(`/trade/${symbol}`)}
+        className="inline-flex min-h-8 items-center underline underline-offset-4 hover:text-muted-foreground"
+      >
+        {baseOf(symbol)}
+      </Link>
+    )}
   </td>
 )
 

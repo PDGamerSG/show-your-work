@@ -152,7 +152,7 @@ it("leads from the homepage to every chapter, and back", async () => {
   }
   goTo("result")
   expect(document.querySelector("header")?.id).toBe("result")
-  const brand = screen.getByRole("link", { name: "Show Your Work" })
+  const brand = screen.getByRole("link", { name: "TradeMaster" })
   goTo(brand.getAttribute("href")!.slice(1))
   expect(document.querySelector("header")?.id).toBe("home")
 })

@@ -9,7 +9,7 @@ export const PERIOD_NAMES: Record<Period, string> = {
 /** The day the one final test ran, from final_receipt.json. footer.test.tsx compares the two. */
 export const OPENED = "28 Dec 2026"
 
-const REPOSITORY = "https://github.com/PDGamerSG/show-your-work"
+const REPOSITORY = "https://github.com/PDGamerSG/trademaster"
 const FILES = REPOSITORY + "/blob/main"
 const logs = Object.keys(import.meta.glob("../../../docs/*_LOG.md"))
 

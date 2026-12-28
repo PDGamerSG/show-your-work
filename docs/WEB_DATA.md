@@ -344,6 +344,22 @@ Written by `uv run afterwards choosing`, after the final result. Dollars, before
 - **Ranges.** The block bootstrap from the factor tests, over days. 95%.
 - **Hat.** Every trade keeps its dates, side, dollars and halvings. Its currency is drawn from all nine. `as_good` counts the tries that made at least as much as ours, before charges.
 
+## `known_factors.json`
+Written by `uv run afterwards known_factors`, after the final result. How much of our result four plain currency baskets explain, and what is left. Returns are above cash.
+```json
+{"label": "Looked at after the final result. ...", "months": 120, "ours": 0.012139,
+ "explained": 0.116279, "left": 0.011706, "low": -0.003312, "high": 0.026724, "t": 1.5278,
+ "baskets": [{"name": "carry", "yearly": 0.021381, "weight": 0.0649, "t": 1.4947}],
+ "daily": {"explained": 0.066009, "left": 0.011853, "low": -0.003213, "high": 0.02692, "t": 1.5421},
+ "slower_momentum": {"explained": 0.063558, "left": 0.006743, "low": -0.006953, "high": 0.020439, "t": 0.965},
+ "holding": {"middle": 6.0, "average": 15.08, "traded_a_year": 13.18}}
+```
+- **Baskets.** `dollar` holds all nine currencies in equal parts. `carry`, `momentum` and `value` hold the best three against the worst three, by policy rate, by price change over 63 fixings, and by real exchange rate against its average of 1,260 fixings. They are chosen at the first fixing of each month and filled at the next. They pay no costs. `yearly` is what the basket made.
+- **Explained.** Our monthly returns are fitted with a constant and the four baskets. `explained` is R squared. `weight` is how much of each basket fits best.
+- **Left.** The constant, as a yearly return. `t` divides it by its Newey-West error, with 6 months of lags. `low` and `high` are 1.96 errors either side.
+- **Two other versions.** `daily` fits daily returns, with 10 days of lags. `slower_momentum` fits months again, with momentum over 252 fixings.
+- **Holding.** The middle and average number of fixings from fill to close. `traded_a_year` adds up every order, in and out, as a share of the balance that day, over years of 252 fixings.
+
 ## `worse_fills.json`
 Written by `uv run afterwards worse_fills`, after the final result. The whole period traded again, with every order filled `extra` hundredths of a percent worse.
 ```json

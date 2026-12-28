@@ -69,7 +69,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 | How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
 | Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
 | Did the risk rules save you? | [Crashes and limits](https://trademaster.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
-| Do the big loss limits work? | [Bigger bets](https://trademaster.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
+| Do the big loss limits work? | [Bigger bets](https://trademaster.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets, on the practice years, every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://trademaster.pallabdas.me/#money): price, interest and costs, for each factor |
 | Did it choose the right currencies? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
 | What if your prices were worse? | [Worse fills](https://trademaster.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
@@ -116,6 +116,7 @@ cd web && npm ci && npm run dev
 
 ## Read next
 
+- [Fifteen questions a judge may ask](docs/QUESTIONS.md), each with a short answer and its proof
 - [Making a small change](docs/CHANGING_IT.md), with the result to expect
 - [Design](docs/DESIGN.md): how it works and what we left out
 - [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test

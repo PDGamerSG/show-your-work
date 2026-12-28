@@ -118,6 +118,9 @@ export function sizeText(decision: DayDecision): string {
     : "of the balance"
 }
 
+/** A move too small to call a rise or a fall. */
+export const isFlat = (move: number) => Math.abs(move) < 0.0005
+
 /** What the price did, and whether that suited the decision. Never calls a decision good or bad. */
 export function outcome(decision: DayDecision): {
   headline: string
@@ -131,7 +134,7 @@ export function outcome(decision: DayDecision): {
       note: "This day is too close to the end of the data.",
     }
   }
-  const flat = Math.abs(move) < 0.0005
+  const flat = isFlat(move)
   const headline = flat
     ? `The ${name} hardly moved.`
     : `The ${name} ${move > 0 ? "rose" : "fell"}.`

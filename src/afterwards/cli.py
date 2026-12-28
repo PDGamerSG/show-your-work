@@ -10,7 +10,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from afterwards import LABEL, peeking, teams, tuning
+from afterwards import LABEL, peeking, receipt, teams, tuning, your_trade
 from afterwards.backing import backers
 from afterwards.calls import calls
 from afterwards.crashes import crashes
@@ -19,6 +19,7 @@ from afterwards.fire_drill import fire_drill
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.refused import refused
 from afterwards.same_money import same_money
 from afterwards.waiting import waiting
 from afterwards.whatif import try_changes
@@ -40,14 +41,17 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "late": late,
     "leaving_out": leaving_out,
     "same_money": same_money,
+    "refused": refused,
     "waiting": waiting,
 }
 
 # The same for a file that covers both periods. Its function reads the raw data itself.
 SHARED: dict[str, Callable[[dict], object]] = {
     "peeking": peeking.page,
+    "receipt": receipt.page,
     "teams": teams.page,
     "tuning": tuning.build,
+    "your_trade": your_trade.page,
 }
 
 

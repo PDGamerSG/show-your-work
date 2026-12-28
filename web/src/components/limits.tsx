@@ -1,5 +1,6 @@
 import { CrashDays } from "@/components/crashes"
 import { LateOrders } from "@/components/late"
+import { RefusedTrades } from "@/components/refused"
 import { Part, Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
 import { load } from "@/lib/data"
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils"
 export function Risk({ period }: { period: Period }) {
   const crashes = useData(`crashes/${period}`, () => load.crashes(period))
   const limits = useData(`limits/${period}`, () => load.limits(period))
+  const refused = useData(`refused/${period}`, () => load.refused(period))
   const late = useData(`late/${period}`, () => load.late(period))
   return (
     <Section
@@ -29,6 +31,11 @@ export function Risk({ period }: { period: Period }) {
       <Part title="How close did we come to each limit?" className="mt-8">
         <Await from={limits} what="the limits" height={520}>
           {({ rows }) => <LimitBars rows={rows} />}
+        </Await>
+      </Part>
+      <Part title="The trades we refused" className="mt-9">
+        <Await from={refused} what="the refused trades" height={760}>
+          {(data) => <RefusedTrades data={data} period={period} />}
         </Await>
       </Part>
       <Part title="What if every vote was late?" className="mt-9">

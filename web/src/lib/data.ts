@@ -27,6 +27,9 @@ import type {
   Peeking,
   Period,
   SameMoney,
+  Receipt,
+  Refused,
+  RefusedRun,
   Story,
   Summary,
   Teams,
@@ -34,6 +37,7 @@ import type {
   Trade,
   Waiting,
   Year,
+  YourTrade,
 } from "./types"
 
 /** What went wrong, in words a visitor can act on. */
@@ -217,6 +221,38 @@ const isLimit: Check = (v) => {
   )
 }
 
+const isRefusedRun: Check = (v) => {
+  if (!isObject(v)) return false
+  const r = v as RefusedRun
+  return (
+    Object.hasOwn(CURRENCY_NAMES, r.currency) &&
+    ["BUY", "SELL"].includes(r.side) &&
+    ["NO_ROOM", "COOLING_OFF"].includes(r.reason) &&
+    isDate(r.first) &&
+    isDate(r.last) &&
+    r.first <= r.last &&
+    Number.isInteger(r.days) &&
+    r.days > 0 &&
+    Number.isInteger(r.net_votes) &&
+    r.net_votes > 0 === (r.side === "BUY") &&
+    (r.next_20 === null || Number.isFinite(r.next_20))
+  )
+}
+
+/** Every refused order belongs to one run, so the days must add up to the counts. */
+const isRefused: Check = (v) => {
+  if (!labelled(v)) return false
+  const { ahead, no_room, cooling_off, cut_to_fit, runs } = v as Refused
+  if (ahead !== AHEAD || !listOf(isRefusedRun)(runs)) return false
+  const refused = (reason: RefusedRun["reason"]) =>
+    runs.reduce((n, run) => n + (run.reason === reason ? run.days : 0), 0)
+  return (
+    Number.isInteger(cut_to_fit) &&
+    refused("NO_ROOM") === no_room &&
+    refused("COOLING_OFF") === cooling_off
+  )
+}
+
 const isDelay: Check = (v) => {
   if (!isObject(v)) return false
   const s = v as Delay
@@ -277,7 +313,7 @@ const isSameMoney: Check = (v) =>
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|entries|fire_drill|late|leaving_out|limits|peeking|same_money|teams|tuning|waiting)\.json$/
+  /(backers|calls|crashes|entries|fire_drill|late|leaving_out|limits|peeking|receipt|refused|same_money|teams|tuning|waiting|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -300,9 +336,48 @@ const isPeeking: Check = (v) => {
   )
 }
 
+/** Every file needs a full fingerprint, or a match would mean nothing. */
+const isReceipt: Check = (v) => {
+  if (!labelled(v)) return false
+  const r = v as Receipt
+  return (
+    [r.run_url, r.started, r.finished, r.commit, r.system].every(
+      (text) => typeof text === "string"
+    ) &&
+    [r.bytes, r.zipped_under_mb].every(Number.isFinite) &&
+    listOf((name) => typeof name === "string")(r.not_served) &&
+    listOf(has("path", "sha256"))(r.files) &&
+    r.files.length > 0 &&
+    r.files.every((file) => /^[0-9a-f]{64}$/.test(file.sha256))
+  )
+}
+
 const isTeams: Check = (v) =>
   has("label", "votes_needed", "teams")(v) &&
   listOf(has("factors", "development", "final"))((v as Teams).teams)
+
+const isYourTrade: Check = (v) => {
+  if (!labelled(v)) return false
+  const t = v as YourTrade
+  return (
+    [
+      t.balance,
+      t.days,
+      t.planned_loss,
+      t.stress_loss,
+      t.position_cap,
+      t.stop_moves,
+    ].every((x) => Number.isFinite(x) && x > 0) &&
+    t.currencies?.length > 0 &&
+    t.currencies.every(
+      (c) =>
+        Object.hasOwn(CURRENCY_NAMES, c.code) &&
+        [c.jump, c.cost, c.moves?.calm, c.moves?.usual, c.moves?.rough].every(
+          (x) => Number.isFinite(x) && x > 0
+        )
+    )
+  )
+}
 
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
@@ -373,6 +448,8 @@ export const load = {
     ),
   tuning: () => once<Tuning>("tuning.json", isTuning),
   peeking: () => once<Peeking>("peeking.json", isPeeking),
+  yourTrade: () => once<YourTrade>("your_trade.json", isYourTrade),
+  receipt: () => once<Receipt>("receipt.json", isReceipt),
   teams: () => once<Teams>("teams.json", isTeams),
   summary: (p: Period) =>
     once<Summary>(
@@ -418,6 +495,7 @@ export const load = {
     once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
   sameMoney: (p: Period) =>
     once<SameMoney>(`${p}/same_money.json`, isSameMoney),
+  refused: (p: Period) => once<Refused>(`${p}/refused.json`, isRefused),
   late: (p: Period) =>
     once<Late>(
       `${p}/late.json`,

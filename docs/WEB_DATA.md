@@ -342,6 +342,21 @@ Written by `uv run afterwards same_money`, after the final result. Three choices
 - `exposure` is the average share of the balance invested. `our_average` holds less, because buys and sells cancel out over the years.
 - The averages are known only after the period ends. Nobody could have traded these choices.
 
+### `refused.json`
+
+Every order that a risk rule refused. Run `uv run afterwards refused` to write both periods.
+```json
+{"label": "Looked at after the final result. ...", "ahead": 20,
+ "no_room": 66, "cooling_off": 8, "cut_to_fit": 26,
+ "runs": [{"currency": "NZD", "side": "BUY", "reason": "COOLING_OFF",
+           "first": "2017-05-09", "last": "2017-05-12", "days": 4, "net_votes": 2, "next_20": 0.0402}]}
+```
+- `no_room`, `cooling_off` and `cut_to_fit` count orders, by the `gate` in the daily records. They match claim 3 in `reports/`. An order cut to fit was still placed, so it is in no run.
+- The same wish repeats while the votes ask for it. A run is one currency, side and reason, refused at every fixing from `first` to `last`. A gap of one fixing starts a new run.
+- `side` is the sign of the net votes. `days` counts fixings. `net_votes` and `next_20` are those of the first day.
+- `next_20` is the price move over the next `ahead` fixings, copied from the daily records. It is `null` near the end of the period. It leaves out costs and interest.
+- Runs are in date order. A refused order may have been placed later, once the rule allowed it.
+
 ## `teams.json` (shared by both periods, in `web/public/data/`)
 Written by `uv run afterwards teams`, after the final result. Every mix of the five factors, with the published rules, costs and account limits.
 ```json
@@ -368,3 +383,35 @@ Written by `uv run afterwards peeking`, after the final result. It takes about a
 - **Changed.** `decisions` and `balances` are counted up to and including the cut. A decision counts as changed if any part of it differs: votes, action, order or size. `later` counts decisions after the cut, and `later_changed` those with another action.
 - **Cheats.** `fixings` is how many fixings early the cheat reads its votes. `cheats_changed` holds its changed earlier decisions, in the order of `cheats`. `reach` is the most that can change, and `caught` counts the cuts where at least one did.
 - **Lines.** `prices` holds the real price of `currency` at each cut. `path` holds the made-up price at each later cut.
+
+## `your_trade.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards your_trade`, after the final result. It lets a visitor try the size and exit rules on prices they make up. Nothing in it is a result.
+```json
+{"label": "Looked at after the final result. ...", "balance": 1000000.0, "days": 20,
+ "planned_loss": 0.005, "stress_loss": 0.02, "position_cap": 0.3, "stop_moves": 5.0,
+ "currencies": [{"code": "EUR", "jump": 0.08, "cost": 0.0002,
+                 "moves": {"calm": 0.003589, "usual": 0.005246, "rough": 0.007414}}],
+ "checks": [{"currency": "EUR", "side": 1, "move": 0.011495, "path": [0.039111], "turn": null,
+             "size": 0.086994, "closed": 20, "reason": "end of test",
+             "planned_loss": 5195.55, "costs": 36.15, "net": -99.22}]}
+```
+- **Rules.** `planned_loss`, `stress_loss`, `position_cap`, `stop_moves`, `jump` and `cost` are `[sizing]` and `[costs]` in `rules.toml`. `cost` is a share of the order's value.
+- **Moves.** The engine's normal daily move for each currency on every traded day from 2005 to 2026: the 10th, 50th and 90th percentile.
+- **Checks.** The page works the rules out in the browser. These 54 trades come from the real engine on made-up prices, and the page's tests must get the same answers. `path` is the price change since the decision on each later day. `turn` is the first day the votes no longer agree. Interest is set to cancel the financing charge, and the account limits are off.
+
+## `receipt.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards receipt`, after the final result. It copies the one run in `final_receipt.json`, so that a browser can check the files the page serves. The command stops with an error if the receipt holds more than one run.
+```json
+{"label": "Looked at after the final result. ...",
+ "run_url": "https://github.com/PDGamerSG/show-your-work/actions/runs/52159333703",
+ "started": "2026-12-27T19:24:47.707615+00:00", "finished": "2026-12-27T19:26:50.870365+00:00",
+ "commit": "b6b0b7de5b4787a50b4ce8d9b977fb7de888f767", "system": "Linux",
+ "bytes": 13874402, "zipped_under_mb": 1,
+ "files": [{"path": "final/summary.json", "sha256": "fa67b34ca382e3c82079e3fb998d6981eed86163ca52de17facaf0d253d221ea"}],
+ "not_served": ["reports/final.md"]}
+```
+- **Files.** `path` is relative to `web/public/data/`. `sha256` is the fingerprint in the receipt. It is copied, never worked out again from the file.
+- **Not served** lists the files in the receipt that are not on the page. Their paths start at the top of the repository.
+- **Commit** is the one the rules and the code were frozen at.
+- **Sizes** cover the listed files together. `zipped_under_mb` is the zipped size, rounded up to a whole megabyte.
+- **What it cannot prove.** We host both the files and this receipt. The log at `run_url` is GitHub's copy of the same fingerprints. A match does not show when the test ran, or that nobody saw the data earlier.

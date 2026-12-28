@@ -23,6 +23,7 @@ import { Tour } from "@/components/tour"
 import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Waiting } from "@/components/waiting"
+import { YourOwnTrade } from "@/components/your-trade"
 import { useChapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
 import { useDayLink } from "@/lib/use-day-link"
@@ -95,6 +96,7 @@ function Book({ index }: { index: Index }) {
           onFollow={setFollowed}
         />
         <OneTrade period={period} followed={followed} onFollow={setFollowed} />
+        <YourOwnTrade period={period} />
         <Calls period={period} />
       </>
     ),

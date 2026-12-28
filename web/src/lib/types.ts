@@ -487,6 +487,27 @@ export interface Limits {
   rows: Limit[]
 }
 
+/** One wish: the same currency, side and reason, refused at every fixing from first to last. */
+export interface RefusedRun {
+  currency: string
+  side: "BUY" | "SELL"
+  reason: "NO_ROOM" | "COOLING_OFF"
+  first: string
+  last: string
+  days: number
+  net_votes: number
+  next_20: Num
+}
+
+export interface Refused {
+  label: string
+  ahead: number
+  no_room: number
+  cooling_off: number
+  cut_to_fit: number
+  runs: RefusedRun[]
+}
+
 export interface Delay {
   first: number
   last: number
@@ -598,4 +619,69 @@ export interface SameMoneyRow {
 export interface SameMoney {
   label: string
   rows: SameMoneyRow[]
+}
+
+export type Mood = "calm" | "usual" | "rough"
+
+export interface YourCurrency {
+  code: string
+  /** The sudden jump each position is sized to survive. 0.08 is 8%. */
+  jump: number
+  /** The charge on one order, as a share of its value. */
+  cost: number
+  /** The normal daily move on calm, usual and rough days. */
+  moves: Record<Mood, number>
+}
+
+/** The rules a visitor can try on made-up prices, and trades from the real engine to check them. */
+export interface YourTrade {
+  label: string
+  balance: number
+  /** Trading days after the decision. */
+  days: number
+  planned_loss: number
+  stress_loss: number
+  position_cap: number
+  /** The stop line, in normal daily moves. */
+  stop_moves: number
+  currencies: YourCurrency[]
+  checks: {
+    currency: string
+    side: 1 | -1
+    move: number
+    path: number[]
+    turn: number | null
+    size: number
+    closed: number
+    reason: string
+    planned_loss: number
+    costs: number
+    net: number
+  }[]
+}
+
+/** One file that the final test wrote, and the fingerprint it had then. */
+export interface ReceiptFile {
+  /** Relative to `web/public/data/`. */
+  path: string
+  sha256: string
+}
+
+/** The receipt of the final test, copied from final_receipt.json. */
+export interface Receipt {
+  label: string
+  /** The run on GitHub, whose log prints the same fingerprints. */
+  run_url: string
+  started: string
+  finished: string
+  /** The commit that the rules and the code were frozen at. */
+  commit: string
+  system: string
+  /** The size of all the files together. */
+  bytes: number
+  /** The same when zipped, as the next whole megabyte. */
+  zipped_under_mb: number
+  files: ReceiptFile[]
+  /** Files in the receipt that the page does not serve. */
+  not_served: string[]
 }

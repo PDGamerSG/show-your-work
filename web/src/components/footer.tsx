@@ -11,6 +11,7 @@ export const OPENED = "28 Dec 2026"
 
 export const REPOSITORY = "https://github.com/PDGamerSG/trademaster"
 const FILES = REPOSITORY + "/blob/main"
+export const AI_LOG = `${FILES}/docs/AI_LOG.md`
 export const REPORT = `${FILES}/reports/final.md`
 export const SUMMARY = `${FILES}/submission/one-page.pdf`
 const logs = Object.keys(import.meta.glob("../../../docs/*_LOG.md"))

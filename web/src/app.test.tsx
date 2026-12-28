@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs"
 import { cleanup, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import App from "./App"
@@ -30,6 +31,19 @@ it("says what this is, and leads to the dashboard and the tour", async () => {
     ["Open the dashboard", "dashboard/"],
     ["Take the one-minute tour", "dashboard/#tour"],
   ])
+})
+
+it("links to files that exist in the repository", async () => {
+  render(<App />)
+  await screen.findByText(/factors vote to BUY/)
+  const files = within(
+    screen.getByRole("navigation", { name: "Project files" })
+  )
+  expect(files.getByRole("link", { name: "AI log" })).toBeTruthy()
+  for (const link of files.getAllByRole("link")) {
+    const path = link.getAttribute("href")!.split("/blob/main/")[1]
+    if (path) expect(existsSync("../" + path), path).toBe(true)
+  }
 })
 
 it("sends an old link to a section on to the dashboard", () => {

@@ -1,6 +1,6 @@
 import { MotionConfig } from "motion/react"
 import { Logo } from "@/components/contents"
-import { REPORT, REPOSITORY, SUMMARY } from "@/components/footer"
+import { AI_LOG, REPORT, REPOSITORY, SUMMARY } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
 import { SampleNote } from "@/components/sample-note"
 import { Failed, Nothing } from "@/components/states"
@@ -65,6 +65,7 @@ export default function App() {
               className="flex flex-wrap gap-x-5 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center"
             >
               <a href={REPOSITORY}>Code</a>
+              <a href={AI_LOG}>AI log</a>
               <a href={REPORT}>Final report</a>
               <a href={SUMMARY}>One-page summary</a>
               <a href="dashboard/#sources">Data sources</a>

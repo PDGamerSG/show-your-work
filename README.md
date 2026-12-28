@@ -65,6 +65,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Why didn't you tune it until it made money? | [How to make the past look good](https://trademaster.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
 | Did it see the future? | [Try to catch it peeking](https://trademaster.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
 | Do you need all five factors? | [Pick your team](https://trademaster.pallabdas.me/#team)*: lock a team in, then open the final test |
+| Is it only known currency factors? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: four plain baskets explain 12% of our monthly ups and downs. What is left could still be luck |
 | Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
 | How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
 | Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
@@ -122,7 +123,7 @@ cd web && npm ci && npm run dev
 - [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
 - [The experiment register](docs/EXPERIMENTS.md): every test in the Lab, failures included
 - [Before any real money](docs/BEFORE_REAL_MONEY.md), and [how to read the results](docs/HOW_TO_READ_RESULTS.md)
-- [The practice exchange](docs/EXCHANGE.md): trade nine currencies at dummy prices with fake money, or watch live prices. A side room, not part of the test
+- [The practice exchange](docs/EXCHANGE.md): trade nine currencies at simulated prices with fake money, look up any real price our test used, or watch live prices. A side room, not part of the test
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)
 - [Data and sources](data/README.md)

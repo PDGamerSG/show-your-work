@@ -22,5 +22,5 @@ What Problem 1 asks for, and where to find it. Page links open the right section
 | Working code with setup | `uv sync`, then no internet needed | [README](../README.md#quick-start) | |
 | Backtest report | Profit by period, win rate, largest fall and results against the target | [Final test](../reports/final.md), [practice](../reports/development.md) | [Results](https://trademaster.pallabdas.me/#results) |
 | One page with design, limits, what was left out, AI log | | [One-page summary](../submission/one-page.pdf), [AI log](AI_LOG.md) | |
-| A short demo | A one-minute tour of seven stops, and a dashboard to try everything | [web/src/dashboard](../web/src/dashboard) | [Dashboard](https://trademaster.pallabdas.me/dashboard/) |
+| A short demo | A [video of 2:25](https://youtu.be/0PdsGRZP7GA), a one-minute tour of seven stops, and a dashboard to try everything | [web/src/dashboard](../web/src/dashboard) | [Dashboard](https://trademaster.pallabdas.me/dashboard/) |
 | Finalists explain the code and make a small change | Fifteen likely questions with short answers, and changes with the result to expect | [QUESTIONS.md](QUESTIONS.md), [CHANGING_IT.md](CHANGING_IT.md) | |

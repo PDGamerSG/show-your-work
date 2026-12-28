@@ -4,6 +4,8 @@
 
 Live link: [trademaster.pallabdas.me](https://trademaster.pallabdas.me/)
 
+Demo video, 2:25: [youtu.be/0PdsGRZP7GA](https://youtu.be/0PdsGRZP7GA)
+
 <p align="center">
   <img src="docs/images/first-screen.png" width="760"
        alt="The TradeMaster homepage: 'It made 12.4%. Luck could explain it.' over five real factor curves in green and 25 fakes in blue">

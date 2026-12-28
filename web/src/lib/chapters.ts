@@ -28,6 +28,7 @@ export const CHAPTERS: Chapter[] = [
     sections: [
       ["results", "Both tests"],
       ["tuning", "Tuning"],
+      ["leaving-out", "Leaving one out"],
       ["money", "Money"],
     ],
   },
@@ -39,6 +40,7 @@ export const CHAPTERS: Chapter[] = [
       ["dollar", "One bet or many"],
       ["risk", "Crashes and limits"],
       ["drills", "Drills"],
+      ["waiting", "The wait"],
     ],
   },
   {

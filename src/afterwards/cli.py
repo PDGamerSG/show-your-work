@@ -15,7 +15,9 @@ from afterwards.backing import backers
 from afterwards.calls import calls
 from afterwards.crashes import crashes
 from afterwards.late import late
+from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.waiting import waiting
 from afterwards.whatif import try_changes
 from showwork.export import WEB_DATA, write_json
 from showwork.freeze import check
@@ -31,6 +33,8 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "crashes": crashes,
     "limits": limits,
     "late": late,
+    "leaving_out": leaving_out,
+    "waiting": waiting,
 }
 
 # The same for a file that covers both periods. Its function reads the raw data itself.

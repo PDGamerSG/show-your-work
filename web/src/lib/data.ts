@@ -18,6 +18,7 @@ import type {
   Late,
   Limit,
   Limits,
+  LeavingOut,
   Lineup,
   Money,
   Month,
@@ -28,6 +29,7 @@ import type {
   Teams,
   Tuning,
   Trade,
+  Waiting,
   Year,
 } from "./types"
 
@@ -82,6 +84,27 @@ const isTuning: Check = (v) => {
     )
   )
 }
+
+const isLeavingOut: Check = (v) => {
+  if (!has("label", "whole", "currencies", "years", "trades")(v)) return false
+  const { whole, currencies, years, trades } = v as LeavingOut
+  const isRange = has("yearly", "low", "high")
+  return (
+    has("total_return", "trades")(whole) &&
+    isRange(whole) &&
+    listOf(has("currency", "total_return", "trades"))(currencies) &&
+    listOf(has("year"))(years) &&
+    listOf(isRange)(years) &&
+    has("count", "net", "make_up_profit", "without_both")(trades)
+  )
+}
+
+const isWaiting: Check = (v) =>
+  has("label", "end", "end_balance", "start_days", "never", "middle_days")(v) &&
+  has("days_below_high", "longest_below_high")(v) &&
+  listOf(has("date", "balance", "ahead", "days", "deepest", "deepest_date"))(
+    (v as Waiting).starts
+  )
 
 const isCallDay: Check = (value) => {
   if (!isObject(value)) return false
@@ -364,6 +387,9 @@ export const load = {
           (v as Backers).rows
         )
     ),
+  leavingOut: (p: Period) =>
+    once<LeavingOut>(`${p}/leaving_out.json`, isLeavingOut),
+  waiting: (p: Period) => once<Waiting>(`${p}/waiting.json`, isWaiting),
   calls: (p: Period) => once<CallPool>(`${p}/calls.json`, isCallPool),
   trades: (p: Period) => once<Trade[]>(`${p}/trades.json`, listOf(isTrade)),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),

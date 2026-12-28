@@ -73,6 +73,9 @@ it("always says where our settings came and that the years are used up", async (
   expect(screen.getByText("13th")).toBeTruthy()
   expect(container.textContent).toContain("does not prove skill")
   expect(container.textContent).toContain("453 of the 729 mixes lost money")
+  expect(container.textContent).toContain(
+    "The middle one of the 729 mixes lost 4.2% in practice and lost 1.4% in the final test"
+  )
   expect(container.textContent).toContain("never be used to choose settings")
   expect(container.textContent).toContain("Looked at after the final result")
 })

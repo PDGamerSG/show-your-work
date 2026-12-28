@@ -547,3 +547,29 @@ export interface Peeking {
   honest: { development: number; final: number }
   cheats: Cheat[]
 }
+
+/** One file that the final test wrote, and the fingerprint it had then. */
+export interface ReceiptFile {
+  /** Relative to `web/public/data/`. */
+  path: string
+  sha256: string
+}
+
+/** The receipt of the final test, copied from final_receipt.json. */
+export interface Receipt {
+  label: string
+  /** The run on GitHub, whose log prints the same fingerprints. */
+  run_url: string
+  started: string
+  finished: string
+  /** The commit that the rules and the code were frozen at. */
+  commit: string
+  system: string
+  /** The size of all the files together. */
+  bytes: number
+  /** The same when zipped, as the next whole megabyte. */
+  zipped_under_mb: number
+  files: ReceiptFile[]
+  /** Files in the receipt that the page does not serve. */
+  not_served: string[]
+}

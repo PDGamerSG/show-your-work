@@ -10,7 +10,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from afterwards import LABEL, peeking, teams, tuning
+from afterwards import LABEL, peeking, receipt, teams, tuning
 from afterwards.backing import backers
 from afterwards.calls import calls
 from afterwards.crashes import crashes
@@ -40,6 +40,7 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
 # The same for a file that covers both periods. Its function reads the raw data itself.
 SHARED: dict[str, Callable[[dict], object]] = {
     "peeking": peeking.page,
+    "receipt": receipt.page,
     "teams": teams.page,
     "tuning": tuning.build,
 }

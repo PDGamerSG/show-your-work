@@ -331,3 +331,20 @@ Written by `uv run afterwards peeking`, after the final result. It takes about a
 - **Changed.** `decisions` and `balances` are counted up to and including the cut. A decision counts as changed if any part of it differs: votes, action, order or size. `later` counts decisions after the cut, and `later_changed` those with another action.
 - **Cheats.** `fixings` is how many fixings early the cheat reads its votes. `cheats_changed` holds its changed earlier decisions, in the order of `cheats`. `reach` is the most that can change, and `caught` counts the cuts where at least one did.
 - **Lines.** `prices` holds the real price of `currency` at each cut. `path` holds the made-up price at each later cut.
+
+## `receipt.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards receipt`, after the final result. It copies the one run in `final_receipt.json`, so that a browser can check the files the page serves. The command stops with an error if the receipt holds more than one run.
+```json
+{"label": "Looked at after the final result. ...",
+ "run_url": "https://github.com/PDGamerSG/show-your-work/actions/runs/52159333703",
+ "started": "2026-12-27T19:24:47.707615+00:00", "finished": "2026-12-27T19:26:50.870365+00:00",
+ "commit": "b6b0b7de5b4787a50b4ce8d9b977fb7de888f767", "system": "Linux",
+ "bytes": 13874402, "zipped_under_mb": 1,
+ "files": [{"path": "final/summary.json", "sha256": "fa67b34ca382e3c82079e3fb998d6981eed86163ca52de17facaf0d253d221ea"}],
+ "not_served": ["reports/final.md"]}
+```
+- **Files.** `path` is relative to `web/public/data/`. `sha256` is the fingerprint in the receipt. It is copied, never worked out again from the file.
+- **Not served** lists the files in the receipt that are not on the page. Their paths start at the top of the repository.
+- **Commit** is the one the rules and the code were frozen at.
+- **Sizes** cover the listed files together. `zipped_under_mb` is the zipped size, rounded up to a whole megabyte.
+- **What it cannot prove.** We host both the files and this receipt. The log at `run_url` is GitHub's copy of the same fingerprints. A match does not show when the test ran, or that nobody saw the data earlier.

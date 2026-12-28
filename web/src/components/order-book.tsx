@@ -46,7 +46,7 @@ import type { Period } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const GUIDE =
-  "https://github.com/PDGamerSG/show-your-work/blob/main/docs/ORDER_BOOK.md"
+  "https://github.com/PDGamerSG/trademaster/blob/main/docs/ORDER_BOOK.md"
 const LARGEST = 1000
 
 export function OrderBook({ period }: { period: Period }) {

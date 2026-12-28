@@ -1,13 +1,18 @@
-"""The command `afterwards`: writes the page's files that were added after the final test."""
+"""The command `afterwards`: writes the page's files that were added after the final test.
+
+`afterwards try decision.enter_votes=3` is different: it writes nothing and prints a comparison.
+"""
 
 from __future__ import annotations
 
 import argparse
 import sys
 from collections.abc import Callable
+from pathlib import Path
 
-from afterwards import LABEL
+from afterwards import LABEL, tuning
 from afterwards.backing import backers
+from afterwards.whatif import try_changes
 from showwork.export import WEB_DATA, write_json
 from showwork.freeze import check
 from showwork.rules import ROOT, load_rules
@@ -20,26 +25,44 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "backers": backers,
 }
 
+# The same for a file that covers both periods. Its function reads the raw data itself.
+SHARED: dict[str, Callable[[dict], object]] = {"tuning": tuning.build}
+
+
+def save(path: Path, content: dict) -> None:
+    write_json(path, {"label": LABEL, **content})
+    print(f"Wrote {path.relative_to(ROOT)}")
+
 
 def write(names: list[str], periods: tuple[str, ...] = PERIODS) -> None:
     check(ROOT)  # stop if a rule, a data file or the engine has changed since the freeze
     rules = load_rules()
-    for period in periods:
+    for name in names:
+        if name in SHARED:
+            save(WEB_DATA / f"{name}.json", SHARED[name](rules))
+    per_period = [name for name in names if name in FILES]
+    for period in periods if per_period else ():
         replay = replay_period(rules, period)
-        for name in names:
-            path = WEB_DATA / period / f"{name}.json"
-            write_json(path, {"label": LABEL, **FILES[name](replay, rules)})
-            print(f"Wrote {path.relative_to(ROOT)}")
+        for name in per_period:
+            save(WEB_DATA / period / f"{name}.json", FILES[name](replay, rules))
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="afterwards", description=__doc__)
-    parser.add_argument("names", nargs="*", metavar="name", help=", ".join(FILES) or "none yet")
-    names = parser.parse_args().names or list(FILES)
-    unknown = sorted(set(names) - set(FILES))
+    known = [*SHARED, *FILES]
+    parser = argparse.ArgumentParser(
+        prog="afterwards",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("names", nargs="*", metavar="name", help=", ".join(known))
+    names = parser.parse_args().names or known
     try:
+        if names[0] == "try":
+            print(try_changes(names[1:]))
+            return
+        unknown = sorted(set(names) - set(known))
         if unknown:
-            raise LookupError(f"no such file: {', '.join(unknown)}. Choose from {', '.join(FILES)}")
+            raise LookupError(f"no such file: {', '.join(unknown)}. Choose from {', '.join(known)}")
         write(names)
     except (OSError, ValueError, LookupError, RuntimeError) as error:
         sys.exit(f"Stopped: {error}")

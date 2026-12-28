@@ -350,8 +350,8 @@ function Faults({ d }: { d: DeskFile }) {
   return (
     <>
       <p className="max-w-[42rem]">
-        We put each fault into {count(d.faults[0].planted)} real orders, drawn
-        at random. {missedSentences(d).join(" ")}
+        We put each fault into every real order that it fits.{" "}
+        {missedSentences(d).join(" ")}
       </p>
       <Table className="mt-5 max-w-3xl table-fixed">
         <caption className="sr-only">

@@ -187,8 +187,8 @@ function NextYear({ d }: { d: ReadyFacts }) {
       </p>
       <h4 className="mt-6">How long would a record have to be?</h4>
       <p className="mt-2 max-w-[42rem]">
-        {recordSentence(d)} So a new year can show a fault. It cannot show an
-        edge.
+        {recordSentence(d)} So a new year cannot show an edge. A bad one is a
+        reason to look for a fault, and a normal one does not rule a fault out.
       </p>
     </div>
   )

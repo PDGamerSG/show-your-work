@@ -56,7 +56,7 @@ We fixed these readings on 28 December 2026, before any next year.
 
 | A calendar year that ends | What it means |
 |---|---|
-| below -5.4% | Worse than every tested year. The backtest misled us. Stop, and look for a fault. |
+| below -5.4% | Worse than every tested year. Stop, and look for a fault. It can also be chance. |
 | from -5.4% to -1.6% | A poor year, but the tests had years like it. Check that every order matches the record. |
 | from -1.6% to +1.5% | An ordinary year. Years like this made money and lost money in the tests. |
 | from +1.5% to +5.0% | A good year, but the tests had years like it. It is no reason to trade larger. |
@@ -66,7 +66,7 @@ We fixed these readings on 28 December 2026, before any next year.
 
 A year outside the band can also be chance. If nothing changed, the next year still has about 1 chance in 23 of being the lowest one.
 
-**How long would a record have to be?** Take a good system, with a Sharpe ratio of 0.5 chosen in advance. It needs about 31 years to have an 80% chance of passing a test for luck. After one year the chance is about 7%. We do not work this out from our own result, because that would only repeat the result. So twelve new months can show a fault. They cannot show an edge.
+**How long would a record have to be?** Take a good system, with a Sharpe ratio of 0.5 chosen in advance. It needs about 31 years to have an 80% chance of passing a test for luck. After one year the chance is about 7%. We do not work this out from our own result, because that would only repeat the result. So twelve new months cannot show an edge. A bad year is a reason to look for a fault, and a normal one does not rule a fault out.
 
 ## When a practice run must stop
 

@@ -185,7 +185,7 @@ const cameIn = (place: number, of: number) =>
 
 /** The finding, said first. */
 export function textbookTitle({ outcome: o }: Textbook): string {
-  return `The best of ${count(o.tries)} textbook rules in practice came ${cameIn(o.its_place, o.tries)} in the final test`
+  return `The best of ${count(o.tries)} rules in practice came ${cameIn(o.its_place, o.tries)} in the final test`
 }
 
 export function ruleSentences(t: Textbook, rule: number): string[] {

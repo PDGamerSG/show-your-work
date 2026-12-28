@@ -73,7 +73,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Would a textbook rule do better? | [Textbook rules](https://showyourwork.pallabdas.me/#textbook)*: the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
 | Is there a better time to sell? | [When to sell](https://showyourwork.pallabdas.me/#selling)*: 13 other ways, none clearly better or worse than ours |
 | Do currencies have good months? | [Seasons and rate news](https://showyourwork.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
-| What stops a bad order? | [The order desk](https://showyourwork.pallabdas.me/#desk)*: put a fault in a real order and send it. 10 of 14 kinds were stopped every time |
+| What stops a bad order? | [The order desk](https://showyourwork.pallabdas.me/#desk)*: put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
 | Could news trade by itself? | [The news desk](https://showyourwork.pallabdas.me/#news)*: made-up cards. News can make a position smaller, and never bigger |
 | Is it ready for real money? | [Before real money](https://showyourwork.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
 

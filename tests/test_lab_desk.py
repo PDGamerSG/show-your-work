@@ -160,8 +160,11 @@ def test_the_faults_that_get_past_are_shown(saved):
     faults = {f["id"]: f for f in saved["faults"]}
     assert list(faults) == [f.id for f in FAULTS]
     for f in faults.values():
-        assert f["stopped"] + f["missed"] == f["planted"] == 200
+        assert f["stopped"] + f["missed"] == f["planted"] > 900
         assert sum(row["count"] for row in f["by"]) == f["stopped"]
+        # A fault that is built to break a check can never get through, and the page says so.
+        assert not (f["made_for_a_check"] and f["missed"])
+    assert faults["tenfold"]["missed"] > 0  # ten times a very small order is still under the cap
     assert faults["wrong_open"]["stopped"] == 0
     assert faults["half_again"]["missed"] > 0
 

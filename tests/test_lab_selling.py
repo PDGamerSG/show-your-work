@@ -159,7 +159,7 @@ def test_the_saved_file_equals_the_code(bench):
         sold = [sell(bench, way, period) for way in quick]
         for way, one in zip(quick, sold, strict=True):
             row = saved[way.kind, way.size]
-            assert one_way(way, one) == {k: v for k, v in row.items() if k != "against_own"}
+            assert one_way(way, one, RULES) == {k: v for k, v in row.items() if k != "against_own"}
         days = entry_days(bench, period)
         for found, row in zip(days, SAVED["periods"][period]["entry_days"], strict=True):
             same = found.keys() & row.keys()
@@ -177,7 +177,7 @@ def test_the_range_against_our_own_exit_is_saved_as_computed(bench):
 def test_costs_explain_the_whole_gap_between_before_and_after(bench):
     for period in PERIODS:
         for way in SAVED["periods"][period]["ways"]:
-            after = way["before_costs"] - way["costs_share"]
+            after = way["before_costs"] - way["costs_share"] - way["holding_share"]
             assert after == pytest.approx(way["total_return"], abs=3e-5)
     record = read_record(sell(bench, OWN, "final").result)
     assert record.opened.shape[1] == len(CURRENCIES)

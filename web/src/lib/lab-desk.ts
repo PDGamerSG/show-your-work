@@ -65,6 +65,8 @@ export interface Fault {
   id: string
   name: string
   what: string
+  /** Built to break one check, so the desk cannot miss it. */
+  made_for_a_check: boolean
   planted: number
   stopped: number
   missed: number
@@ -312,7 +314,17 @@ const isOrder: Check = (v) => {
 }
 
 const isFault: Check = (v) => {
-  if (!has("id", "name", "what", "by", "next_fixing", "got_out")(v))
+  if (
+    !has(
+      "id",
+      "name",
+      "what",
+      "made_for_a_check",
+      "by",
+      "next_fixing",
+      "got_out"
+    )(v)
+  )
     return false
   const f = v as Fault
   return (
@@ -435,15 +447,21 @@ export function stoppedBy(d: DeskFile, fault: Fault): string {
 
 export function missedSentences(d: DeskFile): string[] {
   const missed = d.faults.filter((f) => f.missed > 0)
-  if (missed.length === 0) return ["No planted fault got past the desk."]
+  const made = d.faults.filter((f) => f.made_for_a_check).length
+  const easy = `${count(made)} of these faults are built to break one check, so the desk cannot miss them. They show that the check works, and not that the desk is safe.`
+  if (missed.length === 0) return ["No planted fault got past the desk.", easy]
   const list = missed.map(
     (f) => `${lower(f.name)} (${count(f.missed)} of ${count(f.planted)})`
   )
   return [
     `These got past the desk: ${inWords(list)}.`,
+    easy,
     "The desk sees only the order and the account. It does not know which side or size we wanted, so a wrong order with normal numbers looks right. A second look at the decision itself could find those.",
     ...(missed.some((f) => f.id === "upside_down")
       ? ["A price near one dollar looks almost the same upside down."]
+      : []),
+    ...(missed.some((f) => f.id === "tenfold")
+      ? ["Ten times a very small order is still under the cap."]
       : []),
   ]
 }

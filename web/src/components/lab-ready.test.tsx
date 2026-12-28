@@ -64,7 +64,7 @@ it("reads a made-up year aloud as the slider moves", async () => {
 
   fireEvent.change(slider, { target: { value: "-70" } })
   expect(status.textContent).toMatch(
-    /Worse than every tested year.*All 22 tested years did better.*misled us/
+    /Worse than every tested year.*All 22 tested years did better.*chance/
   )
   expect(slider.getAttribute("aria-valuetext")).toContain("−7.0%")
 

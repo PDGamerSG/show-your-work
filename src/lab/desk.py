@@ -30,7 +30,6 @@ from showwork.study import Replay, replay_period
 from showwork.types import CURRENCIES, Order
 
 SAME = 0.01  # units. Both books are kept to two digits.
-PLANTED = 200  # real orders that each fault is planted in
 STALE_DAYS = 5  # a stale order goes out one to five fixings late
 BAD_DAY = 0.02  # the loss planted before "an order after a bad day"
 
@@ -418,7 +417,15 @@ class Fault:
     priced: bool = False
     again: bool = False  # the right order also went out
 
+    @property
+    def made_for_a_check(self) -> bool:
+        """Built to break one check, so the desk cannot miss it. It shows that the check works."""
+        return self.id in MADE_FOR_A_CHECK
 
+
+MADE_FOR_A_CHECK = frozenset(
+    ("twice", "decimal", "no_price", "wrong_close", "stale", "account", "loop", "switch", "bad_day")
+)
 BOTH = ("open", "close")
 # This list was written before any of it was run.
 FAULTS = (
@@ -471,10 +478,9 @@ def extra_result(fault: Fault, real: Real, wrong: Ticket) -> float:
     return (traded - wanted) * real.next_move - fees
 
 
-def _draw(pool: list[Real], kinds: tuple[str, ...], rng: np.random.Generator) -> list[Real]:
-    fitting = [real for real in pool if real.ticket.kind in kinds]
-    picked = rng.choice(len(fitting), size=min(PLANTED, len(fitting)), replace=False)
-    return [fitting[i] for i in sorted(picked)]
+def _fitting(pool: list[Real], kinds: tuple[str, ...]) -> list[Real]:
+    """Every real order that the fault fits. A sample of 200 once hid the nine that got through."""
+    return [real for real in pool if real.ticket.kind in kinds]
 
 
 def try_fault(
@@ -482,7 +488,7 @@ def try_fault(
 ) -> dict:
     """Plant one fault in many real orders and count what the desk did."""
     by, results, missed, got_out = Counter(), [], 0, []
-    drawn = _draw(pool, fault.kinds, rng)
+    drawn = _fitting(pool, fault.kinds)
     for real in drawn:
         ticket, desk = plant(fault, real, dates[real.period], limits, rng)
         answer = ask(ticket, desk, limits)
@@ -499,6 +505,7 @@ def try_fault(
         "id": fault.id,
         "name": fault.name,
         "what": fault.what,
+        "made_for_a_check": fault.made_for_a_check,
         "planted": len(drawn),
         "stopped": len(drawn) - missed,
         "missed": missed,
@@ -525,7 +532,7 @@ def exits(pool: list[Real], limits: Limits, rng: np.random.Generator) -> list[di
         if fault.id not in ("switch", "bad_day", "account"):
             continue
         answers = [
-            ask(*fault.plant(real, limits, rng), limits) for real in _draw(pool, ("close",), rng)
+            ask(*fault.plant(real, limits, rng), limits) for real in _fitting(pool, ("close",))
         ]
         sent = sum(a.stopped_by is None for a in answers)
         rows.append({"id": fault.id, "planted": len(answers), "sent": sent})

@@ -464,10 +464,11 @@ function News({ n }: { n: RateNews }) {
 
       <h4 className="mt-8 font-bold">Should our system wait after the news?</h4>
       <p className="mt-2 max-w-[42rem]">
-        We traded our own votes again in two ways. The first opens no new
+        We traded our own votes again in two ways. The first orders no new
         position in a currency for {count(n.wait)} fixings, counting the one
-        where we see that its rate or the dollar rate changed. The second also
-        closes the position it has. <strong>{armsAnswer(n)}</strong>
+        where we see that its rate or the dollar rate changed. An order from the
+        day before still goes through. The second also closes the position it
+        has. <strong>{armsAnswer(n)}</strong>
       </p>
       <TwoColumns
         caption="Our system and the two versions that wait"

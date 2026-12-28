@@ -145,17 +145,18 @@ it("shows every planted fault, with the missed ones", async () => {
   ).getAllByRole("row")
   expect(rows).toHaveLength(1 + d.faults.length)
   expect(deskTitle(d)).toBe(
-    "The desk stopped 10 of 14 kinds of fault every time"
+    "The desk stopped 9 of 14 kinds of fault every time"
   )
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
     deskTitle(d)
   )
   expect(
-    screen.getByRole("row", { name: /wrong side ?No check saw it.*200 missed/ })
+    screen.getByRole("row", { name: /wrong side ?No check saw it.* missed/ })
   ).toBeTruthy()
-  expect(missedSentences(d)[0]).toContain(
-    "a new position on the wrong side (200 of 200)"
+  expect(missedSentences(d)[0]).toMatch(
+    /ten times too large \(9 of [\d,]+\).*a new position on the wrong side \((\d+) of \1\)/
   )
+  expect(missedSentences(d)[1]).toContain("9 of these faults are built")
 })
 
 it("reports the real orders, and says so if one is stopped", () => {

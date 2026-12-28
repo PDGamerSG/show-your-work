@@ -14,7 +14,7 @@ Every test in the Lab, what it asked and what came out. Failures stay in the lis
 | 6 | Do currencies have good and bad months? | 8 of 108 stood out in practice. None stood out again |
 | 7 | Does the turn of the month pay? | No. It lost 5.8% and 5.6% after costs |
 | 8 | Should we wait after a central bank changes its rate? | It did not help. Luck can explain the difference |
-| 9 | Can simple checks stop a bad order? | 10 of 14 kinds of fault every time. A wrong side on a new position never |
+| 9 | Can simple checks stop a bad order? | 9 of 14 kinds of fault every time, and those 9 are built to break one check. A wrong side on a new position never |
 | 10 | Can news be used without letting it trade? | Yes, by design. This tests the limits and not profit |
 | 11 | Is the system ready for real money? | No. 3 of 12 checks are met |
 
@@ -53,7 +53,7 @@ Run `uv run lab` to repeat them all, or name one: `uv run lab selling`.
 | Sell at a gain of 1% | 52% | -9.4% | 56% | +14.2% |
 | Hold for 21 fixings | 45% | -6.8% | 57% | +18.2% |
 
-**Answer.** No difference passed. The way that won most often came 9th of 14 by money in practice and first in the final test. Holding for one fixing cost 7.1% and 4.8% of the balance in trading costs.
+**Answer.** No difference passed. The way that won most often came 9th of 14 by money in practice and first in the final test. Holding for one fixing cost 7.1% and 4.8% of the balance in orders. Holding for 252 cost 1.1% and 0.8% in orders, but 2.7% and 3.9% in the yearly charge for an open position.
 
 **Opening days.** We moved all our entries together to other days. With every possible move, 0 of 16 tests passed. If we leave out moves of less than about a year, as the published factor tests do, 4 passed, all in the final test. We added the stricter version after seeing the first answer, because trades from neighbouring days are nearly the same trade.
 
@@ -75,9 +75,9 @@ Run `uv run lab` to repeat them all, or name one: `uv run lab selling`.
 
 **Question.** Can simple checks stop a bad order before it goes out?
 
-**Method.** Eleven checks in a fixed order, with limits from [rules.toml](../rules.toml) where it has them. We ran all 1,919 published orders through them. Then we planted 14 kinds of fault in 200 real orders each.
+**Method.** Eleven checks in a fixed order, with limits from [rules.toml](../rules.toml) where it has them. We ran all 1,919 published orders through them. Then we planted 14 kinds of fault, each in every real order that it fits.
 
-**Answer.** No real order was stopped. That is a weak test, because the system already keeps most of these limits. Ten kinds of fault were stopped every time. These got through: a wrong side on a new position (200 of 200), an order half as large again (167), the same order with a new number (66) and a price upside down (15, where the price is near one dollar). A runaway loop sends up to 18 orders before it is stopped.
+**Answer.** No real order was stopped. That is a weak test, because the system already keeps most of these limits. Nine kinds of fault were stopped every time. Each of those is built to break one check, so this shows that the check works and not that the desk is safe. These got through: a wrong side on a new position (all 950), an order half as large again (788 of 950), the same order with a new number (612 of 1,918), a price upside down (82 of 950, where the price is near one dollar) and an order ten times too large (9 of 1,918, where the right order was very small). Our first try used 200 orders for each fault and missed those nine, so it said ten kinds were always stopped. A runaway loop sends up to 18 orders before it is stopped.
 
 **Limits.** It is a simulation. It has no broker, no account and no network.
 

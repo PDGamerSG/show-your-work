@@ -191,7 +191,8 @@ const MEASURES: [name: string, value: (way: Way) => string][] = [
   ["Trades that won", (w) => percent(w.win_rate)],
   ["Total return", (w) => signedPercent(w.total_return)],
   ["Before costs", (w) => signedPercent(w.before_costs)],
-  ["Costs", (w) => percent(w.costs_share)],
+  ["Cost of orders", (w) => percent(w.costs_share)],
+  ["Cost of holding", (w) => percent(w.holding_share)],
   ["Largest fall", (w) => percent(w.largest_fall)],
   ["Trades", (w) => count(w.trades)],
   ["Average win", (w) => signedMoney(w.average_win)],
@@ -268,7 +269,8 @@ function Compared({ d, picked }: { d: Facts; picked: string }) {
       </div>
       <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
         Costs are a share of the starting balance of {money(1_000_000)}. Total
-        return is the return before costs, less the costs. We compared the{" "}
+        return is the return before costs, less both kinds of cost. Holding is
+        charged at 0.5% a year on the size of a position. We compared the{" "}
         {count(d.comparisons / 2)} other ways with ours in both periods, and
         corrected the chances for all {count(d.comparisons)} comparisons.
       </p>
@@ -392,7 +394,7 @@ function HoldingTime({ d, picked }: { d: Facts; picked: string }) {
     <figure className="mt-5">
       <figcaption className="text-base leading-6 text-muted-foreground">
         Total return by the number of fixings held. The space between the lines
-        is what trading cost.
+        is what the orders and the holding cost.
       </figcaption>
       <div className="mt-3 grid gap-x-12 gap-y-6 md:grid-cols-2">
         {PERIODS.map(([id, name]) => {
@@ -479,8 +481,8 @@ function EntryDays({ d }: { d: Facts }) {
       <Fold title="Show every holding time">
         <Table className="mt-4 max-w-3xl table-fixed">
           <caption className="sr-only">
-            Average gain of our trades before costs, and the share of moved
-            copies they beat
+            Average gain of our trades before order costs, and the share of
+            moved copies they beat
           </caption>
           <TableHeader>
             <TableRow>
@@ -533,9 +535,10 @@ function EntryDays({ d }: { d: Facts }) {
           </TableBody>
         </Table>
         <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
-          "Gain" is our average trade before costs, without the stop or the size
-          limits. "Beat" is the share of moved copies that earned less. Moves by
-          a few days give nearly the same trades, above all for long holds.
+          "Gain" is our average trade before order costs, without the stop or
+          the size limits. "Beat" is the share of moved copies that earned less.
+          Moves by a few days give nearly the same trades, above all for long
+          holds.
         </p>
       </Fold>
     </>

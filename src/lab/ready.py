@@ -32,8 +32,8 @@ ZONES = [
     {
         "id": "below",
         "name": "Worse than every tested year",
-        "means": "The backtest misled us. Stop, and look for a fault in the data, "
-        "the orders or the rules.",
+        "means": "Stop, and look for a fault in the data, the orders or the rules. It can also be "
+        "chance: one year this low does not prove that the backtest misled us.",
     },
     {
         "id": "low",

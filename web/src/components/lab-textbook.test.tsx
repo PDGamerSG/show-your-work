@@ -38,7 +38,7 @@ it("says the finding first and opens on the best practice rule", async () => {
   const text = await show()
   expect(
     screen.getByRole("heading", {
-      name: "The best of 68 textbook rules in practice came last in the final test",
+      name: "The best of 68 rules in practice came last in the final test",
     })
   ).toBeTruthy()
   expect(said()).toContain(

@@ -26,6 +26,7 @@ export interface Way {
   costs: number
   before_costs: number
   costs_share: number
+  holding_share: number
   stopped: number
   asked: number
   not_filled: number
@@ -81,7 +82,13 @@ const isGap: Check = (v) =>
 const isWay: Check = (v) => {
   if (
     !numbers("size", "total_return", "largest_fall", "trades", "costs")(v) ||
-    !numbers("before_costs", "costs_share", "asked", "not_filled")(v) ||
+    !numbers(
+      "before_costs",
+      "costs_share",
+      "holding_share",
+      "asked",
+      "not_filled"
+    )(v) ||
     !has("win_rate", "average_win", "average_loss", "against_own")(v)
   )
     return false
@@ -243,7 +250,7 @@ export function costSentence(name: string, period: SellingPeriod): string {
   const holds = holdsOf(period)
   const short = holds[0]
   const long = holds[holds.length - 1]
-  return `${name === "Practice" ? "In practice" : "In the final test"}, holding for ${count(short.size)} fixing cost ${percent(short.costs_share)} of the starting balance, and holding for ${count(long.size)} cost ${percent(long.costs_share)}.`
+  return `${name === "Practice" ? "In practice" : "In the final test"}, holding for ${count(short.size)} fixing cost ${percent(short.costs_share)} of the starting balance in orders and ${percent(short.holding_share)} for holding. Holding for ${count(long.size)} cost ${percent(long.costs_share)} and ${percent(long.holding_share)}.`
 }
 
 /** How many of the entry tests pass, with every shift and with only the far ones. */

@@ -21,6 +21,7 @@ for at least one fixing more than the round before, so it always ends.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
 import numpy as np
 
@@ -177,18 +178,28 @@ def sell(bench: Bench, way: Way, period: str) -> Sold:
     raise RuntimeError(f"The table for {way} never agreed with the engine")
 
 
-def one_way(way: Way, sold: Sold) -> dict:
+def holding_charge(result: Result, yearly_pct: float) -> float:
+    """What the engine charged for open positions, in dollars: a yearly rate on their size."""
+    days = np.array([(b - a).days for a, b in pairwise(result.dates)])
+    open_size = result.gross[:-1] * result.equity[:-1]
+    return float((open_size * days).sum()) * yearly_pct / 36_500
+
+
+def one_way(way: Way, sold: Sold, rules: dict) -> dict:
     result = sold.result
     start = float(result.equity[0] + result.costs[0])
     summary = trade_summary(result)
+    held = holding_charge(result, rules["costs"]["financing_markup_pct"])
+    earned = float((result.price_pnl + result.carry_pnl).sum())  # the engine took the charge off
     return {
         "kind": way.kind,
         "size": way.size,
         **facts(result),
         "average_win": _dollars(summary["average_win"]),
         "average_loss": _dollars(summary["average_loss"]),
-        # Price gains and interest. Less the costs, this is the total return.
-        "before_costs": round(float((result.price_pnl + result.carry_pnl).sum()) / start, 5),
+        # Price gains and interest. Less both kinds of costs, this is the total return.
+        "before_costs": round((earned + held) / start, 5),
+        "holding_share": round(held / start, 5),
         "costs_share": round(float(result.costs.sum()) / start, 5),
         "stopped": sum(trade.exit_reason == "stop" for trade in result.trades),
         "asked": sold.asked,
@@ -309,7 +320,7 @@ def page(rules: dict) -> dict:
     for period in PERIODS:
         start, end = period_dates(rules, period)
         sold = {way: sell(bench, way, period) for way in WAYS}
-        ways = [one_way(way, sold[way]) for way in WAYS]
+        ways = [one_way(way, sold[way], rules) for way in WAYS]
         gaps = against_own(sold[OWN].result, [sold[way].result for way in WAYS[1:]], rules)
         days = entry_days(bench, period)
         compared += gaps

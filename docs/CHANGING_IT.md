@@ -84,6 +84,10 @@ The order in `FACTORS` and in `cast_votes` must match. Without the `POSSIBLE_VOT
 
 To swap Trend, Carry or Value, change the same places. Storm votes against Carry, so a new Carry changes Storm too. The page and many tests name the five factors, so they need the new one as well.
 
+## A rule of your own
+
+To try a new idea instead of a change, write one small file and run `uv run lab rule my_rule.py`. See [Add a rule in five minutes](ADD_A_RULE.md).
+
 ## What will complain, and why
 
 The rules, the data and the engine are frozen by [freeze.json](../freeze.json). After an edit:

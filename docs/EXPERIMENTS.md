@@ -19,6 +19,7 @@ Each list of things to try was fixed before its results. The commit history cann
 | 9 | Can simple checks stop a bad order? | 9 of 14 kinds of fault every time, and those 9 are built to break one check. A wrong side on a new position never |
 | 10 | Can news be used without letting it trade? | Yes, by design. This tests the limits and not profit |
 | 11 | Is the system ready for real money? | No. 3 of 12 checks are met |
+| 12 | Does running several systems side by side help? | It made falls smaller than the average system's. It did not earn more |
 
 Run `uv run lab` to repeat them all, or name one: `uv run lab selling`.
 
@@ -96,6 +97,27 @@ Run `uv run lab` to repeat them all, or name one: `uv run lab selling`.
 ## 11. Ready for real money?
 
 Not ready. See [Before any real money](BEFORE_REAL_MONEY.md) for the list, and for how a next year should look.
+
+## 12. Several systems side by side
+
+**Question.** Does it help to split the money over several systems, and can practice tell you how?
+
+**Method.** Fourteen systems and cash, each in its own account with our engine, costs and limits. One rule for each textbook family, the middle one of its list and not the best one. The money is set back to its split each month. We compared six ways to split, and 1,000 random splits.
+
+| | Practice | Final test |
+|---|---|---|
+| Our system alone | -7.3% | +12.4% |
+| Equal parts of all 14 | -4.6% | -7.8% |
+| The split that was best in practice | +5.7% | -8.3% |
+| Random splits that it beat, by return | 1,000 of 1,000 | 446 of 1,000 |
+
+**Answer.** Equal parts fell 5.0% and 8.6% at most, where the 14 systems fell 12.4% and 13.8% on average. A mix earns about the average of its members, so it did not earn more. The best split of practice was an ordinary one later.
+
+**Limits.** Moving money between accounts is free here. Orders that would cancel out in one joint account are not counted.
+
+## Try your own
+
+`uv run lab rule my_rule.py` puts a rule of yours through the same checks: [Add a rule in five minutes](ADD_A_RULE.md). The dashboard has a builder that does it in the browser.
 
 ## Where the ideas came from
 

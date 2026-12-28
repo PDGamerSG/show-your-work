@@ -438,7 +438,9 @@ const isYourTrade: Check = (v) => {
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${import.meta.env.BASE_URL}data/${path}`)
+    // A page in a folder of its own says where the data is.
+    const root = document.documentElement.dataset.root
+    response = await fetch(`${root ?? import.meta.env.BASE_URL}data/${path}`)
   } catch {
     throw new DataError(
       "network",

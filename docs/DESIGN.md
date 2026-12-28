@@ -175,6 +175,15 @@ src/lab/desk.py          eleven checks on an order before it goes out, with plan
 src/lab/news.py          what made-up news may do to a position, and a locked diary
 src/lab/ready.py         the checks before any real money, and how a next year should look
 src/lab/doctor.py        checks that this computer is set up
+src/lab/kit.py           tests a rule that you wrote, see ADD_A_RULE.md
+src/lab/board.py         the dashboard's overview: every day as it stood
+src/lab/blotter.py       the dashboard's list of all trades
+src/lab/shock.py         positions and past moves, for trying a price shock
+src/lab/mix.py           15 accounts side by side, and six ways to split the money
+src/lab/pack.py          the market for the engine that runs in the browser
+web/src/dashboard/       the dashboard: a shell, and one folder for each view
+web/src/dashboard/builder/  our engine again in TypeScript, checked against the Python one
+examples/rules/          four rule files to start from, one of them a cheat
 web/                     the page, reads web/public/data/*.json
 web/exchange/            the practice exchange: simulated prices to trade, past and live prices to look at. Apart from everything above
 ```
@@ -234,6 +243,7 @@ afterwards leaving_out waiting   write those two files for both periods
 afterwards try decision.enter_votes=3   compare a change with our rules, practice only
 lab                         write the files of the Lab chapter, or name one: lab selling
 lab doctor                  check the setup, and say what to do
+lab rule my_rule.py         test your own rule on the practice years
 ```
 
 ## Left out on purpose

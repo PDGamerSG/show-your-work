@@ -52,7 +52,7 @@ export function TopBar({
 }
 
 /** Six bars. One is real. */
-function Logo() {
+export function Logo() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6">
       {[9, 14, 6, 18, 11].map((height, i) => (

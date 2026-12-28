@@ -12,3 +12,5 @@ dist/
 .env.*
 .DS_Store
 /tmp/
+# Your own count of rules tried with `lab rule`
+.lab/

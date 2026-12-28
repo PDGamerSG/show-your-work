@@ -213,7 +213,10 @@ function RealEndings({ trades }: { trades: Trade[] }) {
         <TableBody>
           {endings(trades).map((row) => (
             <TableRow key={row.name}>
-              <TableHead scope="row" className="pl-0 whitespace-normal">
+              <TableHead
+                scope="row"
+                className="py-2 pl-0 align-middle whitespace-normal"
+              >
                 {row.name}
               </TableHead>
               <TableCell className="text-right font-mono">

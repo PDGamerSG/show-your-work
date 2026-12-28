@@ -18,6 +18,7 @@ export const CHAPTERS: Chapter[] = [
       ["lineup", "The lineup"],
       ["day", "One day"],
       ["trade", "One trade"],
+      ["calls", "Your call first"],
     ],
   },
   {

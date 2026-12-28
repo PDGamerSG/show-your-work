@@ -80,7 +80,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 ## Set up
 
 ```bash
-git clone https://github.com/PDGamerSG/show-your-work && cd show-your-work
+git clone https://github.com/PDGamerSG/trademaster && cd trademaster
 ```
 
 You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). No account, API key or internet is needed after this.

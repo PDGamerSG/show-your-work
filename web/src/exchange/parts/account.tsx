@@ -125,13 +125,13 @@ function Balances() {
       s !== symbol && (lots > 0 || account.orders.some((o) => o.symbol === s))
   )
   const rows: [string, string][] = [
-    ["Fake USDC, free", dollars(account.cash)],
-    ["Fake USDC, set aside for orders", dollars(heldCash)],
+    ["Fake dollars, free", dollars(account.cash)],
+    ["Fake dollars, set aside for orders", dollars(heldCash)],
   ]
   if (market)
     rows.push([
       `Fake ${market.base}`,
-      `${showLots(market, coins)}, worth ${dollars(value)} at the best real buy price`,
+      `${showLots(market, coins)}, worth ${dollars(value)} at the best buy price`,
     ])
   const total = account.cash + heldCash + value
   const change = total - account.deposited

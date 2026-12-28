@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react"
+import { isDummy } from "./lib/dummy"
+import { FIRST, modeOf, pathTo } from "./lib/modes"
 import { AppBar } from "./parts/app-bar"
 import { ArrowUpRight } from "./parts/icons"
 import { Link } from "./parts/link"
@@ -9,13 +11,17 @@ const follow = (tell: () => void) => {
   window.addEventListener("hashchange", tell)
   return () => window.removeEventListener("hashchange", tell)
 }
-const pathNow = () => window.location.hash.slice(1) || "/trade/SOL_USDC"
+const pathNow = () => window.location.hash.slice(1) || `/trade/${FIRST.dummy}`
 
 export function App() {
   const path = useSyncExternalStore(follow, pathNow)
-  const symbol = /^\/trade\/([A-Za-z0-9]+_[A-Za-z0-9_]+)$/.exec(path)?.[1]
+  const mode = modeOf(path)
+  const asked = /\/trade\/([A-Za-z0-9]+_[A-Za-z0-9_]+)$/.exec(path)?.[1]
+  // An old link to a live market has no dummy version, so it opens the list of markets.
+  const symbol = asked && (mode === "live" || isDummy(asked)) ? asked : null
   return (
-    <>
+    // The trading screen fills the window. The list of markets scrolls.
+    <div className={symbol ? "flex h-dvh min-h-[44rem] flex-col" : ""}>
       <a
         href="#main"
         data-slot="link"
@@ -29,12 +35,17 @@ export function App() {
         Skip to the exchange
       </a>
       <AppBar path={path} />
-      {symbol ? <TradeScreen key={symbol} symbol={symbol} /> : <MarketsPage />}
-    </>
+      {symbol ? (
+        <TradeScreen key={`${mode} ${symbol}`} symbol={symbol} />
+      ) : (
+        <MarketsPage key={mode} />
+      )}
+    </div>
   )
 }
 
 function MarketsPage() {
+  const live = modeOf(pathNow()) === "live"
   return (
     <main
       id="main"
@@ -47,14 +58,17 @@ function MarketsPage() {
             Markets
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Real prices. Pick one and trade it with fake money.
+            {live
+              ? "Live prices. Pick one to watch it."
+              : "Dummy prices. Pick a currency and trade it with fake money."}
           </p>
         </div>
         <Link
-          href="/trade/SOL_USDC"
+          href={pathTo(`/trade/${FIRST[live ? "live" : "dummy"]}`)}
           className="inline-flex h-11 items-center gap-3 rounded-lg border border-border bg-card px-4 text-sm font-medium transition-colors hover:bg-muted"
         >
-          Start trading <ArrowUpRight className="h-4 w-4" />
+          {live ? "Watch a market" : "Start trading"}{" "}
+          <ArrowUpRight className="h-4 w-4" />
         </Link>
       </div>
       <Markets />

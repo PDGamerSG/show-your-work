@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from "react"
-import { feed } from "./feed"
-import { getTicker, type Ticker } from "./rest"
+import { getTicker, pricesOf } from "./prices"
+import type { Ticker } from "./rest"
 
-/** The real price and its last 24 hours: once in full, then each change as it happens. */
+/** The price and its last 24 hours: once in full, then each change as it happens. */
 export function useTicker(symbol: string): Ticker | null {
   const [found, setFound] = useState<Ticker | null>(null)
   useEffect(() => {
     let current = true
-    getTicker(symbol).then(
+    const prices = pricesOf()
+    getTicker(prices, symbol).then(
       (t) =>
         current && setFound((live) => (live?.symbol === symbol ? live : t)),
       () => {} // the live feed still brings the price
     )
-    const stop = feed.on("ticker", `ticker.${symbol}`, (t) => {
+    const stop = prices.feed.on("ticker", `ticker.${symbol}`, (t) => {
       const open = Number(t.firstPrice)
       const change = Number(t.lastPrice) - open
       setFound({

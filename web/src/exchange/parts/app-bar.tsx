@@ -1,8 +1,10 @@
 import { useState } from "react"
 import { MICRO } from "@/exchange/lib/market"
+import { FIRST, modeOf, pathTo, TRADING } from "@/exchange/lib/modes"
 import { START_MONEY } from "@/exchange/lib/fake"
 import { addMoney, startAgain } from "@/exchange/lib/session"
 import { Link } from "./link"
+import { ModeSwitch } from "./mode-switch"
 import { ThemeToggle } from "./theme-toggle"
 
 const extra = `$${(START_MONEY / MICRO).toLocaleString("en-US")}`
@@ -11,12 +13,18 @@ const quiet =
 
 export function AppBar({ path }: { path: string }) {
   const [asking, setAsking] = useState(false)
+  const mode = modeOf(path)
+  const trades = TRADING[mode]
   const links = [
-    { label: "Markets", href: "/markets", open: path.startsWith("/markets") },
     {
-      label: "Trade",
-      href: "/trade/SOL_USDC",
-      open: path.startsWith("/trade"),
+      label: "Markets",
+      href: pathTo("/markets", mode),
+      open: path.includes("/markets"),
+    },
+    {
+      label: trades ? "Trade" : "Watch",
+      href: pathTo(`/trade/${FIRST[mode]}`, mode),
+      open: path.includes("/trade"),
     },
   ]
   return (
@@ -47,22 +55,26 @@ export function AppBar({ path }: { path: string }) {
           </nav>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className={quiet}
-            onClick={addMoney}
-            aria-label={`Add ${extra} of fake money`}
-          >
-            + {extra}
-            <span className="max-md:hidden"> fake</span>
-          </button>
-          <button
-            type="button"
-            className={`${quiet} max-sm:hidden`}
-            onClick={() => setAsking(true)}
-          >
-            Start again
-          </button>
+          {trades && (
+            <>
+              <button
+                type="button"
+                className={quiet}
+                onClick={addMoney}
+                aria-label={`Add ${extra} of fake money`}
+              >
+                + {extra}
+                <span className="max-md:hidden"> fake</span>
+              </button>
+              <button
+                type="button"
+                className={`${quiet} max-sm:hidden`}
+                onClick={() => setAsking(true)}
+              >
+                Start again
+              </button>
+            </>
+          )}
           <ThemeToggle />
         </div>
       </div>
@@ -95,11 +107,28 @@ export function AppBar({ path }: { path: string }) {
           </div>
         </div>
       )}
-      <p className="border-t border-border bg-raised px-3 py-1.5 text-center text-xs leading-4 text-muted-foreground">
-        <strong className="text-foreground">Real prices, fake money.</strong>{" "}
-        Prices come from Backpack Exchange. We are not part of it, and no order
-        is ever sent there. Not advice.
-      </p>
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 border-t border-border bg-raised px-3 py-1.5">
+        <ModeSwitch open={mode} />
+        <p className="max-w-2xl text-xs leading-4 text-muted-foreground max-sm:text-center">
+          {mode === "dummy" ? (
+            <>
+              <strong className="text-foreground">
+                Dummy prices, fake money.
+              </strong>{" "}
+              Every price here is made up. Trade and see what happens. Not
+              advice.
+            </>
+          ) : (
+            <>
+              <strong className="text-foreground">
+                Live prices, to watch only.
+              </strong>{" "}
+              From Backpack Exchange, which we are not part of. Our test never
+              uses them. Fake trading on live prices can be added later.
+            </>
+          )}
+        </p>
+      </div>
     </header>
   )
 }

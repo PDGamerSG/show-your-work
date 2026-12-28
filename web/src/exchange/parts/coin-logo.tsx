@@ -1,8 +1,23 @@
 import { useState } from "react"
+import { currentMode } from "@/exchange/lib/modes"
 
-// The exchange has a picture for every coin it lists. A letter stands in if one does not load.
+// The live exchange has a picture for every coin it lists. A letter stands in if one does not load.
 const iconUrl = (asset: string) =>
   `https://backpack.exchange/coins/${asset.toLowerCase()}.png`
+
+/** Currencies need no picture, so the dummy half asks nobody for one. */
+const SIGNS: Record<string, string> = {
+  USD: "$",
+  EUR: "€",
+  JPY: "¥",
+  GBP: "£",
+  CHF: "Fr",
+  AUD: "A$",
+  NZD: "N$",
+  CAD: "C$",
+  SEK: "kr",
+  NOK: "kr",
+}
 
 export function CoinLogo({
   asset,
@@ -13,13 +28,14 @@ export function CoinLogo({
 }) {
   const [failedAsset, setFailedAsset] = useState<string>()
 
-  if (failedAsset === asset) {
+  if (failedAsset === asset || currentMode() === "dummy") {
     return (
-      <div
-        className={`flex items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground uppercase ${className ?? ""}`}
+      <span
+        aria-hidden="true"
+        className={`flex items-center justify-center rounded-full border border-border bg-muted text-[0.625rem] font-semibold text-muted-foreground ${className ?? ""}`}
       >
-        {asset.slice(0, 1)}
-      </div>
+        {SIGNS[asset] ?? asset.slice(0, 1).toUpperCase()}
+      </span>
     )
   }
   return (

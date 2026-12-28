@@ -186,11 +186,12 @@ export function OrderBook({ period }: { period: Period }) {
       <Part title="How much worse could our fills get?">
         <WorseFills period={period} />
       </Part>
-      <Part title="Try it with real prices">
+      <Part title="Try it with fake money">
         <p className="max-w-[42rem]">
-          The practice exchange puts a real order book beside a fake one. You
-          trade in the fake one, with fake money. It shows crypto prices from
-          today, so it is not part of our test.
+          The practice exchange has two halves. In the first, every price is
+          made up, and you trade the nine currencies of our test with fake
+          money. The second shows live crypto prices, to watch only. Neither is
+          part of our test.
         </p>
         <a
           href="exchange/"

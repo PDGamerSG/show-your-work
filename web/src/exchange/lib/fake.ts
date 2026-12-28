@@ -9,8 +9,9 @@ import { MICRO, worth, type Market } from "./market"
 import type { RealBook } from "./real-book"
 
 /**
- * A fake exchange around real prices. The real book is copied into our own order book, where the
- * visitor's orders wait and trade by the same rules. Nothing is ever sent to the real exchange.
+ * A fake exchange around a book of prices, called the real book below even when it is the dummy
+ * one. It is copied into our own order book, where the visitor's orders wait and trade by the same
+ * rules. Nothing is ever sent to a real exchange.
  *
  * - What the visitor buys stays bought: that size is missing here until the real level goes.
  * - A waiting order trades only when a real order reaches its price. Real queues ahead of it are

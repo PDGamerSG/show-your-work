@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { ChartManager, type ChartTheme } from "@/exchange/lib/chart"
-import { getCandles } from "@/exchange/lib/rest"
+import { pricesOf } from "@/exchange/lib/prices"
 import { Panel } from "./panel"
 import { Skeleton } from "./skeleton"
 
@@ -54,19 +54,28 @@ export function ChartPanel({
     let disposed = false
     const config = intervals.find((i) => i.value === interval)!
 
+    const prices = pricesOf()
+
     const fetchCandles = () =>
-      getCandles(market, interval, config.days).catch(() => [])
+      prices.getCandles(market, interval, config.days).catch(() => [])
 
     const init = async () => {
       setLoading(true)
-      const candles = await fetchCandles()
+      const [candles, digits] = await Promise.all([
+        fetchCandles(),
+        prices.getMarket(market).then(
+          (m) => m.priceDigits,
+          () => 2
+        ),
+      ])
       if (disposed || !chartRef.current) return
       chartManagerRef.current?.destroy()
       chartManagerRef.current = new ChartManager(
         chartRef.current,
         candles,
         chartTheme(),
-        config.intraday
+        config.intraday,
+        digits
       )
       chartManagerRef.current.fit()
       setEmpty(candles.length === 0)

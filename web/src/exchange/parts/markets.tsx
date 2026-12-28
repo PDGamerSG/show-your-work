@@ -1,7 +1,8 @@
 import { Link } from "./link"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { Ticker } from "@/exchange/lib/rest"
-import { getTickers } from "@/exchange/lib/rest"
+import { currentMode, MONEY, pathTo } from "@/exchange/lib/modes"
+import { pricesOf } from "@/exchange/lib/prices"
 import {
   formatCompact,
   formatPercent,
@@ -10,7 +11,7 @@ import {
 } from "@/exchange/lib/format"
 import { useFavorites } from "@/exchange/lib/use-favorites"
 import { CoinLogo } from "./coin-logo"
-import { baseOf, isPerp, quoteOf } from "@/exchange/lib/market"
+import { baseOf, inDollars, isPerp, quoteOf } from "@/exchange/lib/market"
 import { PerpBadge } from "./badge"
 import { Skeleton } from "./skeleton"
 import { Star } from "./star"
@@ -44,6 +45,10 @@ const columns: { label: string; key: SortKey; visibility: string }[] = [
   },
   { label: "24h range", key: "high", visibility: "hidden xl:table-cell" },
 ]
+const FEATURED = {
+  dummy: ["EUR_USD", "GBP_USD", "JPY_USD"],
+  live: ["BTC_USDC", "ETH_USDC", "SOL_USDC"],
+}
 const assetNames: Record<string, string> = {
   BTC: "Bitcoin",
   ETH: "Ethereum",
@@ -59,6 +64,15 @@ const assetNames: Record<string, string> = {
   BNB: "BNB",
   HYPE: "Hyperliquid",
   ADA: "Cardano",
+  EUR: "Euro",
+  JPY: "Japanese yen",
+  GBP: "British pound",
+  CHF: "Swiss franc",
+  AUD: "Australian dollar",
+  NZD: "New Zealand dollar",
+  CAD: "Canadian dollar",
+  SEK: "Swedish krona",
+  NOK: "Norwegian krone",
 }
 
 export function Markets() {
@@ -75,7 +89,7 @@ export function Markets() {
   const retry = useCallback(async () => {
     setRefreshing(true)
     try {
-      setTickers(await getTickers())
+      setTickers(await pricesOf().getTickers())
       setError(false)
     } catch {
       setError(true)
@@ -88,7 +102,7 @@ export function Markets() {
     let disposed = false
     const load = async () => {
       try {
-        const data = await getTickers()
+        const data = await pricesOf().getTickers()
         if (!disposed) {
           setTickers(data)
           setError(false)
@@ -402,7 +416,7 @@ function Overview({ tickers, error }: { tickers?: Ticker[]; error: boolean }) {
   const stats = useMemo(() => {
     if (!tickers?.length) return undefined
     // Aggregate only USDC pairs; other quote currencies have different units.
-    const usdc = tickers.filter((t) => quoteOf(t.symbol) === "USDC")
+    const usdc = tickers.filter((t) => inDollars(t.symbol))
     return {
       volume: usdc.reduce((sum, t) => sum + Number(t.quoteVolume || 0), 0),
       gainers: tickers.filter((t) => Number(t.priceChangePercent) > 0).length,
@@ -415,13 +429,15 @@ function Overview({ tickers, error }: { tickers?: Ticker[]; error: boolean }) {
         <div>
           <p className="text-xs text-muted-foreground">
             24h volume{" "}
-            <span className="hidden text-[10px] sm:inline">· USDC pairs</span>
+            <span className="hidden text-[10px] sm:inline">
+              · {MONEY[currentMode()]} pairs
+            </span>
           </p>
           <p className="mt-1.5 text-lg font-semibold tabular-nums sm:text-xl">
             {stats ? `$${formatCompact(stats.volume)}` : "—"}
           </p>
           <span className="text-[10px] text-muted-foreground sm:hidden">
-            USDC pairs
+            {MONEY[currentMode()]} pairs
           </span>
         </div>
         <div>
@@ -450,7 +466,9 @@ function Overview({ tickers, error }: { tickers?: Ticker[]; error: boolean }) {
           {error
             ? "Updates interrupted"
             : tickers
-              ? "Live market data"
+              ? currentMode() === "live"
+                ? "Live market data"
+                : "Dummy data, made on this page"
               : "Connecting to markets"}
         </span>
       </div>
@@ -465,7 +483,7 @@ function FeaturedMarkets({
   tickers?: Ticker[]
   unavailable: boolean
 }) {
-  const featured = ["BTC_USDC", "ETH_USDC", "SOL_USDC"].map((symbol) =>
+  const featured = FEATURED[currentMode()].map((symbol) =>
     tickers?.find((t) => t.symbol === symbol)
   )
   if (unavailable) return null
@@ -500,7 +518,7 @@ function FeaturedMarkets({
         return (
           <Link
             key={market.symbol}
-            href={`/trade/${market.symbol}`}
+            href={pathTo(`/trade/${market.symbol}`)}
             className="featured-market group block rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/30 sm:p-6"
           >
             <div className="flex items-center justify-between">
@@ -512,7 +530,7 @@ function FeaturedMarkets({
                   </h2>
                   <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {base} <span className="mx-1 text-foreground/20">/</span>{" "}
-                    USDC
+                    {quoteOf(market.symbol)}
                   </p>
                 </div>
               </div>
@@ -579,7 +597,7 @@ function MarketPulse({
         ?.filter(
           (t) =>
             !isPerp(t.symbol) &&
-            quoteOf(t.symbol) === "USDC" &&
+            inDollars(t.symbol) &&
             (mode === "volume" || Number(t.priceChangePercent) > 0)
         )
         .sort((a, b) =>
@@ -595,7 +613,7 @@ function MarketPulse({
       <section className="rounded-xl border border-border bg-card p-5">
         <h2 className="text-lg font-semibold tracking-tight">Market movers</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          A closer look at USDC spot markets.
+          A closer look at {MONEY[currentMode()]} spot markets.
         </p>
         <div
           className="mt-5 mb-2 flex gap-5 border-b border-border"
@@ -633,7 +651,7 @@ function MarketPulse({
         {movers?.map((t, i) => (
           <Link
             key={t.symbol}
-            href={`/trade/${t.symbol}`}
+            href={pathTo(`/trade/${t.symbol}`)}
             className="group -mx-2 flex items-center gap-2 rounded-lg px-2 py-3 transition-colors hover:bg-foreground/5"
           >
             <span className="w-3 text-[10px] text-muted-foreground">
@@ -712,7 +730,7 @@ function MarketRow({
             className="-ml-2 flex-none"
           />
           <Link
-            href={`/trade/${market.symbol}`}
+            href={pathTo(`/trade/${market.symbol}`)}
             className="flex min-w-0 items-center gap-2 sm:gap-3"
           >
             <CoinLogo asset={base} className="h-8 w-8 flex-none" />
@@ -731,7 +749,7 @@ function MarketRow({
         </div>
       </td>
       <td className="market-cell text-right">
-        <Link href={`/trade/${market.symbol}`} className="block">
+        <Link href={pathTo(`/trade/${market.symbol}`)} className="block">
           <span className="font-mono text-xs whitespace-nowrap tabular-nums">
             {formatPrice(market.lastPrice)}
           </span>
@@ -760,7 +778,7 @@ function MarketRow({
       </td>
       <td className="hidden pr-4 xl:table-cell">
         <Link
-          href={`/trade/${market.symbol}`}
+          href={pathTo(`/trade/${market.symbol}`)}
           aria-label={`Trade ${market.symbol.replace(/_/g, "/")}`}
           className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground"
         >

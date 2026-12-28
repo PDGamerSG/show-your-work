@@ -459,3 +459,13 @@ Written by `uv run lab`, after the final result. Both periods are in one file, a
 | `desk.json` | `checks`: the eleven checks in order. `real`: our own orders. `faults`: how many of each planted fault were stopped, and by which check. `orders` and `edges`: cases that the page's own rules must answer in the same way |
 | `news.json` | `rules`: the playbook. `cases`: nine made-up cards with the expected answer. `diary`: rows with chained fingerprints, and `kept`, the last fingerprint somebody else holds. `everything`: the count over all mixes |
 | `ready.json` | `rows`: the checks with their state (`met`, `not met`, `not started`). `years`, `band` and `rolling`: how tested years spread. `zones`: what a next year would mean. `no_skill`: how often a year without skill lands in the band |
+
+The dashboard at `web/dashboard/` reads these, and the files above. Each view checks the shape of its own file.
+
+| File | What it holds |
+|---|---|
+| `board.json` | For each period, columns with one entry a day: positions, open gains, distance to each stop, limits in use, waiting orders. `events`: what happened, in order |
+| `blotter.json` | For each period, columns with one entry a trade: dates, prices, size, price gain, interest, costs, net, votes at the opening, reason. Daily prices to draw it |
+| `shock.json` | For each period, positions after each day's fills, balance and stops. `shocks`: the largest real moves. `history`: how often moves of each size happened since 1999 |
+| `mix.json` | Weekly returns of 15 accounts, the six ways to split the money, 1,000 random splits, and the links between the accounts |
+| `pack.json` | The market from the look-back years on: prices, rate changes and the readings behind the factors. `systems`: test systems with the Python engine's results, which the browser's engine must repeat |

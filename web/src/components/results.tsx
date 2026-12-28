@@ -190,7 +190,7 @@ function Numbers({ s }: { s: Summary }) {
     ],
   ]
   return (
-    <dl className="grid max-w-4xl grid-cols-2 gap-x-5 gap-y-6 border-y border-foreground/30 py-6 sm:gap-x-8 md:grid-cols-3">
+    <dl className="grid max-w-4xl grid-cols-2 gap-x-5 gap-y-6 border-y border-border py-6 sm:gap-x-8 md:grid-cols-3">
       {facts.map(([name, value, note]) => (
         <div key={name}>
           <dt className="font-bold">{name}</dt>
@@ -352,7 +352,7 @@ function Balance({ equity }: { equity: Equity }) {
 
 function Tip({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-foreground bg-popover px-3 py-2 text-base leading-6 text-foreground">
+    <div className="rounded-lg border border-input bg-popover px-3 py-2 text-base leading-6 text-foreground shadow-xl shadow-black/40">
       <p className="font-bold">{title}</p>
       {children}
     </div>
@@ -791,7 +791,7 @@ function Claims({ s }: { s: Summary }) {
           ? "The claims have not been checked yet."
           : `${count(passed)} of ${count(s.claims.length)} passed. A fail stays on the page.`}
       </p>
-      <ol className="mt-4 max-w-4xl border-t border-foreground/30">
+      <ol className="mt-4 max-w-4xl border-t border-border">
         {s.claims.map((c) => (
           <li
             key={c.id}

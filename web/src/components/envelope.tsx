@@ -109,9 +109,9 @@ function Fans({ envelope }: { envelope: EnvelopeData }) {
           />
           <Area
             dataKey="onTarget"
-            stroke="var(--for)"
+            stroke="var(--series)"
             strokeWidth={1.5}
-            fill="var(--for)"
+            fill="var(--series)"
             fillOpacity={0.14}
             isAnimationActive={false}
           />
@@ -138,7 +138,7 @@ function Fans({ envelope }: { envelope: EnvelopeData }) {
       </ChartContainer>
       <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-base">
         <li className="flex items-center gap-2">
-          <span className="h-4 w-7 border border-for bg-for/15" />
+          <span className="h-4 w-7 border border-series bg-series/15" />
           On target
         </li>
         <li className="flex items-center gap-2">

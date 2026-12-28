@@ -1,4 +1,5 @@
 import { PERIOD_NAMES } from "@/components/footer"
+import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { load } from "@/lib/data"
 import { CURRENCY_NAMES, FACTORS } from "@/lib/day"
@@ -15,9 +16,7 @@ function headline(s: Summary) {
   return (
     <>
       It {shortResult(s)}.{" "}
-      {couldBeLuck && (
-        <span className="block xl:inline">Luck could explain it.</span>
-      )}
+      {couldBeLuck && <span className="block">Luck could explain it.</span>}
     </>
   )
 }
@@ -37,11 +36,11 @@ export function FrontDoor({
   const final = summaries.find((s) => s.period === "final")
   const result = final ?? summaries[0]
   return (
-    <div className="mt-4 w-full text-base leading-snug sm:mt-6">
+    <div className="w-full lg:pt-3">
       <div
         role="status"
         aria-busy={loading}
-        className="min-h-[2.2em] font-heading text-[clamp(1.75rem,8vw,2.25rem)] leading-[1.1] font-bold tracking-tight sm:text-[2.75rem] xl:min-h-[1.1em]"
+        className="min-h-[2.1em] text-[clamp(2.125rem,9.6vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance sm:text-[3.25rem] lg:min-h-[3.15em] xl:text-[3.5rem]"
       >
         {loading ? (
           <>
@@ -54,23 +53,20 @@ export function FrontDoor({
           "The results could not be loaded."
         )}
       </div>
-      <p className="mt-2 sm:text-lg">
+      <p className="mt-4 max-w-[34rem] text-lg leading-7 text-muted-foreground">
         Each day, {FACTORS.length} factors vote to BUY, SELL or STAY OUT of{" "}
         {Object.keys(CURRENCY_NAMES).length} currencies against the US dollar.
       </p>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 border-y border-foreground/30 py-1.5 sm:gap-x-8 sm:py-2">
+      <dl className="mt-6 grid grid-cols-2 divide-x divide-border border-y border-border py-3 [&>*+*]:pl-5">
         {periods.map((period, i) => (
-          <div
-            key={period}
-            className="flex flex-col md:flex-row md:items-center md:justify-between md:gap-x-2"
-          >
-            <dt>
+          <div key={period} className="flex flex-col">
+            <dt className="text-base">
               {PERIOD_NAMES[period]}
-              <span className="block min-h-[1.375em] text-muted-foreground md:inline">
+              <span className="block min-h-[1.375em] text-sm text-muted-foreground">
                 {summaries[i] && ` ${yearsOf(summaries[i])}`}
               </span>
             </dt>
-            <dd className="min-h-7 font-heading text-xl leading-7 font-bold whitespace-nowrap">
+            <dd className="mt-1 min-h-7 text-xl leading-7 font-semibold whitespace-nowrap">
               {loading ? (
                 <Skeleton className="mt-1 h-5 w-24 motion-reduce:animate-none" />
               ) : (
@@ -80,7 +76,7 @@ export function FrontDoor({
           </div>
         ))}
       </dl>
-      <p className="mt-2 min-h-11 font-bold md:min-h-7 md:text-lg">
+      <p className="mt-4 min-h-13 font-semibold">
         {result && !final && "The final test has not been run yet."}
         {final?.reading && (
           <>
@@ -91,12 +87,10 @@ export function FrontDoor({
           </>
         )}
       </p>
-      <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <span className="text-muted-foreground max-sm:text-sm">
-          Above cash after costs
-        </span>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         <a
-          className="inline-flex min-h-11 items-center"
+          data-slot="button"
+          className={buttonVariants()}
           href="#day"
           onClick={(event) => {
             if (
@@ -112,6 +106,9 @@ export function FrontDoor({
         >
           Take the one-minute tour
         </a>
+        <span className="text-sm text-muted-foreground">
+          Above cash after costs
+        </span>
       </div>
     </div>
   )

@@ -24,9 +24,9 @@ export function Drills() {
               Run "showwork drills" to replay the failures.
             </Nothing>
           ) : (
-            <ul className="max-w-4xl border-t border-foreground/30">
+            <ul className="max-w-4xl border-t border-border">
               {drills.map((d) => (
-                <li key={d.id} className="border-b border-foreground/30 py-7">
+                <li key={d.id} className="border-b border-border py-7">
                   <h3 className="text-2xl leading-tight">{d.title}</h3>
                   <p className="mt-2 max-w-[42rem]">{d.story}</p>
                   <p className="mt-2 max-w-[42rem]">

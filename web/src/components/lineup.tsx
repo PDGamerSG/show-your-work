@@ -111,7 +111,7 @@ function Factors({
         ref={list}
         variant="line"
         aria-label="Factor"
-        className="w-full max-w-xl justify-start border-b border-foreground/30 p-0"
+        className="w-full max-w-xl justify-start border-b border-border p-0"
       >
         {lineups.map((l) => (
           <TabsTrigger
@@ -196,11 +196,11 @@ function Panels({ lineup, factor, guess, onGuess, next }: PanelsProps) {
               )}
               onClick={() => !open && onGuess(i)}
               className={cn(
-                "group relative rounded-lg border bg-background p-2 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring",
+                "group relative rounded-xl border bg-raised p-3 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 open
                   ? "cursor-default border-border"
-                  : "cursor-pointer border-noview hover:border-foreground hover:ring-1 hover:ring-foreground",
-                real && "border-foreground ring-1 ring-foreground"
+                  : "cursor-pointer border-input hover:border-foreground hover:bg-secondary",
+                real && "border-foreground"
               )}
             >
               <span className="flex items-baseline justify-between text-base leading-6">
@@ -250,7 +250,7 @@ function Panels({ lineup, factor, guess, onGuess, next }: PanelsProps) {
                     d={paths[i]}
                     fill="none"
                     stroke="var(--foreground)"
-                    strokeWidth="3"
+                    strokeWidth="2.5"
                     strokeLinejoin="round"
                     strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
@@ -337,7 +337,7 @@ function Answer({
               kind={verdictKind(factor.verdict)}
               className="size-9"
             />
-            <p className="font-heading text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">
+            <p className="font-heading text-4xl leading-none font-semibold tracking-tight sm:text-5xl">
               {factor.verdict}
             </p>
           </div>
@@ -432,7 +432,7 @@ function Fakes({ fakes, factor }: { fakes: Num[]; factor: Factor }) {
                 (typeof rows)[number] | undefined
               if (!active || !row || row.x === row.to) return null
               return (
-                <div className="rounded-lg border border-foreground bg-popover px-3 py-2 text-base leading-6">
+                <div className="rounded-lg border border-input bg-popover px-3 py-2 text-base leading-6 shadow-xl shadow-black/40">
                   <strong>{row.count}</strong>{" "}
                   {row.count === 1 ? "fake" : "fakes"} from{" "}
                   {signedPercent(row.x, 2)} to {signedPercent(row.to, 2)}
@@ -476,7 +476,7 @@ function Fakes({ fakes, factor }: { fakes: Num[]; factor: Factor }) {
         </AreaChart>
       </ChartContainer>
       <p className="mt-2 text-base leading-6 text-muted-foreground">
-        Light bars are fakes that did worse than the real one. Dark bars are
+        Dim bars are fakes that did worse than the real one. Bright bars are
         fakes that did as well or better: {count(better)} of{" "}
         {count(fakes.length)}, or {percent(better / fakes.length)}.
       </p>

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 // Stripes, so the two parts differ without the colour.
 const STRIPES: CSSProperties = {
   backgroundImage:
-    "repeating-linear-gradient(135deg, var(--against) 0 3px, var(--background) 3px 8px)",
+    "repeating-linear-gradient(135deg, var(--pencil) 0 3px, var(--background) 3px 8px)",
 }
 
 export function Dollar({ period }: { period: Period }) {
@@ -50,7 +50,7 @@ export function Dollar({ period }: { period: Period }) {
 function Shares({ d, share }: { d: Facts; share: number }) {
   return (
     <div className="max-w-4xl">
-      <dl className="grid grid-cols-2 gap-x-5 border-y border-foreground/30 py-6 sm:gap-x-8">
+      <dl className="grid grid-cols-2 gap-x-5 border-y border-border py-6 sm:gap-x-8">
         <Figure
           name="Our trades"
           value={share}
@@ -65,7 +65,7 @@ function Shares({ d, share }: { d: Facts; share: number }) {
 
       <div aria-hidden="true" className="relative mt-8 h-12">
         <div className="flex h-full border-2 border-foreground">
-          <div className="bg-for" style={{ width: `${share * 100}%` }} />
+          <div className="bg-series" style={{ width: `${share * 100}%` }} />
           <div className="flex-1" style={STRIPES} />
         </div>
         {d.random_share !== null && (
@@ -76,13 +76,13 @@ function Shares({ d, share }: { d: Facts; share: number }) {
         )}
       </div>
       <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-1 leading-snug">
-        <Key swatch={<span className="block size-4 bg-for" />}>
+        <Key swatch={<span className="block size-4 bg-series" />}>
           The dollar, {percent(share, 0)}
         </Key>
         <Key
           swatch={
             <span
-              className="block size-4 border border-against"
+              className="block size-4 border border-pencil"
               style={STRIPES}
             />
           }
@@ -171,7 +171,7 @@ function ByCount({ groups }: { groups: Facts["by_count"] }) {
                 >
                   <span className="flex-1" style={STRIPES} />
                   <span
-                    className="bg-for"
+                    className="bg-series"
                     style={{ height: `${g.share * 100}%` }}
                   />
                 </span>

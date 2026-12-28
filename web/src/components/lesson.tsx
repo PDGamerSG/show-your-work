@@ -81,11 +81,11 @@ export function Lesson() {
           Print the lesson
         </Button>
       </div>
-      <ol className="mt-4 border-t border-foreground/30">
+      <ol className="mt-4 border-t border-border">
         {STEPS.map(([minutes, title, text]) => (
           <li
             key={title}
-            className="gap-x-5 border-b border-foreground/30 py-2 sm:grid sm:grid-cols-[8.5rem_1fr]"
+            className="gap-x-5 border-b border-border py-2 sm:grid sm:grid-cols-[8.5rem_1fr]"
           >
             <span className="block font-mono text-base text-muted-foreground">
               {minutes} min

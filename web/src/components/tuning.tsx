@@ -107,7 +107,7 @@ function Game({ t }: { t: Facts }) {
     <>
       <div>
         {/* Stays in view on a phone, where the knobs are taller than the screen. */}
-        <dl className="grid max-w-4xl grid-cols-3 gap-x-4 border-y border-foreground/30 bg-background py-3 max-sm:sticky max-sm:top-0 max-sm:z-10 sm:gap-x-8 sm:py-5">
+        <dl className="grid max-w-4xl grid-cols-3 gap-x-4 border-y border-border bg-background py-3 max-sm:sticky max-sm:top-(--bar) max-sm:z-10 sm:gap-x-8 sm:py-5">
           <Figure name="Practice" value={signedPercent(returns[mix])} />
           <Figure
             name="Best so far"
@@ -279,7 +279,7 @@ function Opened({
           The set above is the most dramatic of the three, so do not judge by it
           alone. Here are the other two.
         </p>
-        <ul className="mt-4 max-w-4xl border-t border-foreground/30">
+        <ul className="mt-4 max-w-4xl border-t border-border">
           {t.other_sets.map((set) => (
             <li key={set.name} className="border-b border-border py-3">
               <strong className="block leading-snug">{set.name}</strong>
@@ -382,7 +382,7 @@ function Dots({ t, mix }: { t: Facts; mix: number }) {
               if (!active || !payload?.length) return null
               const dot = payload[0].payload as (typeof dots)[number]
               return (
-                <div className="rounded-lg border border-foreground bg-popover px-3 py-2 text-base leading-6 text-foreground">
+                <div className="rounded-lg border border-input bg-popover px-3 py-2 text-base leading-6 text-foreground shadow-xl shadow-black/40">
                   <TipRow name="Practice" value={dot.x} />
                   <TipRow name="Final test" value={dot.y} />
                 </div>

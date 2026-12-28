@@ -141,7 +141,7 @@ export function DaySheet({
               ? `Answers changed since ${date(previous)} · ${changed.join(", ")}.`
               : `No answers changed since ${date(previous)}.`}
       </p>
-      <dl className="mt-5 grid grid-cols-2 items-end gap-4 border-b border-foreground/30 pb-3">
+      <dl className="mt-5 grid grid-cols-2 items-end gap-4 border-b border-border pb-3">
         <div>
           <dt className="leading-snug">Planned loss if every stop worked</dt>
           <dd className="font-heading text-2xl font-bold">

@@ -87,5 +87,5 @@ it("keeps the page alive when one part has broken data", async () => {
   )
   render(<Lineup period="final" />)
   expect(await screen.findByText("This part could not be loaded")).toBeTruthy()
-  expect(screen.getByRole("heading", { name: /Which one/ })).toBeTruthy()
+  expect(screen.getByRole("heading", { name: /Which curve/ })).toBeTruthy()
 })

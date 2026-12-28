@@ -129,7 +129,7 @@ function Game({ t }: { t: Facts }) {
 
         <div className="mt-6 grid max-w-4xl gap-x-10 gap-y-5 md:grid-cols-2">
           {t.knobs.map(({ setting, values }, knob) => (
-            <div key={setting}>
+            <div key={setting} data-tour-control={knob === 0 || undefined}>
               <p id={`knob-${knob}`} className="leading-snug">
                 <strong>{KNOB_TEXT[setting].name}.</strong>{" "}
                 {KNOB_TEXT[setting].question}

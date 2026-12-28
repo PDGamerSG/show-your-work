@@ -1,4 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react"
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import App from "./App"
 import { CHAPTERS, chapterOf, placeIn } from "@/lib/chapters"
@@ -28,7 +35,7 @@ afterEach(() => {
   cleanup()
   forgetAll()
   vi.unstubAllGlobals()
-  window.location.hash = ""
+  history.replaceState(null, "", "/")
 })
 
 const goTo = (hash: string) => {
@@ -46,14 +53,14 @@ it("finds the chapter of a section, a shared day and an unknown address", () => 
 
 it("opens with the first chapter and reads nothing for the others", async () => {
   render(<App />)
-  await screen.findByText(/Five simple rules/)
+  await screen.findByText(/factors vote to BUY/)
   expect(asked.some((url) => url.includes("lineup.json"))).toBe(true)
   expect(asked.some((url) => url.includes("tuning.json"))).toBe(false)
 })
 
 it("has every section it lists, in the chapter that lists it", async () => {
   render(<App />)
-  await screen.findByText(/Five simple rules/)
+  await screen.findByText(/factors vote to BUY/)
   for (const chapter of CHAPTERS) {
     goTo(chapter.id)
     for (const [id] of chapter.sections) {
@@ -66,12 +73,12 @@ it("has every section it lists, in the chapter that lists it", async () => {
 
 it("opens the right chapter for a link to a section", async () => {
   render(<App />)
-  await screen.findByText(/Five simple rules/)
+  await screen.findByText(/factors vote to BUY/)
   goTo("tuning")
   expect(
     screen.getByRole("link", { name: "Results" }).getAttribute("aria-current")
   ).toBe("true")
-  expect(screen.queryByText(/Five simple rules/)).toBeNull()
+  expect(screen.queryByText(/factors vote to BUY/)).toBeNull()
   expect(Element.prototype.scrollIntoView).toHaveBeenCalled()
 })
 
@@ -81,4 +88,54 @@ it("changes the years for the whole page", async () => {
     await screen.findByRole("button", { name: "Show practice instead" })
   )
   expect(screen.getByText(/Showing: Practice/)).toBeTruthy()
+})
+
+it("walks through six section addresses by keyboard, then leaves focus in the book", async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const start = await screen.findByRole("link", {
+    name: "Take the one-minute tour",
+  })
+  start.focus()
+  await user.keyboard("{Enter}")
+  const tour = screen.getByRole("navigation", { name: "One-minute tour" })
+  const button = (name: string) => within(tour).getByRole("button", { name })
+  expect(document.activeElement).toBe(button("Next"))
+  expect(button("Back").hasAttribute("disabled")).toBe(true)
+  const stops = ["day", "lineup", "results", "tuning", "peek", "risk"]
+  for (const [i, id] of stops.entries()) {
+    if (i) await user.keyboard("{Enter}")
+    expect(location.hash).toBe("#" + id)
+    expect(document.querySelector("header")?.id).toBe(chapterOf(id).id)
+    expect(within(tour).getByRole("status").textContent).toContain(
+      `${i + 1} of 6`
+    )
+  }
+  expect(button("Next").hasAttribute("disabled")).toBe(true)
+  expect(document.activeElement).toBe(button("Close"))
+  await user.click(button("Back"))
+  expect(location.hash).toBe("#peek")
+  await user.keyboard("{Escape}")
+  expect(tour.isConnected).toBe(false)
+  expect(document.activeElement?.id).toBe("peek-title")
+  expect(location.hash).toBe("#peek")
+})
+
+it("lets a reader leave the tour with Close or a normal section link", async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const start = await screen.findByRole("link", {
+    name: "Take the one-minute tour",
+  })
+  await user.click(start)
+  const bar = () =>
+    screen.queryByRole("navigation", { name: "One-minute tour" })
+  await user.click(within(bar()!).getByRole("button", { name: "Close" }))
+  expect(bar()).toBeNull()
+  expect(location.hash).toBe("#day")
+  await user.click(start)
+  expect(bar()).toBeTruthy()
+  goTo("money")
+  expect(bar()).toBeNull()
+  expect(document.querySelector("header")?.id).toBe("result")
 })

@@ -45,21 +45,19 @@ export function Lineup({ period }: { period: Period }) {
       })
     )
   )
+  const sample = data.status === "ready" ? data.data.lineups[0] : undefined
   return (
     <Section
       id="lineup"
-      title="One of these used real information. The other five are fakes. Which one?"
-      intro={
-        <p>
-          Each curve is the extra profit from adding one factor to the other
-          four. The fakes are the same factor with its dates moved, so it acts
-          on the wrong days.
-        </p>
+      beforeTitle={
+        <p className="mb-2">A fake moves the votes to other days.</p>
       }
+      title="Which curve is real?"
+      intro={<p>Each curve shows how much the factor added to profit.</p>}
       first
       notes={[
-        ["Fakes made", "999"],
-        ["Fakes shown", "5"],
+        ["Fakes made", sample ? count(sample.all_fakes?.length) : "…"],
+        ["Fakes shown", sample ? count(sample.curves.length - 1) : "…"],
         ["Picked by", "a fixed seed"],
         ["Order", "new each visit"],
       ]}
@@ -177,6 +175,7 @@ function Panels({ lineup, factor, guess, onGuess, next }: PanelsProps) {
       <div
         role="group"
         aria-label="Six curves"
+        data-tour-control
         className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"
       >
         {lineup.curves.map((curve, i) => {

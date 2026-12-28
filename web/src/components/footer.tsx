@@ -9,6 +9,10 @@ export const PERIOD_NAMES: Record<Period, string> = {
 /** The day the one final test ran, from final_receipt.json. footer.test.tsx compares the two. */
 export const OPENED = "28 Dec 2026"
 
+const REPOSITORY = "https://github.com/PDGamerSG/show-your-work"
+const FILES = REPOSITORY + "/blob/main"
+const logs = Object.keys(import.meta.glob("../../../docs/*_LOG.md"))
+
 const SOURCES = [
   [
     "European Central Bank",
@@ -42,6 +46,22 @@ export function Footer({
         <p className="font-heading text-2xl font-bold">
           Past data only. Not advice.
         </p>
+        <nav
+          aria-label="Project files"
+          className="mt-2 flex flex-wrap gap-x-6 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center"
+        >
+          <a href={REPOSITORY}>Code</a>
+          {logs.map((path) => {
+            const file = path.split("/").at(-1)!
+            return (
+              <a key={file} href={`${FILES}/docs/${file}`}>
+                {file.replace("_LOG.md", " log")}
+              </a>
+            )
+          })}
+          <a href={`${FILES}/reports/final.md`}>Final report</a>
+          <a href={`${FILES}/submission/one-page.pdf`}>One-page summary</a>
+        </nav>
 
         {index.periods.length > 1 && (
           <div className="mt-7">

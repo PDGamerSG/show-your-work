@@ -10,6 +10,7 @@ services:
         value: "22"
     domains:
       - showyourwork.pallabdas.me
+      - dataheads.pallabdas.me
     headers:
       - path: /*
         name: X-Content-Type-Options

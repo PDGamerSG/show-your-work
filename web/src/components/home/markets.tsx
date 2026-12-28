@@ -57,7 +57,7 @@ function Row({ market: m, period }: { market: Market; period: Period }) {
       </span>
       <span className="min-w-0">
         <span className="block leading-5 font-semibold">{m.currency}</span>
-        <span className="block truncate text-sm leading-4 text-muted-foreground">
+        <span className="block text-sm leading-4 text-balance text-muted-foreground">
           {m.name}
         </span>
       </span>

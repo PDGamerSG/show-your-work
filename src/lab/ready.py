@@ -200,8 +200,8 @@ def checklist(largest_fall: float) -> list[dict]:
             "late",
             "evidence",
             "The final profit survives orders filled up to a week late",
-            "Results",
-            "results",
+            "Crashes and limits",
+            "risk",
             filled_late(published("final", "late")["steps"]),
         ),
         row(
@@ -224,7 +224,7 @@ def checklist(largest_fall: float) -> list[dict]:
             None,
             (
                 NOT_STARTED,
-                f"0 of {FORWARD_MONTHS} months. This hackathon allows only past or made-up data.",
+                f"0 of {FORWARD_MONTHS} months. The system has only ever seen past data.",
             ),
         ),
         row(

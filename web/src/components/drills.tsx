@@ -39,7 +39,11 @@ export function Drills() {
                     </div>
                     <div className="border-l-2 border-foreground pl-4">
                       <dt className="font-bold">With the control</dt>
-                      <dd>{d.with_control}</dd>
+                      <dd>
+                        {d.with_control}
+                        {d.id === "knight" &&
+                          " The two sets of books must agree to one cent, so the run stops that day."}
+                      </dd>
                     </div>
                   </dl>
                   <p className="mt-4 flex items-start gap-2">

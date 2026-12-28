@@ -96,16 +96,31 @@ export function CrashDays({ data, period }: { data: Crashes; period: Period }) {
     )
   const empty = events.filter((e) => !Object.keys(e.on.held).length).length
   const { start, end, currency, on, off } = event
+  const franc = events.find((e) => e.currency === "CHF")
+  const unchanged = events.every(
+    (e) => Math.abs(e.on.actual - e.off.actual) < 0.00001
+  )
   const same = holdings(on.held) === holdings(off.held)
   const practice = period === "development"
   return (
     <div className="max-w-4xl">
       <p>
         We held nothing when {empty} of {events.length} crashes began.{" "}
-        <strong className="marker">The votes kept us out.</strong>
+        <strong className="marker">
+          {unchanged
+            ? "The jump rule changed nothing in any of them."
+            : "The jump rule changed little in them."}
+        </strong>
       </p>
       <p className="mt-1 max-w-[44rem]">
-        The jump rule limits each trade’s size. It helped most with the franc.
+        The rule limits each trade’s size, and it shows on other days.{" "}
+        {franc && (
+          <>
+            If the franc had jumped on the worst day for us, we would have lost{" "}
+            {percent(-franc.on.worst, 1)} with the rule and{" "}
+            {percent(-franc.off.worst, 1)} without it.{" "}
+          </>
+        )}
         We already knew about that crash when we chose {percent(franc_jump, 0)}{" "}
         for the franc.
       </p>

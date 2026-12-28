@@ -20,7 +20,7 @@ The page shows the same list: [Before real money](https://trademaster.pallabdas.
 | The final profit survives twice the costs | [Final report](../reports/final.md#if-trading-cost-more) | met | At twice the costs the final test returned +9.3%. The practice years lost money at our own costs, and returned -12.6% at twice. |
 | The final profit survives orders filled up to a week late | [Results](https://trademaster.pallabdas.me/#results) | met | With orders 1 to 5 trading days late, the final test returned between +1.8% and +11.9%. At 9 days late it returned -0.3%. Stops still acted on time. |
 | The prices are ones we could really trade at | [What we know about fills](research/fills.md) | not met | We use 1 reference rate a day for each of 9 currencies. The central bank that publishes them advises against trading on them. |
-| A record of 12 new months that nobody had seen | A dated record, added to each day | not started | 0 of 12 months. This hackathon allows only past or made-up data. |
+| A record of 12 new months that nobody had seen | A dated record, added to each day | not started | 0 of 12 months. The system has only ever seen past data. |
 
 ### The machinery
 

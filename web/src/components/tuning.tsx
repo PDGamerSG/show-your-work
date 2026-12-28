@@ -488,7 +488,7 @@ function Ours({ t }: { t: Facts }) {
   const nearLost = lost(near.map((i) => practice.returns[i]))
   const nearMade = near.filter((i) => final.returns[i] > 0).length
   return (
-    <Part title="Where did our own settings come?">
+    <Part title="Where did our own settings rank?">
       <p className="max-w-[42rem]">
         We fixed them before the final test. In practice they came{" "}
         <strong>

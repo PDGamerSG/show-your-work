@@ -62,4 +62,27 @@ describe("loader", () => {
     vi.stubGlobal("fetch", answer("[]"))
     expect(await load.drills()).toEqual([])
   })
+
+  it("points to afterwards for missing entries and rejects a wrong net vote", async () => {
+    vi.stubGlobal("fetch", answer("", 404))
+    expect((await failure(load.entries("final")))?.message).toContain(
+      "afterwards"
+    )
+    const row = {
+      decided: "2017-01-06",
+      votes: [1, 0, 1, 0, 0],
+      net_votes: -2,
+      sentence: "BUY the Canadian dollar.",
+    }
+    vi.stubGlobal(
+      "fetch",
+      answer(
+        JSON.stringify({
+          label: "Looked at after the result.",
+          by_trade: { "2017-01-09-CAD": row },
+        })
+      )
+    )
+    expect((await failure(load.entries("final")))?.kind).toBe("broken")
+  })
 })

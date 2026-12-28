@@ -414,6 +414,14 @@ export interface Trade {
   exit_reason: string
 }
 
+export interface Entries {
+  label: string
+  by_trade: Record<
+    string,
+    Pick<DayDecision, "votes" | "net_votes" | "sentence"> & { decided: string }
+  >
+}
+
 export interface CallDay {
   date: string
   currency: string

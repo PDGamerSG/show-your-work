@@ -8,7 +8,8 @@ export const LEVELS = {
   value: { min_gap: 0.05 },
   storm: { ratio: 1.5 },
   crowd: { extreme_pct: 0.9, leaving_weeks: 4 },
-  decision: { enter_votes: 2 },
+  decision: { enter_votes: 2, exit_votes: 0 },
+  sizing: { stop_sigmas: 5 },
 }
 
 const periods = LEVELS.trend.lookbacks

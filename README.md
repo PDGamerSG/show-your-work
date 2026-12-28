@@ -94,7 +94,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 
 ## Try it yourself
 
-[The dashboard](https://trademaster.pallabdas.me/dashboard/) holds everything in one place. Its tools use past data only, and the practice exchange is a separate page.
+[The dashboard](https://trademaster.pallabdas.me/dashboard/) holds everything in one place. Its tools use past data only. The practice exchange sits beside them and is not part of the test.
 
 | Tool | What you can do |
 |---|---|
@@ -103,7 +103,7 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Build | Make your own rules. Practice years first, every try counted against luck, and the final years closed until you lock one system |
 | Shock | Move the prices on any day and see the loss |
 | Mix | Combine several systems and see if it helps |
-| [Practice exchange](https://trademaster.pallabdas.me/exchange/) | Trade at simulated prices with fake money, look up past prices, or watch live ones |
+| [Practice exchange](https://trademaster.pallabdas.me/dashboard/#/exchange) | Trade at simulated prices with fake money, look up past prices, or watch live ones |
 
 Do you write Python? `uv run lab rule examples/rules/slow_average.py` tests a rule of your own the way we tested ours. [Add a rule in five minutes](docs/ADD_A_RULE.md).
 

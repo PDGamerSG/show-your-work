@@ -33,6 +33,7 @@ import type {
   Trade,
   Waiting,
   Year,
+  YourTrade,
 } from "./types"
 
 /** What went wrong, in words a visitor can act on. */
@@ -255,7 +256,7 @@ const isSameMoney: Check = (v) =>
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|same_money|teams|tuning|waiting)\.json$/
+  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|same_money|teams|tuning|waiting|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -281,6 +282,29 @@ const isPeeking: Check = (v) => {
 const isTeams: Check = (v) =>
   has("label", "votes_needed", "teams")(v) &&
   listOf(has("factors", "development", "final"))((v as Teams).teams)
+
+const isYourTrade: Check = (v) => {
+  if (!labelled(v)) return false
+  const t = v as YourTrade
+  return (
+    [
+      t.balance,
+      t.days,
+      t.planned_loss,
+      t.stress_loss,
+      t.position_cap,
+      t.stop_moves,
+    ].every((x) => Number.isFinite(x) && x > 0) &&
+    t.currencies?.length > 0 &&
+    t.currencies.every(
+      (c) =>
+        Object.hasOwn(CURRENCY_NAMES, c.code) &&
+        [c.jump, c.cost, c.moves?.calm, c.moves?.usual, c.moves?.rough].every(
+          (x) => Number.isFinite(x) && x > 0
+        )
+    )
+  )
+}
 
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
@@ -351,6 +375,7 @@ export const load = {
     ),
   tuning: () => once<Tuning>("tuning.json", isTuning),
   peeking: () => once<Peeking>("peeking.json", isPeeking),
+  yourTrade: () => once<YourTrade>("your_trade.json", isYourTrade),
   teams: () => once<Teams>("teams.json", isTeams),
   summary: (p: Period) =>
     once<Summary>(

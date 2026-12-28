@@ -10,7 +10,7 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
-from afterwards import LABEL, peeking, teams, tuning
+from afterwards import LABEL, peeking, teams, tuning, your_trade
 from afterwards.backing import backers
 from afterwards.calls import calls
 from afterwards.crashes import crashes
@@ -46,6 +46,7 @@ SHARED: dict[str, Callable[[dict], object]] = {
     "peeking": peeking.page,
     "teams": teams.page,
     "tuning": tuning.build,
+    "your_trade": your_trade.page,
 }
 
 

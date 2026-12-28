@@ -591,3 +591,42 @@ export interface SameMoney {
   label: string
   rows: SameMoneyRow[]
 }
+
+export type Mood = "calm" | "usual" | "rough"
+
+export interface YourCurrency {
+  code: string
+  /** The sudden jump each position is sized to survive. 0.08 is 8%. */
+  jump: number
+  /** The charge on one order, as a share of its value. */
+  cost: number
+  /** The normal daily move on calm, usual and rough days. */
+  moves: Record<Mood, number>
+}
+
+/** The rules a visitor can try on made-up prices, and trades from the real engine to check them. */
+export interface YourTrade {
+  label: string
+  balance: number
+  /** Trading days after the decision. */
+  days: number
+  planned_loss: number
+  stress_loss: number
+  position_cap: number
+  /** The stop line, in normal daily moves. */
+  stop_moves: number
+  currencies: YourCurrency[]
+  checks: {
+    currency: string
+    side: 1 | -1
+    move: number
+    path: number[]
+    turn: number | null
+    size: number
+    closed: number
+    reason: string
+    planned_loss: number
+    costs: number
+    net: number
+  }[]
+}

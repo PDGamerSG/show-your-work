@@ -1,0 +1,191 @@
+import { CURRENCY_NAMES } from "./day"
+import { money, percent } from "./format"
+import type { YourCurrency, YourTrade } from "./types"
+
+export type Side = 1 | -1
+
+export interface Plan {
+  currency: YourCurrency
+  side: Side
+  /** The normal daily move. 0.005 is 0.5%. */
+  move: number
+  /** Each day's price change since the decision, for day 1 onward. */
+  path: number[]
+  /** The first day the votes no longer agree, or null if they always do. */
+  turn: number | null
+}
+
+export interface SizeRule {
+  id: "stop" | "jump" | "cap"
+  /** The largest position this rule allows, as a share of the balance. */
+  size: number
+}
+
+/** The three size rules in rules.toml. The smallest answer is the size. */
+export function sizeRules(
+  rules: YourTrade,
+  { jump }: YourCurrency,
+  move: number
+): SizeRule[] {
+  return [
+    { id: "stop", size: rules.planned_loss / (move * rules.stop_moves) },
+    { id: "jump", size: rules.stress_loss / jump },
+    { id: "cap", size: rules.position_cap },
+  ]
+}
+
+export const smallest = (sizes: SizeRule[]) =>
+  sizes.reduce((least, rule) => (rule.size < least.size ? rule : least))
+
+export type Ending = "stop" | "votes" | "end"
+
+export interface Outcome {
+  size: number
+  /** Prices are compared with the price at the decision, which is 1. */
+  entry: number
+  stop: number
+  exit: number
+  /** The day the rule said "get out", and the day we did. */
+  noticed: number
+  closed: number
+  ending: Ending
+  planned_loss: number
+  costs: number
+  net: number
+}
+
+/** Follow one trade the way the engine does: see a price today, act at tomorrow's. */
+export function follow(rules: YourTrade, plan: Plan): Outcome {
+  const { currency, side, move, path, turn } = plan
+  const last = path.length
+  const price = (day: number) => (day === 0 ? 1 : 1 + path[day - 1])
+  const { size } = smallest(sizeRules(rules, currency, move))
+  const units = size * rules.balance
+  const entry = price(1)
+  const distance = move * rules.stop_moves
+  const stop = entry * (1 - side * distance)
+
+  let noticed = last
+  let ending: Ending = "end"
+  for (let day = 1; day < last; day++) {
+    if (side * (price(day) - stop) <= 0) ending = "stop"
+    else if (turn !== null && day >= turn) ending = "votes"
+    else continue
+    noticed = day
+    break
+  }
+  const closed = Math.min(noticed + 1, last)
+  const exit = price(closed)
+  const costs = units * currency.cost * (entry + exit)
+  return {
+    size,
+    entry,
+    stop,
+    exit,
+    noticed,
+    closed,
+    ending,
+    planned_loss: units * entry * distance,
+    costs,
+    net: side * units * (exit - entry) - costs,
+  }
+}
+
+export type Shape = "with" | "against" | "jump" | "back"
+
+export const SHAPES: [id: Shape, name: string][] = [
+  ["with", "It goes our way"],
+  ["against", "It slides against us"],
+  ["jump", "It jumps past the stop"],
+  ["back", "It dips, then comes back"],
+]
+
+/** A made-up price path that shows one thing the rules do. */
+export function shapePath(
+  shape: Shape,
+  rules: YourTrade,
+  currency: YourCurrency,
+  side: Side,
+  move: number
+): number[] {
+  const stop = move * rules.stop_moves
+  const jumpDay = Math.round(rules.days * 0.4)
+  return Array.from({ length: rules.days }, (_, i) => {
+    const day = i + 1
+    const done = i / (rules.days - 1)
+    const wiggle = move * 0.6 * Math.sin(i * 2.1)
+    if (shape === "with") return side * (stop * 1.2 * done + wiggle)
+    if (shape === "against") return side * (-stop * 1.7 * done + wiggle)
+    if (shape === "jump")
+      return side * (day < jumpDay ? wiggle : -currency.jump)
+    return side * (-stop * 1.15 * Math.sin(done * Math.PI * 1.45) + wiggle)
+  })
+}
+
+/** How far up and down the chart goes: past the stop, and past the jump. */
+export const chartReach = (
+  rules: YourTrade,
+  currency: YourCurrency,
+  move: number
+) => Math.max(currency.jump * 1.2, move * rules.stop_moves * 2)
+
+/** Draw from one day to another in a straight line, so a fast hand leaves no gaps. */
+export function drawLine(
+  path: number[],
+  from: { day: number; change: number },
+  to: { day: number; change: number }
+): number[] {
+  const next = [...path]
+  const steps = Math.abs(to.day - from.day)
+  for (let i = 0; i <= steps; i++) {
+    const part = steps === 0 ? 1 : i / steps
+    const day = from.day + Math.sign(to.day - from.day) * i
+    next[day - 1] = from.change + (to.change - from.change) * part
+  }
+  return next
+}
+
+const NAMES: Record<string, string> = { JPY: "yen", CHF: "Swiss francs" }
+
+export const nameOf = (code: string) =>
+  NAMES[code] ?? `${CURRENCY_NAMES[code] ?? code}s`
+
+export function planSentence(rules: YourTrade, plan: Plan, o: Outcome): string {
+  const worth = money(o.size * rules.balance)
+  const verb = plan.side > 0 ? "Buy" : "Sell"
+  return `${verb} ${worth} of ${nameOf(plan.currency.code)}, ${percent(o.size)} of a ${money(rules.balance)} balance. If the price ${plan.side > 0 ? "falls" : "rises"} ${percent(plan.move * rules.stop_moves)}, get out. That should lose about ${money(o.planned_loss)}.`
+}
+
+const WHY: Record<Ending, (o: Outcome) => string> = {
+  stop: (o) =>
+    `On day ${o.noticed} the price was past the stop line. We got out at the next daily price, on day ${o.closed}.`,
+  votes: (o) =>
+    `On day ${o.noticed} the votes no longer agreed. We got out at the next daily price, on day ${o.closed}.`,
+  end: (o) => `Nothing told us to get out, so we held on to day ${o.closed}.`,
+}
+
+export const whySentence = (o: Outcome) => WHY[o.ending](o)
+
+export function resultSentence(o: Outcome): string {
+  if (Math.round(o.net) === 0) return "You came out level."
+  return o.net > 0 ? `You made ${money(o.net)}.` : `You lost ${money(-o.net)}.`
+}
+
+/** What this trade shows, in one sentence. */
+export function lesson(rules: YourTrade, plan: Plan, o: Outcome): string {
+  const end = 1 + plan.path[plan.path.length - 1]
+  if (o.ending === "stop") {
+    const times = -o.net / o.planned_loss
+    if (times > 1.2)
+      return `That is ${times.toFixed(1)} times the plan. A stop line says when to get out. It does not promise the price. Size is what limits a jump.`
+    if (
+      plan.side * (end - o.exit) >
+      o.planned_loss / (o.size * rules.balance) / 2
+    )
+      return "The price then came back without us. That is what a stop costs."
+    return "The loss was close to the plan. That is the stop doing its job."
+  }
+  if (o.ending === "votes")
+    return "Most trades end this way. We leave when the reason for the trade is gone, in profit or not."
+  return "No rule takes a profit early. We hold a trade for as long as the votes agree."
+}

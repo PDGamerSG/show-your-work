@@ -6,7 +6,7 @@ For any backtest, TradeMaster included. "Practice" is 2005 to 2016. The "final t
 
 1. **Did it beat something simple, with the same amount invested?** In the final test we made 12.4%. Buying all nine currencies at the same size lost 8.1%. In practice we lost 7.3% and that simple choice lost 3.0%.
 2. **Did it beat luck?** We moved all the votes to the wrong dates, 999 times. The real dates beat 988 of these fakes in the final test, and only 476 in practice.
-3. **Did it work on years that nobody used to choose it?** We chose no setting by its result, and we locked the final years until the end. The likely yearly average there is -0.4% to +2.8%. That includes zero.
+3. **Did it work on years that nobody used to choose it?** We froze this system before its test. An earlier dollar-yen experiment used 2017. The likely range for the yearly average is −0.4% to +2.8% with all years and −0.73% to +2.54% [without 2017](../README.md#two-checks-after-the-result). Both include zero.
 4. **Does it survive costs and delay?** At twice the costs the final test made 9.3%. With orders two days late it made 1.8%.
 
 A "no" to any one of them is enough to doubt a result.

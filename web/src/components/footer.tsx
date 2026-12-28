@@ -9,6 +9,7 @@ export const PERIOD_NAMES: Record<Period, string> = {
 /** The day the one final test ran, from final_receipt.json. footer.test.tsx compares the two. */
 export const OPENED = "28 Dec 2026"
 
+export const DEMO = "https://youtu.be/0PdsGRZP7GA"
 export const REPOSITORY = "https://github.com/PDGamerSG/trademaster"
 const FILES = REPOSITORY + "/blob/main"
 export const AI_LOG = `${FILES}/docs/AI_LOG.md`
@@ -90,7 +91,7 @@ export function Footer({
               <p className="mt-2 max-w-[42rem] text-base leading-6 text-muted-foreground">
                 The system was built on the practice years.{" "}
                 {index.periods.includes("final")
-                  ? `The final years stayed locked until the rules were fixed. The final test ran once, on ${OPENED}, India time. Anything we looked at after it says so.`
+                  ? `The final test ran once, on ${OPENED}, India time. An earlier dollar-yen experiment used 2017 data. We show the result without that year under “Leaving one out”.`
                   : "The final years stay locked until the rules are fixed."}
               </p>
             </div>

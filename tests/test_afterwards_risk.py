@@ -144,6 +144,37 @@ def test_limits_reach_published_drawdown_and_check_the_exit(replay):
     assert abs(books[i + 9].sum()) <= net["limit"]
 
 
+def test_every_fixing_over_the_entry_cap_is_accounted_for(replay):
+    result = replay.result
+    runs = published(replay.period, "limits")["dollar_runs"]
+    books, _ = held_books(replay.market, result)
+    net = np.abs(books.sum(axis=1))
+    cap = RULES["limits"]["net_dollar"]
+    covered = []
+    exits = []
+    for run in runs:
+        i = result.dates.index(date.fromisoformat(run["date"]))
+        assert run["decision"] == result.dates[i - 1].isoformat()
+        assert run["before"] == pytest.approx(net[i - 1])
+        assert run["before"] <= cap + 1e-9
+        assert run["after"] == pytest.approx(net[i])
+        covered.extend(range(i, i + run["days"]))
+        if run["planned"] > cap + 1e-9:
+            orders = [d for d in result.decisions if d.day == result.dates[i - 1]]
+            assert [d.order for d in orders if d.order not in (Order.NONE, Order.HOLD)] == [
+                Order.CLOSE
+            ]
+            assert run["closed"] == ["AUD"]
+            exits.append((run["date"], run["days"]))
+    assert covered == np.flatnonzero(net > cap + 1e-9).tolist()
+    if replay.period == "final":
+        assert (len(runs), len(covered)) == (19, 77)
+        assert exits == [("2019-02-07", 10), ("2026-09-21", 9)]
+    else:
+        assert (len(runs), len(covered)) == (10, 35)
+        assert not exits
+
+
 def test_delays_start_at_the_exact_published_total(replay):
     data = late(replay, RULES)
     assert_same({"label": LABEL, **data}, published(replay.period, "late"))

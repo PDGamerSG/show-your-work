@@ -5,8 +5,9 @@ import { Part, Section } from "@/components/section"
 import { Await, Nothing } from "@/components/states"
 import { load } from "@/lib/data"
 import { date, percent } from "@/lib/format"
-import type { Limit, Period } from "@/lib/types"
+import type { DollarRun, Limit, Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
+import { dayHash } from "@/lib/use-day-link"
 import { cn } from "@/lib/utils"
 
 export function Risk({ period }: { period: Period }) {
@@ -30,7 +31,22 @@ export function Risk({ period }: { period: Period }) {
       </Part>
       <Part title="How close did we come to each limit?" className="mt-8">
         <Await from={limits} what="the limits" height={520}>
-          {({ rows }) => <LimitBars rows={rows} />}
+          {({ rows, dollar_runs }) => {
+            const dollars = rows.find((row) => row.name === "Net dollars")
+            return (
+              <>
+                <LimitBars rows={rows} />
+                {dollars && dollar_runs && (
+                  <DollarHistory
+                    key={period}
+                    runs={dollar_runs}
+                    cap={dollars.limit}
+                    period={period}
+                  />
+                )}
+              </>
+            )
+          }}
         </Await>
       </Part>
       <Part title="The trades we refused" className="mt-9">
@@ -44,6 +60,53 @@ export function Risk({ period }: { period: Period }) {
         </Await>
       </Part>
     </Section>
+  )
+}
+
+function DollarHistory({
+  runs,
+  cap,
+  period,
+}: {
+  runs: DollarRun[]
+  cap: number
+  period: Period
+}) {
+  if (!runs.length) return null
+  const days = runs.reduce((total, run) => total + run.days, 0)
+  const above = runs.filter((run) => run.planned > cap + 1e-9)
+  return (
+    <div className="mt-5 max-w-[44rem] space-y-3">
+      <h4 className="text-xl font-semibold">
+        When net dollars exceeded {amount(cap)}
+      </h4>
+      <p>
+        The cap applies when opening positions. Closing one can remove an offset
+        and increase exposure. We counted {days} trading days above the cap in{" "}
+        {runs.length} separate stretches.
+      </p>
+      <p>
+        {runs.length - above.length} stretches started with a plan inside the
+        cap or exactly on it. Prices and costs can change the percentage before
+        the next daily balance is recorded.
+      </p>
+      {above.map((run) => (
+        <p key={run.date} className="border-l-2 border-against pl-4">
+          <strong>{date(run.date)}.</strong> Exposure went from{" "}
+          {percent(run.before)} to {percent(run.after)} and stayed above the cap
+          for {run.days} trading days. At the previous prices the plan already
+          implied {percent(run.planned)}.{" "}
+          {run.closed.map((currency) => (
+            <a
+              key={currency}
+              href={dayHash(period, { date: run.decision, currency })}
+            >
+              See the {currency} exit decision on {date(run.decision)}
+            </a>
+          ))}
+        </p>
+      ))}
+    </div>
   )
 }
 

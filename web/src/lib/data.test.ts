@@ -56,6 +56,21 @@ describe("loader", () => {
     expect((await failure(load.lineup("final")))?.kind).toBe("broken")
   })
 
+  it("rejects an exposure crossing dated before its decision", async () => {
+    const run = {
+      decision: "2026-09-21",
+      date: "2026-09-18",
+      before: 0.736,
+      planned: 0.936,
+      after: 0.941,
+      days: 9,
+      closed: ["AUD"],
+    }
+    const file = { label: "After the test", rows: [], dollar_runs: [run] }
+    vi.stubGlobal("fetch", answer(JSON.stringify(file)))
+    expect((await failure(load.limits("final")))?.kind).toBe("broken")
+  })
+
   it("tries again after a failure", async () => {
     vi.stubGlobal("fetch", answer("", 500))
     expect((await failure(load.drills()))?.kind).toBe("network")

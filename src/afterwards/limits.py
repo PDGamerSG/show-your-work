@@ -1,5 +1,7 @@
 """Compare order sizes, positions after fills and balance falls with their limits."""
 
+from collections import defaultdict
+
 import numpy as np
 
 from showwork.concentration import held_books
@@ -41,20 +43,47 @@ def peak(name, limit, dates, values, note="") -> dict:
     }
 
 
-def dollar_note(result: Result, net: np.ndarray, limit: float) -> str:
-    """Was the peak already over the line at the previous fixing's prices?"""
-    i = int(np.argmax(net))
-    if net[i] <= limit:
-        return ""
-    decisions = [d for d in result.decisions if d.day == result.dates[i - 1]]
-    planned = abs(sum(d.weight for d in decisions))
-    closed = [NAMES[d.currency] for d in decisions if d.order == Order.CLOSE]
-    if net[i - 1] <= limit < planned and closed:
-        return (
-            f"Closing the {', '.join(closed)} position took net dollars "
-            f"from {net[i - 1]:.1%} to {net[i]:.1%} of the balance."
+def dollar_crossings(result: Result, net: np.ndarray, limit: float) -> list[dict]:
+    """Group consecutive fixings over the entry cap. Orders fill one fixing later."""
+    by_day = defaultdict(list)
+    for decision in result.decisions:
+        by_day[decision.day].append(decision)
+    runs = []
+    for i in range(1, len(net)):  # The account starts flat.
+        if net[i] <= limit + 1e-9:
+            continue
+        if net[i - 1] > limit + 1e-9:
+            runs[-1]["days"] += 1
+            continue
+        day = result.dates[i - 1]
+        orders = by_day[day]
+        runs.append(
+            {
+                "decision": day.isoformat(),
+                "date": result.dates[i].isoformat(),
+                "before": float(net[i - 1]),
+                "planned": abs(sum(d.weight for d in orders)),
+                "after": float(net[i]),
+                "days": 1,
+                "closed": [d.currency for d in orders if d.order == Order.CLOSE],
+            }
         )
-    return "Price changes took net dollars above the limit."
+    return runs
+
+
+def dollar_note(runs: list[dict], limit: float, peak_day: str) -> str:
+    """Only attribute a crossing to exits if the plan already exceeded the cap."""
+    for run in runs:
+        if run["date"] != peak_day:
+            continue
+        if run["planned"] > limit + 1e-9 and run["closed"]:
+            names = ", ".join(NAMES[c] for c in run["closed"])
+            return (
+                f"Closing the {names} position took net dollars "
+                f"from {run['before']:.1%} to {run['after']:.1%} of the balance."
+            )
+        return "The planned exposure was within the limit before the next fixing."
+    return "The peak came during a stretch already above the entry limit."
 
 
 def limits(replay: Replay, rules: dict) -> dict:
@@ -65,6 +94,8 @@ def limits(replay: Replay, rules: dict) -> dict:
     order_days = [d.day for d in orders]
     books, _ = held_books(replay.market, result)
     net = np.abs(books.sum(axis=1))
+    runs = dollar_crossings(result, net, caps["net_dollar"])
+    peak_day = dates[int(np.argmax(net))].isoformat()
     monthly, working = falls(result, caps)
 
     rows = []
@@ -83,7 +114,7 @@ def limits(replay: Replay, rules: dict) -> dict:
             result.gross,
             "Prices changed between the order and the next fixing.",
         ),
-        ("Net dollars", "net_dollar", net, dollar_note(result, net, caps["net_dollar"])),
+        ("Net dollars", "net_dollar", net, dollar_note(runs, caps["net_dollar"], peak_day)),
         (
             "Loss in a day",
             "daily_loss",
@@ -111,4 +142,4 @@ def limits(replay: Replay, rules: dict) -> dict:
         ),
     ):
         rows.append(peak(name, caps[key], dates, values, note))
-    return {"rows": rows}
+    return {"rows": rows, "dollar_runs": runs}

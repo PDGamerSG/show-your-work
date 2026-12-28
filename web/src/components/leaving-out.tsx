@@ -59,7 +59,7 @@ export function LeavingOut({ period }: { period: Period }) {
             </Nothing>
           ) : (
             // A new period starts with nothing left out.
-            <Answers key={period} d={d} />
+            <Answers key={period} d={d} period={period} />
           )
         }
       </Await>
@@ -67,7 +67,8 @@ export function LeavingOut({ period }: { period: Period }) {
   )
 }
 
-function Answers({ d }: { d: Facts }) {
+function Answers({ d, period }: { d: Facts; period: Period }) {
+  const overlap = period === "final" && d.years.some((row) => row.year === 2017)
   return (
     <>
       <Part title="Without one currency" className="mt-0">
@@ -91,6 +92,15 @@ function Answers({ d }: { d: Facts }) {
       </Part>
 
       <Part title="Without one year">
+        {overlap && (
+          <p className="mb-4 max-w-[42rem] border-l-2 border-series pl-4">
+            <strong>Why 2017 matters.</strong> Before we froze this system, a
+            separate dollar-yen experiment had used data through 2017.{" "}
+            {yearSentence(d, "2017")} We checked this after seeing the result.
+            Removing one year of returns leaves the original positions in place.
+            It cannot give us a fresh test.
+          </p>
+        )}
         <p className="max-w-[42rem]">
           Here we cut that year out of the daily returns and trade nothing
           again. The yearly average left is{" "}

@@ -54,9 +54,17 @@ it("explains the peaks and changes periods without borrowing final test position
   ).toBeTruthy()
   expect(screen.getByText("21 Sep 2026")).toBeTruthy()
   expect(screen.getByText("100.2%")).toBeTruthy()
+  expect(screen.getByText(/77 trading days above the cap in 19/)).toBeTruthy()
+  const exits = screen.getAllByRole("link", { name: /AUD exit decision/ })
+  expect(exits.map((a) => a.getAttribute("href"))).toEqual([
+    "#day=2019-02-06-AUD&period=final",
+    "#day=2026-09-18-AUD&period=final",
+  ])
   view.rerender(<Risk period="development" />)
   expect(await screen.findByText("22 Apr 2005")).toBeTruthy()
   expect(screen.queryByText("21 Sep 2026")).toBeNull()
+  expect(screen.queryByText(/AUD exit decision/)).toBeNull()
+  expect(screen.getByText(/35 trading days above the cap in 10/)).toBeTruthy()
   await user.click(screen.getByRole("button", { name: /Covid/ }))
   expect(screen.getByText(/This happened after practice/)).toBeTruthy()
   expect(screen.getByText(/3,073 other practice days/)).toBeTruthy()

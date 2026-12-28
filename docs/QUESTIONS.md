@@ -64,7 +64,7 @@ We decide at one daily price and trade at the next, using only what was publishe
 
 ### 11. Was the final test really unseen?
 
-The code refused those years until the rules were frozen, and the test ran once, on GitHub's machine. One year overlaps: an earlier experiment on dollar-yen used 2008 to 2017, lost 1.4% and was dropped, and no setting came from it. The files were in the repository all along, so the lock cannot prove that nobody looked.
+The code refused those years until the rules were frozen, and the test ran once, on GitHub's machine. One year overlaps: an earlier experiment on dollar-yen used 2008 to 2017, lost 1.4% and was dropped, and no setting came from it. Without 2017 the yearly average falls to +0.92%, with a 95% range of −0.73% to +2.54%. This is a check after the result. The files were in the repository all along, so the lock cannot prove that nobody looked.
 
 **Proof:** [freeze.json](../freeze.json), [receipt](../final_receipt.json), [the correction](../README.md#the-result), [known weak points](DESIGN.md#known-weak-points)
 

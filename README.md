@@ -163,7 +163,7 @@ What we made, how it scales, how a company could use it, how to put it in place,
 
 ## Doubt it? Try these
 
-Everything here is on the live page. 
+Everything here is on the live page.
 
 | Your question | Where to look |
 |---|---|

@@ -210,3 +210,18 @@ All of it is made up. `showwork classroom` writes only this file. `showwork web`
 Growth, `effect` and gaps are test points. `effect` is what we added to every pupil who joined, so it is the true answer. `fakes` holds the 999 fake gaps, each made by moving the "joined" label between whole classes. A refused example has a `null` verdict and a `reason`, and leaves out `gap`, `fakes_beaten`, `p` and `fakes`.
 
 `trap` counts how many of `worlds` useless programmes each shuffle calls "Better than luck", using 199 fakes each. `low` and `high` are a 95% range. The seed of the first example was chosen because its useless programme looks good.
+
+## `calls.json`
+
+We looked at these days after the result. Run `uv run afterwards calls` to write both periods.
+Each file holds a small pool for Your call first. The page can play without loading every year.
+
+- `label` says when we made the file. `seed` fixes the draw. `ahead` counts trading days.
+- `trades` counts all openings with a known move and no position already open in that currency.
+- `hits` counts rises after BUY and falls after SELL among those openings. An unchanged price adds no hit.
+- `refused` holds every refusal. `opened` and `stayed` each sample twice that many rows, where available.
+- Each row copies `date`, `currency`, five `readings`, `action`, `gate` and `next_20` from the daily records.
+- All three groups exclude unknown moves and positions already open. Yesterday's orders fill before today's vote.
+- A fixed seed draws by group without using the move. The next five use the next seed.
+
+The price move measures direction. Trade profit also depends on when orders filled, interest and costs.

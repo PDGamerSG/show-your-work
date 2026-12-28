@@ -479,6 +479,27 @@ export interface Limits {
   rows: Limit[]
 }
 
+/** One wish: the same currency, side and reason, refused at every fixing from first to last. */
+export interface RefusedRun {
+  currency: string
+  side: "BUY" | "SELL"
+  reason: "NO_ROOM" | "COOLING_OFF"
+  first: string
+  last: string
+  days: number
+  net_votes: number
+  next_20: Num
+}
+
+export interface Refused {
+  label: string
+  ahead: number
+  no_room: number
+  cooling_off: number
+  cut_to_fit: number
+  runs: RefusedRun[]
+}
+
 export interface Delay {
   first: number
   last: number

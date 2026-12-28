@@ -305,6 +305,21 @@ Delays from zero through ten have separate rows. The remaining averages cover de
 Only votes move, including earlier votes from before the period. Votes never wrap around. Prices, sizes and stops still use the current fixing.
 At zero delay every balance must match the original replay. The total matches `summary.json` exactly.
 
+### `refused.json`
+
+Every order that a risk rule refused. Run `uv run afterwards refused` to write both periods.
+```json
+{"label": "Looked at after the final result. ...", "ahead": 20,
+ "no_room": 66, "cooling_off": 8, "cut_to_fit": 26,
+ "runs": [{"currency": "NZD", "side": "BUY", "reason": "COOLING_OFF",
+           "first": "2017-05-09", "last": "2017-05-12", "days": 4, "net_votes": 2, "next_20": 0.0402}]}
+```
+- `no_room`, `cooling_off` and `cut_to_fit` count orders, by the `gate` in the daily records. They match claim 3 in `reports/`. An order cut to fit was still placed, so it is in no run.
+- The same wish repeats while the votes ask for it. A run is one currency, side and reason, refused at every fixing from `first` to `last`. A gap of one fixing starts a new run.
+- `side` is the sign of the net votes. `days` counts fixings. `net_votes` and `next_20` are those of the first day.
+- `next_20` is the price move over the next `ahead` fixings, copied from the daily records. It is `null` near the end of the period. It leaves out costs and interest.
+- Runs are in date order. A refused order may have been placed later, once the rule allowed it.
+
 ## `teams.json` (shared by both periods, in `web/public/data/`)
 Written by `uv run afterwards teams`, after the final result. Every mix of the five factors, with the published rules, costs and account limits.
 ```json

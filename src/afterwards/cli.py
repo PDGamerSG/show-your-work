@@ -17,6 +17,7 @@ from afterwards.crashes import crashes
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
 from afterwards.limits import limits
+from afterwards.refused import refused
 from afterwards.waiting import waiting
 from afterwards.whatif import try_changes
 from showwork.export import WEB_DATA, write_json
@@ -34,6 +35,7 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "limits": limits,
     "late": late,
     "leaving_out": leaving_out,
+    "refused": refused,
     "waiting": waiting,
 }
 

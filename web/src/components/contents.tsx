@@ -12,7 +12,7 @@ export function TopBar({
   children: ReactNode
 }) {
   return (
-    <div className="sticky -top-13 z-20 border-b border-border bg-background/92 backdrop-blur-md lg:top-0 print:hidden">
+    <div className="sticky -top-13 z-20 border-b border-border bg-background lg:top-0 print:hidden">
       <div className="shell grid grid-cols-[auto_1fr] items-center gap-x-3 sm:gap-x-10 lg:h-(--bar) lg:grid-cols-[auto_1fr_auto]">
         <h1 className="flex h-13 items-center gap-2 text-lg whitespace-nowrap max-sm:text-base sm:gap-2.5 [@media(max-width:22rem)]:[&_svg]:hidden">
           <Logo />

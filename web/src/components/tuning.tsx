@@ -67,7 +67,7 @@ export function Tuning() {
           : []
       }
     >
-      <Await from={data} what="the settings" height={640}>
+      <Await from={data} what="the settings" height={[1593, 918]}>
         {(t) => (
           <>
             <Game t={t} />

@@ -94,14 +94,18 @@ export function Results({
   return (
     <Section
       id="results"
+      lines={[2, 1]}
       title={plain ? plain.headline : "Results"}
       intro={
-        plain && (
-          <>
-            <p>{plain.detail}</p>
-            {other && <OtherYears period={other} onPeriod={onPeriod} />}
-          </>
-        )
+        // Room for both sentences, so the numbers below stay put while they load.
+        <div className="min-h-42 sm:min-h-23">
+          {plain && (
+            <>
+              <p>{plain.detail}</p>
+              {other && <OtherYears period={other} onPeriod={onPeriod} />}
+            </>
+          )}
+        </div>
       }
       notes={
         s
@@ -113,11 +117,11 @@ export function Results({
           : []
       }
     >
-      <Await from={summary} what="the results" height={360}>
+      <Await from={summary} what="the results" height={[416, 240]}>
         {(data) => <Numbers s={data} />}
       </Await>
 
-      <Await from={equity} what="the balance" height={560}>
+      <Await from={equity} what="the balance" height={[2004, 1594]}>
         {(data) =>
           data.dates.length === 0 ? (
             <Nothing title="No balance on file">
@@ -190,7 +194,7 @@ function Numbers({ s }: { s: Summary }) {
     ],
   ]
   return (
-    <dl className="grid max-w-4xl grid-cols-2 gap-x-5 gap-y-6 border-y border-border py-6 sm:gap-x-8 md:grid-cols-3">
+    <dl className="grid max-w-4xl grid-cols-2 gap-x-5 gap-y-6 sm:gap-x-8 md:grid-cols-3">
       {facts.map(([name, value, note]) => (
         <div key={name}>
           <dt className="font-bold">{name}</dt>

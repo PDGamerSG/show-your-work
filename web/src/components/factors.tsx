@@ -52,6 +52,7 @@ export function Factors({ period }: { period: Period }) {
   return (
     <Section
       id="factors"
+      lines={[2, 1]}
       title={
         tested
           ? `${count(helped)} of ${count(list.length)} factors did better than luck`
@@ -65,7 +66,7 @@ export function Factors({ period }: { period: Period }) {
         </p>
       }
     >
-      <Await from={data} what="the factors" height={480}>
+      <Await from={data} what="the factors" height={[1473, 707]}>
         {(factors) =>
           factors.length === 0 ? (
             <Nothing title="No factor tests yet">

@@ -14,7 +14,14 @@
   --text-base--line-height: 1.4rem;
   --text-sm: 0.8125rem;
   /* Tables and charts fill their panel. Sentences stop at 42rem. */
+  --container-3xl: 72rem;
   --container-4xl: 72rem;
+  /* One strong weight for the whole page. */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --default-transition-timing-function: var(--ease-out);
 
   --color-panel: var(--panel);
   --color-raised: var(--raised);
@@ -102,6 +109,10 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--input) var(--background);
+    accent-color: var(--foreground);
+    caret-color: var(--foreground);
     scroll-padding-bottom: var(--tour-height, 0px);
   }
   body {
@@ -116,6 +127,44 @@
   }
   [data-tour-control] {
     scroll-margin-bottom: 0.75rem;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--series) 45%, transparent);
+  }
+  strong {
+    font-weight: 600;
+  }
+  /* A control answers at once, and a long press on it does not select its label. */
+  :is(button, summary, a[data-slot], [role="tab"]) {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  summary {
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    margin: 0 0.6em 0.1em 0.15em;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: -45deg;
+    transition: rotate 180ms var(--ease-out);
+  }
+  [open] > summary::before {
+    rotate: 45deg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    summary::before {
+      transition: none;
+    }
   }
   h1,
   h2,
@@ -132,7 +181,7 @@
   a:not([data-slot]) {
     @apply underline decoration-pencil underline-offset-4 hover:decoration-foreground;
     /* Room for a finger, without moving the lines around it. */
-    padding-block: 0.15em;
+    padding-block: 0.2em;
   }
   a:not([data-slot]):focus-visible,
   summary:focus-visible {
@@ -151,11 +200,14 @@
     margin-inline: auto;
     width: 100%;
     max-width: 78rem;
-    padding-inline: 1rem;
+    /* Clear of the notch when a phone is held sideways. */
+    padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+      max(1rem, env(safe-area-inset-right, 0px));
   }
   @media (min-width: 40rem) {
     .shell {
-      padding-inline: 1.5rem;
+      padding-inline: max(1.5rem, env(safe-area-inset-left, 0px))
+        max(1.5rem, env(safe-area-inset-right, 0px));
     }
   }
   /* Everything inside a panel that asks for the page's colour gets the panel's. */
@@ -165,7 +217,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-xl);
   }
-  [data-slot="chart"] .recharts-cartesian-axis .recharts-text {
+  [data-slot="chart"] .recharts-cartesian-axis-tick-value {
     fill: var(--muted-foreground);
   }
   .marker {
@@ -175,7 +227,6 @@
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
     padding: 0.08em 0.3em;
-    margin: 0 -0.3em;
   }
 }
 

@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from "react"
+import { Component, type CSSProperties, type ReactNode } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
@@ -50,14 +50,21 @@ export function Await<T>({
 }: {
   from: Loaded<T>
   what: string
-  height: number
+  /** One height, or one for a phone and one for a wider screen. */
+  height: number | [phone: number, wide: number]
   children: (data: T) => ReactNode
 }) {
   if (from.status === "loading") {
+    const [phone, wide] = Array.isArray(height) ? height : [height, height]
     return (
       <div role="status">
         <span className="sr-only">Loading {what}</span>
-        <Skeleton className="w-full" style={{ height }} />
+        <Skeleton
+          className="h-(--phone) w-full sm:h-(--wide)"
+          style={
+            { "--phone": `${phone}px`, "--wide": `${wide}px` } as CSSProperties
+          }
+        />
       </div>
     )
   }

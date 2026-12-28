@@ -32,6 +32,7 @@ export function LeavingOut({ period }: { period: Period }) {
   return (
     <Section
       id="leaving-out"
+      lines={[2, 1]}
       title={facts ? leavingTitle(facts) : "Does it hang on one thing?"}
       intro={
         <p>
@@ -50,7 +51,7 @@ export function LeavingOut({ period }: { period: Period }) {
           : []
       }
     >
-      <Await from={data} what="what is left" height={900}>
+      <Await from={data} what="what is left" height={[2510, 1776]}>
         {(d) =>
           d.trades.count === 0 ? (
             <Nothing title="Nothing to leave out">

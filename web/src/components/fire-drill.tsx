@@ -43,6 +43,7 @@ export function FireDrill({ period }: { period: Period }) {
   return (
     <Section
       id="fire-drill"
+      lines={[2, 1]}
       title={
         drill ? drillTitle(drill) : "We raised the bets to test the limits"
       }
@@ -67,7 +68,7 @@ export function FireDrill({ period }: { period: Period }) {
           : []
       }
     >
-      <Await from={data} what="the bigger bets" height={900}>
+      <Await from={data} what="the bigger bets" height={[1564, 1291]}>
         {(d) =>
           d.sizes.length === 0 ? (
             <Nothing title="No bigger bets on file">

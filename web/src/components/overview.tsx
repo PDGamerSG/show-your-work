@@ -44,7 +44,7 @@ export function Overview({ period }: { period: Period }) {
       aria-label={`Balance, ${PERIOD_NAMES[period].toLowerCase()}`}
       className="panel flex flex-col overflow-hidden [&>[role=status]]:p-5"
     >
-      <Await from={equity} what="the balance" height={440}>
+      <Await from={equity} what="the balance" height={[414, 474]}>
         {(data) => (
           <>
             <Chart equity={data} chosen={chosen} period={period} />
@@ -227,7 +227,9 @@ function Markets({
               onClick={() => choose(c.id)}
               className={cn(
                 "relative flex w-full cursor-pointer flex-col px-4 py-3 text-left transition-colors outline-none before:absolute before:inset-x-0 before:-top-px before:h-0.5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-5",
-                active ? "bg-raised before:bg-foreground" : "hover:bg-raised/60"
+                active
+                  ? "bg-raised before:bg-foreground"
+                  : "hover:bg-raised/60 active:bg-raised"
               )}
             >
               <span className="text-base text-muted-foreground">{c.name}</span>
@@ -294,7 +296,7 @@ export function FakesBeaten({ period }: { period: Period }) {
           near the middle.
         </p>
       </div>
-      <Await from={data} what="the factors" height={260}>
+      <Await from={data} what="the factors" height={[366, 256]}>
         {(factors) => (
           <ul className="pb-2">
             {factors.map((f) => (

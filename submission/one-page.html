@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Show Your Work: one page</title>
 <style>
-@page{size:A4;margin:11mm 13mm}
+@page{size:A4;margin:9mm 12mm}
 *{box-sizing:border-box}
-body{font:9.1pt/1.36 "Atkinson Hyperlegible Next","Helvetica Neue",Arial,sans-serif;color:#14213D;margin:0}
+body{font:8.75pt/1.31 "Atkinson Hyperlegible Next","Helvetica Neue",Arial,sans-serif;color:#14213D;margin:0}
 h1{font-size:20pt;margin:0;letter-spacing:-.02em}h2{font-size:10.6pt;margin:7px 0 2px;border-bottom:1px solid #14213D;padding-bottom:1px}
 p{margin:2px 0}ul{margin:2px 0;padding-left:13px}li{margin:1px 0}
 table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px solid #D3DEEB;padding:1.8px 5px;text-align:left;vertical-align:top}th{border-bottom-color:#14213D}
@@ -14,24 +14,24 @@ table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px s
 
 <h2>Design</h2>
 <p>Once a day, five factors vote on nine currencies against the US dollar. Two net votes mean BUY or SELL. Anything less means STAY OUT. Every decision is saved with its reason. Orders fill at the next daily price, after costs. A separate risk check can cut or refuse any trade.</p>
-<table><tr><th>Factor</th><th>Question</th><th>Practice: fakes beaten</th><th>Final test: fakes beaten</th><th>Final verdict</th></tr>
+<table><tr><th>Factor</th><th>Question</th><th style="white-space:nowrap">Fakes beaten,<br>practice</th><th style="white-space:nowrap">Fakes beaten,<br>final test</th><th>Final verdict</th></tr>
 <tr><td>Trend</td><td>Has it been rising?</td><td>721 of 999</td><td>775 of 999</td><td>Can't tell</td></tr>
 <tr><td>Carry</td><td>Does it pay more interest than the dollar?</td><td>270</td><td>982</td><td>Can't tell</td></tr>
 <tr><td>Value</td><td>Is it cheap after inflation?</td><td>315</td><td>999</td><td>Better than luck, but 74% of the gain is from 2017</td></tr>
 <tr><td>Storm</td><td>Is the market panicking? Then ignore Carry.</td><td>982</td><td>356</td><td>No better than luck</td></tr>
-<tr><td>Crowd (our own)</td><td>Is a crowded bet breaking up? Uses the US regulator's trader reports.</td><td>545</td><td>823</td><td>Can't tell</td></tr></table>
+<tr><td style="white-space:nowrap">Crowd (ours)</td><td>Is a crowded bet breaking up? Uses the US regulator's trader reports.</td><td>545</td><td>823</td><td>Can't tell</td></tr></table>
 <p><b>Why fakes?</b> The usual test removes a factor and checks if profit falls. In 400 made-up markets, a random factor passed that test half the time. So each factor is replayed 999 times on the wrong dates. It helps only if the real dates do better.</p>
 
 <div class="two"><div>
 <h2>Results</h2>
-<table><tr><th></th><th>Practice 2005–2016</th><th>Final test 2017–2026</th></tr>
-<tr><td>Return after costs, above cash</td><td>-7.3%</td><td><b>+12.4%</b></td></tr>
+<table><tr><th></th><th style="white-space:nowrap">Practice 2005–16</th><th style="white-space:nowrap">Final test 2017–26</th></tr>
+<tr><td>Return above cash</td><td>-7.3%</td><td><b>+12.4%</b></td></tr>
 <tr><td>Largest fall</td><td>-11.1%</td><td>-5.7%</td></tr>
 <tr><td>Win rate, trades</td><td>38% of 568</td><td>48% of 382</td></tr>
-<tr><td>Months at the +0.33% target</td><td>21%</td><td>26%</td></tr>
+<tr><td>Months at +0.33%</td><td>21%</td><td>26%</td></tr>
 <tr><td>At twice the cost</td><td>-12.6%</td><td>+9.3%</td></tr>
 <tr><td>Hold all nine, no skill</td><td>-18.2%</td><td>-19.7%</td></tr></table>
-<p>Before opening the locked years we fixed what each result would mean. The words we must use: <b>“We can't tell whether it makes money. The target is ruled out.”</b> The final test ran once, on GitHub's machine.</p>
+<p>All after costs. Before opening the locked years we fixed what each result would mean. The words we must use: <b>“We can't tell whether it makes money. The target is ruled out.”</b> The final test ran once, on GitHub's machine.</p>
 </div><div>
 <h2>Risk rules</h2>
 <ul><li>Planned loss per trade: at most 0.5% of the balance. In a sudden jump: about 2%. A jump can go past both. The worst trade lost 0.75%.</li>
@@ -54,6 +54,12 @@ table{border-collapse:collapse;width:100%;margin:3px 0}td,th{border-bottom:1px s
 <li><b>Live trading, alerts, brokers:</b> this is research on past data.</li>
 <li><b>US funds and Indian shares:</b> their price files may not be republished, so judges could not repeat the test.</li></ul>
 </div></div>
+
+<h2>Doubt it? Try these on the live page (added after the result, no rule or verdict changed)</h2>
+<ul><li><b>“Why didn't you tune it?”</b> Turn six knobs yourself. The best of 729 settings made 15.6% in practice, then lost 14.5% in the final test.</li>
+<li><b>“Did it see the future?”</b> The future was scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time.</li>
+<li><b>“Did the risk rules save you?”</b> Mostly not. We held nothing in four of five famous crashes, because of the votes. Net dollar exposure once reached 94% against a 75% limit on new trades.</li>
+<li><b>“Would I do better?”</b> Make your own call on five hidden days, change any vote, or pick your own team of factors.</li></ul>
 
 <h2>AI log, in short</h2>
 <p><b>Used for:</b> research, code, tests and reviews, with Claude Opus and GPT-6.3 Astra agents. The trading system itself uses no AI. <b>What AI got wrong:</b> it called Storm “better than luck” until a second AI reviewer showed that its fakes were too easy. One bug fix moved the practice result from -2.2% to -7.4% and was not listed at first. It printed 26,183 readings slightly wrong. <b>Changed or rejected:</b> a dollar-yen idea that lost money in its own test, a permanent stop after a 12% fall, and a decay alarm with 66% false alarms. An independent AI rebuild of the practice years matched every trade to the cent. Full log: <code>docs/AI_LOG.md</code>.</p>

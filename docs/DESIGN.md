@@ -143,7 +143,11 @@ src/showwork/export.py   the files the page reads
 src/showwork/cli.py      showwork <command>
 src/afterwards/          added after the final test, reads the frozen engine
 src/afterwards/backing.py  who made the trades: how often each factor backed one
+src/afterwards/calls.py    hidden days for "Your call first"
+src/afterwards/crashes.py  five real crashes against every other day's positions
+src/afterwards/late.py     every vote moved later
 src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
+src/afterwards/limits.py   how close each limit came
 src/afterwards/waiting.py  how long each start day waited to be ahead
 src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only

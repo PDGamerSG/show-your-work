@@ -45,13 +45,19 @@ export const CHAPTERS: Chapter[] = [
     id: "five",
     name: "Factors",
     question: "Does each factor earn its place?",
-    sections: [["factors", "The five factors"]],
+    sections: [
+      ["factors", "The five factors"],
+      ["team", "Pick your team"],
+    ],
   },
   {
     id: "checks",
     name: "Checks",
     question: "Can we trust the test itself?",
-    sections: [["classrooms", "Made-up schools"]],
+    sections: [
+      ["peek", "Did it peek?"],
+      ["classrooms", "Made-up schools"],
+    ],
   },
 ]
 

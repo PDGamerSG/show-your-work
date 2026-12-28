@@ -145,6 +145,8 @@ src/afterwards/          added after the final test, reads the frozen engine
 src/afterwards/backing.py  who made the trades: how often each factor backed one
 src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only
+src/afterwards/peeking.py  a made-up future, to see if the past changes
+src/afterwards/teams.py    every mix of the five factors
 web/                     the exercise-book page, reads web/public/data/*.json
 ```
 
@@ -172,6 +174,7 @@ evidence.study(market, votes, rules, start, end) -> Evidence
 - **Was a file edited?** `showwork verify` trades the period again from the raw files. It compares every decision, trade, daily balance, month and story with the page's files, and names each value, missing row and extra row that differs. It shows that nobody changed the results by hand. It cannot show that the code is right.
 - **Are the reasons true?** `tests/test_true_reasons.py` works out all five readings again from the raw files, with its own code. It then reads back every word and number in every development sentence. Planted errors must be caught.
 - **Is the story true?** `tests/test_story.py` does the same for all seven steps and the lesson, for every development trade.
+- **Did it peek?** `afterwards peeking` makes up every number after a cut date, trades again from the raw files and compares everything before the cut. It does this at every 25th fixing. No past decision used a value before its recorded publication date. Two planted cheats show that the test can fail. It trusts our recorded publication dates, and it cannot see revised data or what a person already knew.
 - **Did the limits work?** `study.check_limits` finds every pause again from the balances alone. It stops the run if a position was opened in one. Claim 3 says which limits never acted, because a period cannot test those.
 
 The 20-second demo:

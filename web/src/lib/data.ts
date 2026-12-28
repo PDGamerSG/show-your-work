@@ -21,9 +21,11 @@ import type {
   Lineup,
   Money,
   Month,
+  Peeking,
   Period,
   Story,
   Summary,
+  Teams,
   Tuning,
   Trade,
   Year,
@@ -217,6 +219,22 @@ function missing(path: string) {
   )
 }
 
+/** Every cut needs a real price, and a made-up one for each cut after it. */
+const isPeeking: Check = (v) => {
+  if (!has("label", "prices", "cuts", "honest", "cheats")(v)) return false
+  const { prices, cuts, cheats } = v as Peeking
+  return (
+    listOf(has("date", "decisions", "cheats_changed", "path"))(cuts) &&
+    listOf(has("fixings", "reach", "caught", "development", "final"))(cheats) &&
+    cuts.length === prices.length &&
+    cuts.every((cut, i) => cut.path.length === cuts.length - i - 1)
+  )
+}
+
+const isTeams: Check = (v) =>
+  has("label", "votes_needed", "teams")(v) &&
+  listOf(has("factors", "development", "final"))((v as Teams).teams)
+
 async function read<T>(path: string, check: Check): Promise<T> {
   let response: Response
   try {
@@ -285,6 +303,8 @@ export const load = {
       has("pupils_per_class", "examples", "trap")
     ),
   tuning: () => once<Tuning>("tuning.json", isTuning),
+  peeking: () => once<Peeking>("peeking.json", isPeeking),
+  teams: () => once<Teams>("teams.json", isTeams),
   summary: (p: Period) =>
     once<Summary>(
       `${p}/summary.json`,

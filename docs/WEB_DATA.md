@@ -274,3 +274,30 @@ Each entry in `steps` gives the inclusive range of delays (`first` and `last`, i
 Delays from zero through ten have separate rows. The remaining averages cover delays of 11 to 20 and 21 to 40 fixings.
 Only votes move, including earlier votes from before the period. Votes never wrap around. Prices, sizes and stops still use the current fixing.
 At zero delay every balance must match the original replay. The total matches `summary.json` exactly.
+
+## `teams.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards teams`, after the final result. Every mix of the five factors, with the published rules, costs and account limits.
+```json
+{"label": "Looked at after the final result. ...", "votes_needed": 2,
+ "teams": [{"factors": ["trend", "storm", "crowd"],
+            "development": {"total_return": 0.203264, "trades": 218, "largest_fall": -0.059011},
+            "final": {"total_return": -0.054448, "trades": 185, "largest_fall": -0.076477}}]}
+```
+There are 32 teams, from nobody to all five. All five give the published result. Seven teams never trade: nobody, each factor alone, and Carry with Storm. `votes_needed` is `enter_votes` in `rules.toml`.
+
+## `peeking.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards peeking`, after the final result. It takes about a minute on eight cores. The command stops with an error, and writes nothing, if an earlier decision or balance changed.
+```json
+{"label": "Looked at after the final result. ...", "seed": 20261228, "currency": "EUR",
+ "prices": [1.351, 1.284],
+ "cuts": [{"date": "2016-01-15", "replaced": 142311,
+           "decisions": 25434, "decisions_changed": 0, "balances": 2826, "balances_changed": 0,
+           "later": 25200, "later_changed": 13825, "cheats_changed": [6, 15], "path": [1.068]}],
+ "honest": {"development": -0.072958, "final": 0.124408},
+ "cheats": [{"fixings": 1, "reach": 9, "caught": 226, "development": -0.098857, "final": 0.104624}]}
+```
+- **Cuts.** One at every 25th fixing. `replaced` counts the numbers in the raw files that were not yet published at the cut and were made up. Prices take small random daily steps. The other numbers are drawn at random from a wide range.
+- **Published** means by our own records: a price on its day, an interest rate from the next day, consumer prices after `cpi_lag_months`, and a trader report from its `first_usable_ecb_fixing`.
+- **Changed.** `decisions` and `balances` are counted up to and including the cut. A decision counts as changed if any part of it differs: votes, action, order or size. `later` counts decisions after the cut, and `later_changed` those with another action.
+- **Cheats.** `fixings` is how many fixings early the cheat reads its votes. `cheats_changed` holds its changed earlier decisions, in the order of `cheats`. `reach` is the most that can change, and `caught` counts the cuts where at least one did.
+- **Lines.** `prices` holds the real price of `currency` at each cut. `path` holds the made-up price at each later cut.

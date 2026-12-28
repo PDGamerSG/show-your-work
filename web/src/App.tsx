@@ -12,9 +12,11 @@ import { FrontDoor } from "@/components/front-door"
 import { Risk } from "@/components/limits"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
+import { Peeking } from "@/components/peeking"
 import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
 import { OneTrade } from "@/components/story"
+import { Team } from "@/components/team"
 import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useChapter } from "@/lib/chapters"
@@ -106,8 +108,18 @@ function Book({ index }: { index: Index }) {
         <Drills />
       </>
     ),
-    five: <Factors period={period} />,
-    checks: <Classrooms />,
+    five: (
+      <>
+        <Factors period={period} />
+        <Team />
+      </>
+    ),
+    checks: (
+      <>
+        <Peeking />
+        <Classrooms />
+      </>
+    ),
   }
   return (
     <>

@@ -1,11 +1,12 @@
 // Runs before the page's own script, and asks for the large file that the address needs.
 // It only saves time: lib/data.ts uses an answer it finds here, and reads the file itself if there is none.
 ;(function () {
+  var years = /period=development/.test(location.hash) ? "development" : "final"
   var files = {
-    overview: ["lab/board.json", "final/equity.json"],
-    trades: ["lab/blotter.json"],
+    overview: ["lab/board/" + years + ".json", years + "/equity.json"],
+    trades: ["lab/blotter/" + years + ".json"],
     builder: ["lab/pack.json"],
-    shock: ["lab/shock.json"],
+    shock: ["lab/shock/" + years + ".json"],
     mix: ["lab/mix.json"],
     lineup: ["final/lineup.json"],
     decisions: ["final/lineup.json"],

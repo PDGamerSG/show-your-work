@@ -8,12 +8,12 @@ import { VIEWS } from "./views"
 /** The files that the first screen of each part reads. A missing one here only costs time. */
 const FILES: Record<string, (p: Period) => string[]> = {
   overview: (p) => [
-    "lab/board.json",
+    `lab/board/${p}.json`,
     ...["equity", "summary", "factors"].map((f) => `${p}/${f}.json`),
   ],
-  trades: () => ["lab/blotter.json"],
+  trades: (p) => [`lab/blotter/${p}.json`],
   builder: () => ["lab/pack.json"],
-  shock: () => ["lab/shock.json"],
+  shock: (p) => [`lab/shock/${p}.json`],
   mix: () => ["lab/mix.json"],
   exchange: () => [],
   five: (p) => [

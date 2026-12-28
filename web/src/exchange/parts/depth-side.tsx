@@ -58,7 +58,7 @@ export function DepthSide({
           >
             {formatPrice(row.price, priceDecimals)}
             {mine.has(row.price.toFixed(priceDecimals)) && (
-              <span className="ml-1.5 rounded-sm bg-pen px-1 text-[10px] font-semibold text-background">
+              <span className="ml-1.5 rounded-sm bg-pen px-1 text-xs font-semibold text-background">
                 You
               </span>
             )}

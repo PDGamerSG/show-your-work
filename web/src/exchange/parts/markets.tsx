@@ -319,7 +319,7 @@ const COLUMNS: { label: string; key: SortKey | null; className: string }[] = [
   {
     label: "24h volume",
     key: "quoteVolume",
-    className: "hidden text-right lg:table-cell",
+    className: "hidden text-right split:table-cell",
   },
 ]
 
@@ -473,7 +473,7 @@ function Directory({
             {trades && (
               <th
                 scope="col"
-                className="market-cell hidden text-right text-xs font-normal text-muted-foreground lg:table-cell"
+                className="market-cell hidden text-right text-xs font-normal text-muted-foreground split:table-cell"
               >
                 You hold
               </th>
@@ -655,11 +655,11 @@ function Row({
       <td className="market-cell hidden 2xl:table-cell">
         <RangeMeter low={t.low} high={t.high} last={t.lastPrice} />
       </td>
-      <td className="market-cell hidden text-right text-sm whitespace-nowrap text-muted-foreground tabular-nums lg:table-cell">
+      <td className="market-cell hidden text-right text-sm whitespace-nowrap text-muted-foreground tabular-nums split:table-cell">
         {formatCompact(t.quoteVolume)}
       </td>
       {trades && (
-        <td className="market-cell hidden text-right text-sm whitespace-nowrap tabular-nums lg:table-cell">
+        <td className="market-cell hidden text-right text-sm whitespace-nowrap tabular-nums split:table-cell">
           {held ? (
             <>
               {Number(showLots(held.market, held.lots)).toLocaleString("en-US")}

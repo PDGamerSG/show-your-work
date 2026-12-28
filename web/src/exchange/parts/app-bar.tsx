@@ -74,7 +74,7 @@ export function AppBar({ path }: { path: string }) {
                 href={href}
                 aria-current={open ? "page" : undefined}
                 className={cn(
-                  "flex h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold transition-colors max-sm:px-2",
+                  "flex h-11 items-center gap-2 rounded-lg px-3 text-base font-semibold transition-colors max-sm:gap-1.5 max-sm:px-2 max-sm:text-sm",
                   open
                     ? "bg-raised text-foreground"
                     : "text-muted-foreground hover:bg-raised/60 hover:text-foreground active:bg-raised"
@@ -112,7 +112,7 @@ function AddMoney() {
   return (
     <Button
       variant="outline"
-      className="px-3"
+      className="px-3 max-sm:px-2.5 max-sm:text-sm"
       onClick={() => {
         addMoney()
         setAdded((n) => n + 1)
@@ -123,8 +123,15 @@ function AddMoney() {
       ) : (
         <PlusIcon aria-hidden="true" />
       )}
-      <span aria-live="polite" className="min-w-22 text-left">
-        {added ? "Added" : <>Add {extra}</>}
+      <span aria-live="polite" className="text-left sm:min-w-22">
+        {added ? (
+          "Added"
+        ) : (
+          <>
+            <span className="max-sm:sr-only">Add </span>
+            {extra}
+          </>
+        )}
         <span className="sr-only"> of fake money</span>
       </span>
     </Button>

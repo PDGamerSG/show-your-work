@@ -169,7 +169,7 @@ export function Ticket() {
     >
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Place a fake order</h2>
-        <span className="rounded border border-pen/60 px-2 py-0.5 text-[11px] text-pen">
+        <span className="rounded border border-pen/60 px-2 py-0.5 text-xs text-pen">
           Fake money
         </span>
       </div>

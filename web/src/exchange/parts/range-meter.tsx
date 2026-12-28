@@ -18,14 +18,14 @@ export function RangeMeter({
       className="flex w-full min-w-[7rem] items-center gap-2"
       title={`24h low ${formatPrice(low)} · high ${formatPrice(high)}`}
     >
-      <span className="font-mono text-[10px] text-muted-foreground">L</span>
+      <span className="font-mono text-xs text-muted-foreground">L</span>
       <div className="relative h-1 flex-1 rounded-full bg-foreground/10">
         <div
           className="absolute top-1/2 h-2.5 w-[2px] -translate-y-1/2 rounded-full bg-foreground transition-[left] duration-500"
           style={{ left: `calc(${position * 100}% - 1px)` }}
         />
       </div>
-      <span className="font-mono text-[10px] text-muted-foreground">H</span>
+      <span className="font-mono text-xs text-muted-foreground">H</span>
     </div>
   )
 }

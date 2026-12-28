@@ -51,7 +51,7 @@ export function Trades({ market }: { market: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-none items-center px-3 py-1.5 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+      <div className="flex flex-none items-center px-3 py-1.5 text-xs text-muted-foreground">
         <span className="flex-1 text-left">Price</span>
         <span className="flex-1 text-right">Size ({baseOf(market)})</span>
         <span className="flex-1 text-right">Time</span>

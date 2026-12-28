@@ -54,7 +54,7 @@ export const MarketBar = ({ market }: { market: string }) => {
         {/* The phone header already carries the change beside the price. */}
         <Stat
           className="hidden lg:flex"
-          label="24h Change"
+          label="24h change"
           value={
             ticker
               ? `${formatSigned(ticker.priceChange, priceDecimals)} ${formatPercent(ticker.priceChangePercent)}`
@@ -63,15 +63,15 @@ export const MarketBar = ({ market }: { market: string }) => {
           tone={up ? "text-up" : "text-down"}
         />
         <Stat
-          label="24h High"
+          label="24h high"
           value={ticker ? formatPrice(ticker.high) : undefined}
         />
         <Stat
-          label="24h Low"
+          label="24h low"
           value={ticker ? formatPrice(ticker.low) : undefined}
         />
         <Stat
-          label="24h Volume"
+          label="24h volume"
           value={
             ticker ? `${formatCompact(ticker.quoteVolume)} ${quote}` : undefined
           }
@@ -96,9 +96,7 @@ function Stat({
     <div
       className={`flex min-w-0 flex-none flex-col justify-center gap-0.5 ${className}`}
     >
-      <p className="truncate text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-        {label}
-      </p>
+      <p className="truncate text-xs text-muted-foreground">{label}</p>
       {value === undefined ? (
         <Skeleton className="h-4 w-20" />
       ) : (

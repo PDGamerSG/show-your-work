@@ -32,7 +32,7 @@ export function CoinLogo({
     return (
       <span
         aria-hidden="true"
-        className={`flex items-center justify-center rounded-full border border-border bg-muted text-[0.625rem] font-semibold text-muted-foreground ${className ?? ""}`}
+        className={`flex items-center justify-center rounded-full border border-border bg-muted text-[0.6875rem] font-semibold text-muted-foreground ${className ?? ""}`}
       >
         {SIGNS[asset] ?? asset.slice(0, 1).toUpperCase()}
       </span>

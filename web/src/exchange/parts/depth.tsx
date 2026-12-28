@@ -123,7 +123,7 @@ export function Depth({ which }: { which: Which }) {
         <GroupSelect steps={steps} value={activeStep} onChange={setStep} />
       </div>
 
-      <div className="flex flex-none items-center px-3 pb-1 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
+      <div className="flex flex-none items-center px-3 pb-1 text-xs text-muted-foreground">
         <span className="flex-1 text-left">Price</span>
         <span className="flex-1 text-right">Size ({baseOf(symbol)})</span>
         <span className="flex-1 text-right">Total</span>
@@ -154,7 +154,7 @@ export function Depth({ which }: { which: Which }) {
           >
             {middle ? formatPrice(middle, decimalsOf(bestAsk) + 1) : "—"}
           </span>
-          <span className="truncate text-right font-mono text-[11px] text-muted-foreground tabular-nums">
+          <span className="truncate text-right font-mono text-xs text-muted-foreground tabular-nums">
             {spread !== undefined
               ? `spread ${formatPrice(spread, decimalsOf(bestAsk))} · ${spreadPercent!.toFixed(3)}%`
               : `${quoteOf(symbol)}`}
@@ -235,7 +235,7 @@ function BookRatio({
   const bidShare = (bidVolume / total) * 100
   return (
     <div className="flex flex-none items-center gap-2 border-t border-border px-3 py-2">
-      <span className="font-mono text-[10px] text-up tabular-nums">
+      <span className="font-mono text-xs text-up tabular-nums">
         {bidShare.toFixed(0)}%
       </span>
       <div className="flex h-1 flex-1 overflow-hidden rounded-full bg-down/30">
@@ -244,7 +244,7 @@ function BookRatio({
           style={{ width: `${bidShare}%` }}
         />
       </div>
-      <span className="font-mono text-[10px] text-down tabular-nums">
+      <span className="font-mono text-xs text-down tabular-nums">
         {(100 - bidShare).toFixed(0)}%
       </span>
     </div>

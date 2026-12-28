@@ -230,7 +230,7 @@ it("says that a filter by result cannot show what works", async () => {
   await show("result=won")
   expect(screen.getByText(/known only after they closed/)).toBeTruthy()
   const link = screen.getByRole("link", { name: /same trap as tuning/ })
-  expect(link.getAttribute("href")).toBe("../#tuning")
+  expect(link.getAttribute("href")).toBe("#tuning")
 })
 
 it("sorts from a heading and says so to a screen reader", async () => {
@@ -259,7 +259,7 @@ it("opens a trade with its bill and links, and steps through the order", async (
     .map((a) => a.getAttribute("href"))
   expect(links).toEqual([
     `#/overview?day=${day}&period=final`,
-    `../#day=${day}-${order[0].currency}&period=final`,
+    `#day=${day}-${order[0].currency}&period=final`,
   ])
   await press("Next")
   expect(address.get("trade")).toBe(String(order[1].id))

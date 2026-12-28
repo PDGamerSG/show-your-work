@@ -92,7 +92,7 @@ function Builder({ pack, params, setParams }: ViewProps & { pack: Pack }) {
           <Starts {...controls} />
           <Signals {...controls} />
         </div>
-        <div className="grid min-w-0 gap-px lg:grid-cols-2 xl:grid-cols-3">
+        <div className="grid min-w-0 gap-px lg:grid-cols-2 roomy:grid-cols-3">
           <Decision {...controls} asked={asked} />
           <Risk {...controls} />
           <CostsAndCurrencies {...controls} />

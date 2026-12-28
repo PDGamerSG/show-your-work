@@ -216,14 +216,11 @@ function Limits({ receipt }: { receipt: ReceiptData }) {
         </li>
         <li>
           We host both the files and the receipt, so we could replace both. So
-          compare{" "}
-          <a href={dataUrl("receipt.json")}>
-            our receipt
-          </a>{" "}
-          with <a href={receipt.run_url}>the run on GitHub</a>. Its log prints
-          the same fingerprints. GitHub keeps that log for a time. We could
-          delete it, but we cannot change it. You may need to sign in to GitHub
-          to read it.
+          compare <a href={dataUrl("receipt.json")}>our receipt</a> with{" "}
+          <a href={receipt.run_url}>the run on GitHub</a>. Its log prints the
+          same fingerprints. GitHub keeps that log for a time. We could delete
+          it, but we cannot change it. You may need to sign in to GitHub to read
+          it.
         </li>
         <li>
           It does not show that the test was fair, or that nobody saw the data

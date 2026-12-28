@@ -88,7 +88,7 @@ it("keeps the final years shut until one system is locked, and marks what comes 
   expect(row(/both periods/, "Return")).toMatch(/\+12\.4%$/)
   expect(screen.getByText(/used up/)).toBeTruthy()
   const tuning = screen.getByRole("link", { name: /tuning/ })
-  expect(tuning.getAttribute("href")).toBe("../#tuning")
+  expect(tuning.getAttribute("href")).toBe("#tuning")
 
   press("Recent losers")
   await pass(600)

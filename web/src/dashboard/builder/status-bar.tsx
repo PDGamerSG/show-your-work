@@ -47,7 +47,7 @@ export function StatusBar({
       </p>
       <dl
         aria-label="Practice return, and the count of tries"
-        className="grid h-14 grid-cols-4 items-center gap-x-2 sm:flex sm:gap-x-10"
+        className="grid h-14 grid-cols-[repeat(4,auto)] items-center justify-between gap-x-2 sm:flex sm:gap-x-10"
       >
         {cells.map((cell) => (
           <div

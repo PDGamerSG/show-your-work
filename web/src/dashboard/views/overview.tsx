@@ -85,7 +85,7 @@ function Desk({
     // One box, so the day bar lets go where the panels of the day end.
     <div>
       <DayBar book={book} clock={clock} />
-      <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[minmax(0,1fr)_21rem] roomy:grid-cols-[minmax(0,1fr)_25rem]">
         <Panel
           id="balance"
           title="Balance after costs"

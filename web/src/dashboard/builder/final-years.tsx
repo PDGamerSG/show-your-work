@@ -165,7 +165,7 @@ function Opened({
         here proves nothing. This is a lesson and not a test.{" "}
         <a href={sectionHref("tuning")}>See what tuning does to these years</a>.
       </p>
-      <div className="mt-4 grid gap-x-8 gap-y-5 xl:grid-cols-[25rem_1fr]">
+      <div className="mt-4 grid gap-x-8 gap-y-5 roomy:grid-cols-[25rem_1fr]">
         <FactsTable
           label="The locked system in both periods"
           columns={[

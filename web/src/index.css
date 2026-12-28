@@ -4,6 +4,9 @@
 @import "@fontsource-variable/ibm-plex-sans";
 
 @custom-variant dark (&:is(.dark *));
+/* Room for two columns of a tool beside the side menu of the dashboard. */
+@custom-variant roomy (@media (width >= 94.5rem));
+@custom-variant max-roomy (@media (width < 94.5rem));
 
 @theme inline {
   --font-sans: "IBM Plex Sans Variable", system-ui, sans-serif;

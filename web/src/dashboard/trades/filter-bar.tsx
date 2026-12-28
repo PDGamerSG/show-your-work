@@ -65,7 +65,7 @@ export function FilterBar({
         role="group"
         aria-label="Filters"
         className={cn(
-          "grid grid-cols-2 gap-x-3 gap-y-2 max-sm:mt-3 sm:grid-cols-4 xl:grid-cols-8",
+          "grid grid-cols-2 gap-x-3 gap-y-2 max-sm:mt-3 sm:grid-cols-4 roomy:grid-cols-8",
           !open && "max-sm:hidden"
         )}
       >

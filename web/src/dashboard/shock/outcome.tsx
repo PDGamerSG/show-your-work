@@ -65,7 +65,7 @@ export function Outcome({
       aria-label="The damage"
       className="sticky top-(--bar) z-20 border-y border-border bg-panel px-4 py-3 sm:px-5 lg:static lg:border-b-0 lg:py-4"
     >
-      <div className="grid grid-cols-2 items-end gap-x-4 gap-y-2 sm:grid-cols-[repeat(2,15.5rem)_auto] sm:justify-start xl:grid-cols-[repeat(2,16rem)_auto_minmax(0,1fr)] xl:gap-x-8">
+      <div className="grid grid-cols-2 items-end gap-x-4 gap-y-2 sm:grid-cols-[repeat(2,15.5rem)_auto] sm:justify-start roomy:grid-cols-[repeat(2,16rem)_auto_minmax(0,1fr)] roomy:gap-x-8">
         <Amount
           title="At the next fixing"
           amount={first.total}
@@ -99,7 +99,7 @@ export function Outcome({
             </ToggleGroupItem>
           </ToggleGroup>
         </div>
-        <StopNote className="max-w-[34rem] max-xl:hidden" />
+        <StopNote className="max-w-[34rem] max-roomy:hidden" />
       </div>
     </section>
   )

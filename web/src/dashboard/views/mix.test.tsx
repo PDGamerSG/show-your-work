@@ -110,7 +110,7 @@ it("keeps the final years of an own split closed until it is locked", async () =
   expect(container.textContent).toContain("Lock to see")
   expect(
     screen.getByRole("link", { name: /used up/ }).getAttribute("href")
-  ).toBe("../#tuning")
+  ).toBe("#tuning")
 
   await press("Lock my split and show the final test")
   expect(final()).toBeTruthy()

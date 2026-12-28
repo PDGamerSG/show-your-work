@@ -147,6 +147,7 @@ src/afterwards/calls.py    hidden days for "Your call first"
 src/afterwards/choosing.py  the profit split in two: the dollar, and the choice of currency
 src/afterwards/crashes.py  five real crashes against every other day's positions
 src/afterwards/fire_drill.py  bigger bets, same loss limits: when each one fires
+src/afterwards/known_factors.py  how much four plain currency baskets explain, and how long trades last
 src/afterwards/late.py     every vote moved later
 src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
 src/afterwards/limits.py   how close each limit came

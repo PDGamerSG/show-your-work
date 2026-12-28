@@ -627,6 +627,33 @@ export interface Choosing {
   hat: { tries: number; middle: number; as_good: number }
 }
 
+/** What four plain currency baskets leave unexplained. Yearly shares, above cash. */
+export interface KnownFit {
+  /** Share of our ups and downs that the baskets explain. */
+  explained: number
+  left: number
+  low: number
+  high: number
+  t: number
+}
+
+export interface KnownFactors extends KnownFit {
+  label: string
+  months: number
+  ours: number
+  baskets: {
+    name: "dollar" | "carry" | "momentum" | "value"
+    yearly: number
+    weight: number
+    t: number
+  }[]
+  daily: KnownFit
+  /** Momentum over twelve months, not three. */
+  slower_momentum: KnownFit
+  /** In fixings. `traded_a_year` is a multiple of the balance, buys and sells together. */
+  holding: { middle: number; average: number; traded_a_year: number }
+}
+
 export interface WorseFills {
   label: string
   /** The average cost already charged, in hundredths of a percent. */

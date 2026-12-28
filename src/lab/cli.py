@@ -1,4 +1,7 @@
-"""The command `lab`: writes the files behind the Lab chapter of the page."""
+"""The command `lab`: writes the files behind the Lab chapter and the dashboard.
+
+`lab doctor` checks the setup. `lab rule my_rule.py` tests a rule that you wrote.
+"""
 
 from __future__ import annotations
 
@@ -13,6 +16,9 @@ from showwork.rules import ROOT, load_rules
 
 # Each is a module in this folder with a function `page(rules)`. It fills lab/<name>.json.
 TESTS = ("textbook", "selling", "calendar", "desk", "news", "ready")
+# The same for the dashboard at web/dashboard/.
+DASHBOARD = ("board", "blotter", "pack", "shock", "mix")
+FILES = (*TESTS, *DASHBOARD)
 
 
 def write(names: list[str]) -> None:
@@ -25,15 +31,23 @@ def write(names: list[str]) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="lab", description=__doc__)
-    parser.add_argument("names", nargs="*", metavar="name", help=", ".join((*TESTS, "doctor")))
-    names = parser.parse_args().names or list(TESTS)
+    parser = argparse.ArgumentParser(
+        prog="lab",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument(
+        "names", nargs="*", metavar="name", help=", ".join((*FILES, "doctor", "rule"))
+    )
+    names = parser.parse_args().names or list(FILES)
     try:
         if names == ["doctor"]:
             sys.exit(import_module("lab.doctor").main())
-        unknown = sorted(set(names) - set(TESTS))
+        if names[0] == "rule":
+            sys.exit(import_module("lab.kit").main(names[1:]))
+        unknown = sorted(set(names) - set(FILES))
         if unknown:
-            raise LookupError(f"no such test: {', '.join(unknown)}. Choose from {', '.join(TESTS)}")
+            raise LookupError(f"no such file: {', '.join(unknown)}. Choose from {', '.join(FILES)}")
         write(names)
     except (OSError, ValueError, LookupError, RuntimeError) as error:
         sys.exit(f"Stopped: {error}")

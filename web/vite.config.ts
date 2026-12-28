@@ -26,6 +26,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, "index.html"),
+        dashboard: resolve(import.meta.dirname, "dashboard/index.html"),
         exchange: resolve(import.meta.dirname, "exchange/index.html"),
       },
     },

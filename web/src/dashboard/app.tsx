@@ -28,7 +28,7 @@ import { useData } from "@/lib/use-data"
 import { useDayLink } from "@/lib/use-day-link"
 import { cn } from "@/lib/utils"
 import { Brand, Menu } from "./menu"
-import { hrefOf, sectionHref, useRoute } from "./route"
+import { inYears, sectionHref, useRoute } from "./route"
 import type { View } from "./views"
 
 const Chapters = lazy(() => import("./chapters"))
@@ -82,7 +82,7 @@ function Desk({ index }: { index: Index }) {
   }, [page, view])
 
   const show = (next: Period) => {
-    if (view) window.location.hash = hrefOf(view.id, next)
+    if (view) window.location.hash = inYears(view.id, next, route.params)
     else setPeriod(next)
   }
   const menu = <Menu view={view} chapter={chapter} period={period} />
@@ -111,7 +111,7 @@ function Desk({ index }: { index: Index }) {
       <main className="mx-auto min-h-svh max-w-[100rem] px-4 pt-6 sm:px-6 xl:pt-8">
         <header
           id={page}
-          className="mb-5 flex scroll-mt-28 flex-wrap items-end justify-between gap-x-8 gap-y-4"
+          className="mb-5 flex scroll-mt-10 flex-wrap items-end justify-between gap-x-8 gap-y-4"
         >
           <h1
             ref={heading}
@@ -213,22 +213,33 @@ function Years({
   period: Period
   show: (period: Period) => void
 }) {
+  const summaries = useData(`summaries/${periods.join()}`, () =>
+    Promise.all(periods.map(load.summary))
+  )
+  const yearsOf = (i: number) => {
+    const s = summaries.status === "ready" ? summaries.data[i] : null
+    return s && `${s.start.slice(0, 4)} to ${s.end.slice(0, 4)}`
+  }
   return (
     <div role="group" aria-label="Years" className="flex gap-1">
-      {periods.map((p) => (
+      {periods.map((p, i) => (
         <button
           key={p}
           type="button"
           aria-pressed={p === period}
           onClick={() => show(p)}
           className={cn(
-            "flex min-h-10 cursor-pointer items-center rounded-lg border px-3 text-base transition-colors",
+            "min-h-12 cursor-pointer rounded-lg border px-3 py-1 text-left text-base leading-5 transition-colors",
             p === period
               ? "border-foreground bg-foreground text-background"
               : "border-border text-muted-foreground hover:border-input hover:text-foreground"
           )}
         >
-          {PERIOD_NAMES[p]}
+          {PERIOD_NAMES[p]}{" "}
+          {/* The space is kept, so the switch does not grow when the years arrive. */}
+          <span className="block min-h-4.5 min-w-20 text-sm leading-4.5">
+            {yearsOf(i)}
+          </span>
         </button>
       ))}
     </div>

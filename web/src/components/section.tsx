@@ -53,7 +53,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="panel mt-4 flex scroll-mt-18 flex-col px-4 py-8 sm:px-8 sm:py-10 lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12 lg:px-12 lg:py-12"
+      className="panel mt-4 flex scroll-mt-4 flex-col px-4 py-8 sm:px-8 sm:py-10 lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12 lg:px-12 lg:py-12"
     >
       <div className="max-w-[44rem] min-w-0">
         {beforeTitle}

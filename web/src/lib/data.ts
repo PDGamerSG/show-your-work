@@ -447,7 +447,7 @@ async function read<T>(path: string, check: Check): Promise<T> {
     throw new DataError(
       "network",
       path,
-      `Could not reach data/${path}. Check that the page is served by a web server.`
+      `The file data/${path} could not be loaded. Check your connection, then try again.`
     )
   }
   if (response.status === 404) {

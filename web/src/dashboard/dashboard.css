@@ -3,6 +3,13 @@
 :root {
   --bar: 3.25rem;
 }
+/* A control reached with the keyboard must not hide behind what sticks to the top. */
+html {
+  scroll-padding-top: var(--bar);
+}
+html:has(#overview, #shock, #mix) {
+  scroll-padding-top: calc(var(--bar) + 6rem);
+}
 @media (min-width: 80rem) {
   :root {
     --bar: 0rem;

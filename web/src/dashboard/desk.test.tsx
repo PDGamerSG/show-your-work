@@ -139,9 +139,10 @@ it("keeps the chosen years between the parts of the test and the tools", async (
   const chosen = () =>
     years()
       .getAllByRole("button")
-      .find((b) => b.getAttribute("aria-pressed") === "true")?.textContent
+      .find((b) => b.getAttribute("aria-pressed") === "true")
+      ?.textContent?.trim()
   expect(chosen()).toBe("Final test")
-  fireEvent.click(years().getByRole("button", { name: "Practice" }))
+  fireEvent.click(years().getByRole("button", { name: /Practice/ }))
   expect(chosen()).toBe("Practice")
   const trades = menu().getByRole("link", { name: "Trades" })
   expect(trades.getAttribute("href")).toBe("#/trades?period=development")
@@ -153,6 +154,13 @@ it("keeps the chosen years between the parts of the test and the tools", async (
   expect(chosen()).toBe("Final test")
   goTo("lab")
   expect(screen.queryByRole("group", { name: "Years" })).toBeNull()
+})
+
+it("keeps the settings of a tool when the years change, but not its day", async () => {
+  await open("#/shock?day=2020-03-13&shock=EUR&period=final")
+  const years = within(screen.getByRole("group", { name: "Years" }))
+  fireEvent.click(years.getByRole("button", { name: /Practice/ }))
+  expect(location.hash).toBe("#/shock?shock=EUR&period=development")
 })
 
 it("walks through seven section addresses by keyboard, then leaves focus in the section", async () => {

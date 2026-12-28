@@ -28,7 +28,7 @@ export function Markets({ period }: { period: Period }) {
     <section
       id="markets"
       aria-labelledby="markets-title"
-      className="panel mt-4 scroll-mt-18 overflow-hidden lg:mt-5"
+      className="panel mt-4 scroll-mt-4 overflow-hidden lg:mt-5"
     >
       <div className="flex items-baseline justify-between gap-4 px-4 pt-4 pb-3 sm:px-5">
         <h2 id="markets-title" className="text-lg">

@@ -128,7 +128,7 @@
     font-variant-numeric: tabular-nums;
   }
   :is(section h2, #day-detail) {
-    scroll-margin-top: calc(var(--bar) + 2rem);
+    scroll-margin-top: 2rem;
   }
   [data-tour-control] {
     scroll-margin-bottom: 0.75rem;

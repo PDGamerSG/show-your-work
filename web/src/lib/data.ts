@@ -1,4 +1,4 @@
-import { AHEAD, CURRENCY_NAMES } from "./day"
+import { AHEAD, CURRENCY_NAMES, FACTORS } from "./day"
 import type {
   Backers,
   CallDay,
@@ -11,6 +11,7 @@ import type {
   Delay,
   Dollar,
   Drill,
+  Entries,
   Envelope,
   Equity,
   Factor,
@@ -285,13 +286,34 @@ const isFireDrill: Check = (v) => {
   )
 }
 
+const isEntries: Check = (v) => {
+  if (!labelled(v)) return false
+  const { by_trade } = v as Entries
+  return (
+    isObject(by_trade) &&
+    Object.entries(by_trade).every(
+      ([key, entry]) =>
+        /^\d{4}-\d{2}-\d{2}-[A-Z]{3}$/.test(key) &&
+        isObject(entry) &&
+        isDate(entry.decided) &&
+        entry.decided < key.slice(0, 10) &&
+        Array.isArray(entry.votes) &&
+        entry.votes.length === FACTORS.length &&
+        entry.votes.every((vote) => [-1, 0, 1].includes(vote)) &&
+        entry.net_votes === entry.votes.reduce((sum, vote) => sum + vote, 0) &&
+        typeof entry.sentence === "string" &&
+        entry.sentence.length > 0
+    )
+  )
+}
+
 const isSameMoney: Check = (v) =>
   labelled(v) &&
   listOf(has("name", "exposure", "total_return"))((v as SameMoney).rows)
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|receipt|refused|same_money|teams|tuning|waiting|your_trade)\.json$/
+  /(backers|calls|crashes|entries|fire_drill|late|leaving_out|limits|peeking|receipt|refused|same_money|teams|tuning|waiting|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -498,6 +520,7 @@ export const load = {
   waiting: (p: Period) => once<Waiting>(`${p}/waiting.json`, isWaiting),
   calls: (p: Period) => once<CallPool>(`${p}/calls.json`, isCallPool),
   trades: (p: Period) => once<Trade[]>(`${p}/trades.json`, listOf(isTrade)),
+  entries: (p: Period) => once<Entries>(`${p}/entries.json`, isEntries),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),
   stories: (p: Period) =>
     once<Story[]>(

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils"
 export function Section({
   id,
   title,
+  beforeTitle,
   intro,
   notes = [],
   first = false,
@@ -12,6 +13,7 @@ export function Section({
 }: {
   id: string
   title: string
+  beforeTitle?: ReactNode
   intro?: ReactNode
   notes?: [label: string, value: ReactNode][]
   /** The opening section: less air above it, and no notes on a phone, so the exercise shows sooner. */
@@ -28,9 +30,14 @@ export function Section({
       )}
     >
       <div className="lg:col-start-2">
+        {beforeTitle}
         <h2
           id={`${id}-title`}
-          className="max-w-3xl text-[1.75rem] leading-[1.15] sm:text-4xl"
+          tabIndex={-1}
+          className={cn(
+            "max-w-3xl text-[1.75rem] leading-[1.15] sm:text-4xl",
+            beforeTitle && "scroll-mt-16"
+          )}
         >
           {title}
         </h2>

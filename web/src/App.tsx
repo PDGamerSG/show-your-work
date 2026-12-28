@@ -19,6 +19,7 @@ import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
 import { OneTrade } from "@/components/story"
 import { Team } from "@/components/team"
+import { Tour } from "@/components/tour"
 import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Waiting } from "@/components/waiting"
@@ -71,7 +72,7 @@ export default function App() {
 
 function Book({ index }: { index: Index }) {
   const { period, setPeriod, choice, choose } = useDayLink(index)
-  const open = useChapter()
+  const { open, step, visit, closeTour } = useChapter()
   const [followed, setFollowed] = useState<string | null>(null)
   if (!period) {
     return (
@@ -152,7 +153,9 @@ function Book({ index }: { index: Index }) {
             </p>
           </div>
           <Contents open={open} />
-          {open.id === "decisions" && <FrontDoor periods={index.periods} />}
+          {open.id === "decisions" && (
+            <FrontDoor periods={index.periods} onTour={() => visit(0)} />
+          )}
         </div>
       </header>
       <main>
@@ -165,6 +168,7 @@ function Book({ index }: { index: Index }) {
         <NextChapter after={open} />
       </main>
       <Footer index={index} period={period} onPeriod={setPeriod} />
+      {step >= 0 && <Tour step={step} visit={visit} close={closeTour} />}
     </>
   )
 }

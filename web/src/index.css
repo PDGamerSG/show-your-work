@@ -87,11 +87,19 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-bottom: var(--tour-height, 0px);
   }
   body {
     @apply bg-background text-foreground;
+    padding-bottom: var(--tour-height, 0px);
     font-size: 1.125rem;
     line-height: var(--square);
+  }
+  :is(section h2, #day-detail) {
+    scroll-margin-top: var(--square);
+  }
+  [data-tour-control] {
+    scroll-margin-bottom: 0.75rem;
   }
   h1,
   h2,

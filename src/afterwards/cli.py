@@ -14,6 +14,7 @@ from afterwards import LABEL, peeking, receipt, teams, tuning, your_trade
 from afterwards.backing import backers
 from afterwards.calls import calls
 from afterwards.crashes import crashes
+from afterwards.entries import entries
 from afterwards.fire_drill import fire_drill
 from afterwards.late import late
 from afterwards.leaving_out import leaving_out
@@ -34,6 +35,7 @@ FILES: dict[str, Callable[[Replay, dict], object]] = {
     "backers": backers,
     "calls": calls,
     "crashes": crashes,
+    "entries": entries,
     "fire_drill": fire_drill,
     "limits": limits,
     "late": late,

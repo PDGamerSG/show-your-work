@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { STOPS } from "./tour"
 
 export interface Chapter {
   id: string
@@ -78,9 +79,20 @@ const READER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"]
 const SETTLED_MS = 4000
 
 /** Go to a section, and keep it in view while the data above it loads. Stops when the reader moves. */
-function stayAt(id: string): () => void {
-  const go = () =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "instant" })
+function stayAt(id: string, section: string): () => void {
+  const go = () => {
+    // A decision may still be loading. Keep its section in view until it arrives.
+    const target =
+      document.getElementById(id) ?? document.getElementById(section)
+    target?.scrollIntoView({ behavior: "instant" })
+    // On a short screen, make room for the control above the tour bar.
+    if (id !== section) {
+      document
+        .getElementById(section)
+        ?.querySelector("[data-tour-control]")
+        ?.scrollIntoView({ behavior: "instant", block: "nearest" })
+    }
+  }
   const growing = new ResizeObserver(go)
   const stop = () => {
     growing.disconnect()
@@ -94,16 +106,33 @@ function stayAt(id: string): () => void {
   return stop
 }
 
-/** The chapter the address points at. Goes to the section once its chapter is open. */
-export function useChapter(): Chapter {
-  const [hash, setHash] = useState(() => window.location.hash)
+function address() {
+  const place = placeIn(window.location.hash)
+  return { place, target: place, step: -1 }
+}
+
+/** One scroll owner for both ordinary links and the tour. */
+export function useChapter() {
+  const [page, setPage] = useState(address)
   useEffect(() => {
-    const follow = () => setHash(window.location.hash)
+    const follow = () => setPage(address())
     window.addEventListener("hashchange", follow)
     return () => window.removeEventListener("hashchange", follow)
   }, [])
-  const place = placeIn(hash)
-  const chapter = chapterOf(place)
-  useEffect(() => (place ? stayAt(place) : undefined), [place])
-  return chapter
+
+  function visit(step: number) {
+    const { id, target } = STOPS[step]
+    // Push the section address without starting the browser's own scroll.
+    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id)
+    setPage({ place: id, target, step })
+  }
+
+  function closeTour() {
+    setPage({ place: page.place, target: "", step: -1 })
+  }
+
+  useEffect(() => {
+    if (page.target) return stayAt(page.target, page.place)
+  }, [page])
+  return { open: chapterOf(page.place), step: page.step, visit, closeTour }
 }

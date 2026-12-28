@@ -84,7 +84,7 @@ function Test({ data }: { data: PeekingData }) {
         dollars.
       </p>
       <Prices data={data} index={index} />
-      <div style={{ paddingLeft: AXIS, paddingRight: RIGHT }}>
+      <div data-tour-control style={{ paddingLeft: AXIS, paddingRight: RIGHT }}>
         <Slider
           label="Cut date"
           valueText={date(cut.date)}

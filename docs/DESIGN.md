@@ -151,6 +151,9 @@ src/afterwards/leaving_out.py  the result without one currency, one year or a fe
 src/afterwards/limits.py   how close each limit came
 src/afterwards/same_money.py  the same amount invested, without skill
 src/afterwards/waiting.py  how long each start day waited to be ahead
+src/afterwards/your_trade.py  size and exit rules on made-up prices, with engine trades to check the browser
+src/afterwards/refused.py  every refused order, with the same wish on following days told once
+src/afterwards/receipt.py  the fingerprints of the final-test files the page serves
 src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only
 src/afterwards/peeking.py  a made-up future, to see if the past changes

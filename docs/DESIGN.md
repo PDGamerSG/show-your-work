@@ -163,6 +163,7 @@ src/afterwards/peeking.py  a made-up future, to see if the past changes
 src/afterwards/teams.py    every mix of the five factors
 src/orderbook/           a teaching order book with made-up orders, not used by the backtest
 web/                     the page, reads web/public/data/*.json
+web/exchange/            the practice exchange: live prices and fake money, apart from everything above
 ```
 
 Function signatures the modules agree on:
@@ -226,7 +227,7 @@ afterwards try decision.enter_votes=3   compare a change with our rules, practic
 |---|---|
 | Machine learning and fitted weights | Twelve years is too little data to fit weights we could defend |
 | A chatbot or AI-written reasons | The reason must come from the same numbers that made the decision |
-| Live prices, alerts, broker links | This is research on past data, not advice |
+| Live prices, alerts, broker links in the system | This is research on past data, not advice. The [practice exchange](EXCHANGE.md) shows live prices, but the system never sees them |
 | Intraday stops | We have one price a day and will not invent the others |
 | US funds and Indian shares | Their price files may not be republished, so judges could not repeat the test |
 | Payday and settlement effects | Interesting, but they need share prices we cannot publish |

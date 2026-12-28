@@ -74,6 +74,12 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Did it choose the right currencies? | [One bet or many](https://showyourwork.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
 | What if your prices were worse? | [Worse fills](https://showyourwork.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
 | Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one, or send one of our real orders, and see who you trade with |
+| Would a textbook rule do better? | [Textbook rules](https://showyourwork.pallabdas.me/#textbook)*: the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
+| Is there a better time to sell? | [When to sell](https://showyourwork.pallabdas.me/#selling)*: 13 other ways, none clearly better or worse than ours |
+| Do currencies have good months? | [Seasons and rate news](https://showyourwork.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
+| What stops a bad order? | [The order desk](https://showyourwork.pallabdas.me/#desk)*: put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
+| Could news trade by itself? | [The news desk](https://showyourwork.pallabdas.me/#news)*: made-up cards. News can make a position smaller, and never bigger |
+| Is it ready for real money? | [Before real money](https://showyourwork.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
 
 ![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
 
@@ -96,9 +102,11 @@ uv run showwork classroom
 uv run afterwards peeking
 uv run afterwards try decision.enter_votes=3
 uv run orderbook demo
+uv run lab doctor
+uv run lab selling
 ```
 
-`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `peeking` scrambles the future and stops with an error if an earlier decision changes, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
+`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `peeking` scrambles the future and stops with an error if an earlier decision changes, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. `lab` repeats the tests of the Lab chapter, all of them or one by name, and `lab doctor` checks your setup. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
 
 To see the page, you also need Node 22:
 
@@ -111,6 +119,8 @@ cd web && npm ci && npm run dev
 - [Making a small change](docs/CHANGING_IT.md), with the result to expect
 - [Design](docs/DESIGN.md): how it works and what we left out
 - [The order book](docs/ORDER_BOOK.md): how buyers and sellers meet, explained in a minute. A teaching model, not part of the test
+- [The experiment register](docs/EXPERIMENTS.md): every test in the Lab, failures included
+- [Before any real money](docs/BEFORE_REAL_MONEY.md), and [how to read the results](docs/HOW_TO_READ_RESULTS.md)
 - [The practice exchange](docs/EXCHANGE.md): real crypto prices, fake money. A side room, not part of the test
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)

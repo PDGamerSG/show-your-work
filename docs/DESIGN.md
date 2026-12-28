@@ -162,6 +162,17 @@ src/afterwards/whatif.py   one change, practice years only
 src/afterwards/peeking.py  a made-up future, to see if the past changes
 src/afterwards/teams.py    every mix of the five factors
 src/orderbook/           a teaching order book with made-up orders, not used by the backtest
+src/lab/                 other ideas, tested after the final test with the frozen engine
+src/lab/signals.py       trades any table of net votes with our sizes, stop, costs and limits
+src/lab/textbook.py      68 rules, a new winner each January, and a luck test for the best one
+src/lab/families.py      the textbook rules
+src/lab/learned.py       two rules that learn from earlier years each January
+src/lab/selling.py       our entries with 13 other ways to sell
+src/lab/calendar.py      months, the turn of the month, and central-bank rate changes
+src/lab/desk.py          eleven checks on an order before it goes out, with planted faults
+src/lab/news.py          what made-up news may do to a position, and a locked diary
+src/lab/ready.py         the checks before any real money, and how a next year should look
+src/lab/doctor.py        checks that this computer is set up
 web/                     the page, reads web/public/data/*.json
 web/exchange/            the practice exchange: live prices and fake money, apart from everything above
 ```
@@ -219,13 +230,15 @@ afterwards tuning           replay every mix of settings and write tuning.json
 afterwards fire_drill same_money   write those two files for both periods
 afterwards leaving_out waiting   write those two files for both periods
 afterwards try decision.enter_votes=3   compare a change with our rules, practice only
+lab                         write the files of the Lab chapter, or name one: lab selling
+lab doctor                  check the setup, and say what to do
 ```
 
 ## Left out on purpose
 
 | Left out | Why |
 |---|---|
-| Machine learning and fitted weights | Twelve years is too little data to fit weights we could defend |
+| Machine learning and fitted weights | Twelve years is too little data to fit weights we could defend. The Lab tried two learned rules afterwards, and both lost money in the final test |
 | A chatbot or AI-written reasons | The reason must come from the same numbers that made the decision |
 | Live prices, alerts, broker links in the system | This is research on past data, not advice. The [practice exchange](EXCHANGE.md) shows live prices, but the system never sees them |
 | Intraday stops | We have one price a day and will not invent the others |

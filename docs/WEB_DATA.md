@@ -447,3 +447,15 @@ Written by `uv run afterwards receipt`, after the final result. It copies the on
 - **Commit** is the one the rules and the code were frozen at.
 - **Sizes** cover the listed files together. `zipped_under_mb` is the zipped size, rounded up to a whole megabyte.
 - **What it cannot prove.** We host both the files and this receipt. The log at `run_url` is GitHub's copy of the same fingerprints. A match does not show when the test ran, or that nobody saw the data earlier.
+
+## The Lab: `web/public/data/lab/`
+Written by `uv run lab`, after the final result. Both periods are in one file, and `label` says when it was made. Shares are fractions and money is in dollars. The checks in `web/src/lib/lab-*.ts` list every field that the page needs, and `tests/test_lab_*.py` compare each file with a fresh run.
+
+| File | What it holds |
+|---|---|
+| `textbook.json` | `rules`: 68 rules with return, largest fall, trades, win rate, costs and `closed` (it hit the 20% loss limit), in each period. `families`: the middle rule of each. `outcome`: what choosing on practice led to. `januaries`: the best rule so far, year by year. `luck`: the reality check. `forecasts`: how well the learned rules sorted the currencies |
+| `selling.json` | For each period, `ways`: our exit and 13 others, each with `against_own` (yearly difference, 95% range, corrected chance). `entry_days`: our opening days against the same days moved in time. `p_far` leaves out moves of less than about a year |
+| `calendar.json` | `seasons.cells`: the average move of each currency in each month, with `p` alone and `p_all` after the correction. `turn`: the turn of the month. `news`: moves around rate changes, and `arms`: our system when it waits |
+| `desk.json` | `checks`: the eleven checks in order. `real`: our own orders. `faults`: how many of each planted fault were stopped, and by which check. `orders` and `edges`: cases that the page's own rules must answer in the same way |
+| `news.json` | `rules`: the playbook. `cases`: nine made-up cards with the expected answer. `diary`: rows with chained fingerprints, and `kept`, the last fingerprint somebody else holds. `everything`: the count over all mixes |
+| `ready.json` | `rows`: the checks with their state (`met`, `not met`, `not started`). `years`, `band` and `rolling`: how tested years spread. `zones`: what a next year would mean. `no_skill`: how often a year without skill lands in the band |

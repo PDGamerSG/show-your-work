@@ -22,3 +22,4 @@ Two rounds of research were done before the final test. Later rounds came after 
 | [Fills](fills.md) | Realistic sizes for the made-up book. Our costs look harsh for a well-priced account | Using a made-up book to defend our costs |
 | [Scaling](scaling.md) | One writer for each book, a new journal file at each snapshot | A shared live book: it needs a paid server |
 | [Is it skill?](is-it-skill.md) | The dollar against the choice of currency, worse fills, a real order in the book | Splitting the result into calm and stormy years: no stable pattern |
+| [Trading lab](trading-lab.md) | The Lab chapter: textbook rules, ways to sell, seasons, an order desk, a news desk, a list before real money | Live prices, broker orders, Indian shares and options: the brief allows one market and past or made-up data |

@@ -74,6 +74,19 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    id: "lab",
+    name: "Lab",
+    question: "Would another idea do better?",
+    sections: [
+      ["textbook", "Textbook rules"],
+      ["selling", "When to sell"],
+      ["calendar", "Seasons and rate news"],
+      ["desk", "The order desk"],
+      ["news", "The news desk"],
+      ["ready", "Before real money"],
+    ],
+  },
+  {
     id: "book",
     name: "Book",
     question: "How does a trade happen?",

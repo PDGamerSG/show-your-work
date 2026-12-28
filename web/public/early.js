@@ -15,7 +15,17 @@
     results: ["final/summary.json", "final/equity.json"],
     result: ["final/summary.json", "final/equity.json"],
   }
-  var part = location.hash.replace(/^#\/?/, "").split(/[/?=&]/)[0] || "overview"
+  // The same choice as src/dashboard/first-visit.ts: a new visitor gets the guide, which reads no file.
+  function first() {
+    try {
+      return localStorage.getItem("trademaster-been-here")
+        ? "overview"
+        : "guide"
+    } catch (error) {
+      return "overview"
+    }
+  }
+  var part = location.hash.replace(/^#\/?/, "").split(/[/?=&]/)[0] || first()
   var early = (window.earlyFiles = {})
   ;(files[part] || []).forEach(function (path) {
     early[path] = fetch("../data/" + path)

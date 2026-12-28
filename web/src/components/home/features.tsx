@@ -1,5 +1,6 @@
 import { createElement } from "react"
 import { ArrowRightIcon } from "lucide-react"
+import { Screen } from "@/components/screen"
 import { buttonVariants } from "@/components/ui/button"
 import { CHAPTERS } from "@/lib/chapters"
 import { load } from "@/lib/data"
@@ -15,9 +16,6 @@ interface Tool {
   title: string
   text: string
   link: string
-  /** What the picture shows, for somebody who cannot see it. */
-  alt: string
-  size: [width: number, height: number]
   wide?: boolean
 }
 
@@ -28,8 +26,6 @@ const TOOLS: Tool[] = [
     title: "Go back to any day",
     text: "See the balance, the open positions and the reason for each one, as they stood on that day.",
     link: "Open the overview",
-    alt: "The balance of the system over ten years, beside three simple choices",
-    size: [1770, 930],
     wide: true,
   },
   {
@@ -37,24 +33,18 @@ const TOOLS: Tool[] = [
     title: "Check every trade",
     text: "Filter and sort all of them, and read the full bill for each one.",
     link: "Open the trades",
-    alt: "A list of trades with the day, the profit and why each one closed",
-    size: [1140, 930],
   },
   {
     id: "builder",
     title: "Build your own rules",
     text: "Change the votes, the sizes and the stops. The test runs again in your browser.",
     link: "Open the rule builder",
-    alt: "The result of a system you built, beside ours",
-    size: [1140, 930],
   },
   {
     id: "shock",
     title: "Make the prices jump",
     text: "Move any currency on any day. See the loss, and what the safety rules would do.",
     link: "Open the shock tester",
-    alt: "A price shock on one day, with the loss at the next two prices",
-    size: [1770, 930],
     wide: true,
   },
   {
@@ -62,16 +52,12 @@ const TOOLS: Tool[] = [
     title: "Mix different systems",
     text: "Split the money between simple systems, and see if practice can choose the split.",
     link: "Open the mixer",
-    alt: "Six ways to split the money, with practice and the final test side by side",
-    size: [1770, 930],
   },
   {
     id: "exchange",
     title: "Trade with fake money",
     text: "A practice exchange with a chart, an order book and made-up prices. No order is ever sent.",
     link: "Open the practice exchange",
-    alt: "A trading screen with a price chart, an order book and an order form",
-    size: [1770, 930],
   },
 ]
 
@@ -218,14 +204,9 @@ function ToolCard({ tool, half }: { tool: Tool; half: boolean }) {
             />
           </span>
         </span>
-        <img
-          src={`screens/${tool.id}.webp`}
-          alt={tool.alt}
-          width={tool.size[0]}
-          height={tool.size[1]}
-          loading="lazy"
-          decoding="async"
-          className="ml-5 h-60 w-[calc(100%-1.25rem)] rounded-tl-lg border-t border-l border-border object-cover object-left-top sm:ml-6 sm:h-72 sm:w-[calc(100%-1.5rem)]"
+        <Screen
+          id={tool.id}
+          className="ml-5 h-60 w-[calc(100%-1.25rem)] rounded-tl-lg border-t border-l border-border sm:ml-6 sm:h-72 sm:w-[calc(100%-1.5rem)]"
         />
       </a>
     </li>

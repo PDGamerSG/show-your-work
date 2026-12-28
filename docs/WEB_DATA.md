@@ -358,3 +358,18 @@ Written by `uv run afterwards peeking`, after the final result. It takes about a
 - **Changed.** `decisions` and `balances` are counted up to and including the cut. A decision counts as changed if any part of it differs: votes, action, order or size. `later` counts decisions after the cut, and `later_changed` those with another action.
 - **Cheats.** `fixings` is how many fixings early the cheat reads its votes. `cheats_changed` holds its changed earlier decisions, in the order of `cheats`. `reach` is the most that can change, and `caught` counts the cuts where at least one did.
 - **Lines.** `prices` holds the real price of `currency` at each cut. `path` holds the made-up price at each later cut.
+
+## `your_trade.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards your_trade`, after the final result. It lets a visitor try the size and exit rules on prices they make up. Nothing in it is a result.
+```json
+{"label": "Looked at after the final result. ...", "balance": 1000000.0, "days": 20,
+ "planned_loss": 0.005, "stress_loss": 0.02, "position_cap": 0.3, "stop_moves": 5.0,
+ "currencies": [{"code": "EUR", "jump": 0.08, "cost": 0.0002,
+                 "moves": {"calm": 0.003589, "usual": 0.005246, "rough": 0.007414}}],
+ "checks": [{"currency": "EUR", "side": 1, "move": 0.011495, "path": [0.039111], "turn": null,
+             "size": 0.086994, "closed": 20, "reason": "end of test",
+             "planned_loss": 5195.55, "costs": 36.15, "net": -99.22}]}
+```
+- **Rules.** `planned_loss`, `stress_loss`, `position_cap`, `stop_moves`, `jump` and `cost` are `[sizing]` and `[costs]` in `rules.toml`. `cost` is a share of the order's value.
+- **Moves.** The engine's normal daily move for each currency on every traded day from 2005 to 2026: the 10th, 50th and 90th percentile.
+- **Checks.** The page works the rules out in the browser. These 54 trades come from the real engine on made-up prices, and the page's tests must get the same answers. `path` is the price change since the decision on each later day. `turn` is the first day the votes no longer agree. Interest is set to cancel the financing charge, and the account limits are off.

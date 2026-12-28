@@ -1,4 +1,3 @@
-import { CURRENCY_NAMES } from "./day"
 import { money, percent } from "./format"
 import type { YourCurrency, YourTrade } from "./types"
 
@@ -145,15 +144,22 @@ export function drawLine(
   return next
 }
 
-const NAMES: Record<string, string> = { JPY: "yen", CHF: "Swiss francs" }
-
-export const nameOf = (code: string) =>
-  NAMES[code] ?? `${CURRENCY_NAMES[code] ?? code}s`
+const NAMES: Record<string, string> = {
+  EUR: "euros",
+  JPY: "yen",
+  GBP: "pounds",
+  CHF: "Swiss francs",
+  AUD: "Australian dollars",
+  NZD: "New Zealand dollars",
+  CAD: "Canadian dollars",
+  SEK: "Swedish kronor",
+  NOK: "Norwegian kroner",
+}
 
 export function planSentence(rules: YourTrade, plan: Plan, o: Outcome): string {
   const worth = money(o.size * rules.balance)
   const verb = plan.side > 0 ? "Buy" : "Sell"
-  return `${verb} ${worth} of ${nameOf(plan.currency.code)}, ${percent(o.size)} of a ${money(rules.balance)} balance. If the price ${plan.side > 0 ? "falls" : "rises"} ${percent(plan.move * rules.stop_moves)}, get out. That should lose about ${money(o.planned_loss)}.`
+  return `${verb} ${worth} of ${NAMES[plan.currency.code]}, ${percent(o.size)} of a ${money(rules.balance)} balance. If the price ${plan.side > 0 ? "falls" : "rises"} ${percent(plan.move * rules.stop_moves)}, get out. That should lose about ${money(o.size * rules.balance * plan.move * rules.stop_moves)}.`
 }
 
 const WHY: Record<Ending, (o: Outcome) => string> = {

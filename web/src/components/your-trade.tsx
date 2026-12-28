@@ -140,35 +140,25 @@ function Workbench({ rules }: { rules: YourTrade }) {
           options={SHAPES}
           onPick={(v) => setPrices(v as Shape)}
         />
+        <div className="mt-4">
+          <Pick
+            label="The votes for this trade"
+            value={turns ? "turn" : "stay"}
+            options={[
+              ["stay", "Keep agreeing"],
+              ["turn", `Stop agreeing on day ${rules.days / 2}`],
+            ]}
+            onPick={(v) => setTurns(v === "turn")}
+          />
+        </div>
         <Drawing
           rules={rules}
           plan={plan}
           outcome={outcome}
           onDraw={setPrices}
         />
-        <Pick
-          label="The votes for this trade"
-          value={turns ? "turn" : "stay"}
-          options={[
-            ["stay", "Keep agreeing"],
-            ["turn", `Stop agreeing on day ${rules.days / 2}`],
-          ]}
-          onPick={(v) => setTurns(v === "turn")}
-        />
       </Step>
 
-      <div
-        role="status"
-        className="mt-8 min-h-48 border-t border-foreground/30 pt-6 sm:min-h-40"
-      >
-        <p className="font-heading text-3xl leading-tight font-extrabold sm:text-4xl">
-          {resultSentence(outcome)}
-        </p>
-        <p className="mt-2 max-w-[42rem]">
-          The planned loss was {money(outcome.planned_loss)}.{" "}
-          {whySentence(outcome)} {lesson(rules, plan, outcome)}
-        </p>
-      </div>
       <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
         Charges on both orders are included ({money(outcome.costs)}). Interest
         is left out. So are the limits on the whole account, which can cut a new
@@ -293,7 +283,7 @@ const axis = {
 }
 
 // Where the lines sit inside the chart, so a finger and the drawing agree.
-const PLOT = { top: 12, right: 12, bottom: 34, left: 56 }
+const PLOT = { top: 12, right: 28, bottom: 34, left: 56 }
 
 const Entry = ({ cx = 0, cy = 0, up }: Point & { up: boolean }) => (
   <path
@@ -360,8 +350,7 @@ function Drawing({
   return (
     <figure className="my-6">
       <figcaption className="text-base leading-6 text-muted-foreground">
-        Price change since the decision. Draw across the chart, or use the two
-        sliders below it.
+        Price change since the decision. Draw across the chart.
       </figcaption>
       <div className="relative mt-3">
         <ChartContainer
@@ -458,7 +447,20 @@ function Drawing({
         <Key mark={<Entry cx={12} cy={12} up={plan.side > 0} />}>We get in</Key>
         <Key mark={<Square cx={12} cy={12} />}>We get out</Key>
       </ul>
-      <div className="mt-4 grid gap-x-10 gap-y-2 sm:grid-cols-2">
+      <div role="status" className="mt-6 min-h-52 sm:min-h-36">
+        <p className="font-heading text-3xl leading-tight font-extrabold sm:text-4xl">
+          {resultSentence(outcome)}
+        </p>
+        <p className="mt-2 max-w-[42rem]">
+          At the price we got, the planned loss was{" "}
+          {money(outcome.planned_loss)}. {whySentence(outcome)}{" "}
+          {lesson(rules, plan, outcome)}
+        </p>
+      </div>
+      <p className="mt-4 text-base leading-6 text-muted-foreground">
+        Or change one day at a time.
+      </p>
+      <div className="mt-2 grid gap-x-10 gap-y-2 sm:grid-cols-2">
         <div>
           <p className="font-bold">Day {day}</p>
           <Slider

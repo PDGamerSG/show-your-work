@@ -4,7 +4,7 @@ A five-factor currency trading system that must beat its own fakes.
 
 Once a day, five factors vote on nine currencies against the US dollar. The system decides to BUY, SELL or STAY OUT and writes down why. Then each factor is replayed 999 times with its timing moved, to see whether the real one was better than luck.
 
-**[Open the live page](https://showyourwork.pallabdas.me)** · [The final report](reports/final.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
+**[Open the live page](https://showyourwork.pallabdas.me)** · [The final report](reports/final.md) · [One-page summary](submission/one-page.pdf) · [The brief, line by line](docs/BRIEF.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
 
 ![The first exercise on the page: one of six profit curves used real information, and the visitor must find it](docs/images/lineup.png)
 
@@ -42,6 +42,8 @@ flowchart LR
   G --> F[Fill at the next<br>daily price, with costs]
 ```
 
+A position closes when its net vote no longer leans its way, or at a stop five normal daily moves away. A trade plans to lose at most 0.5% of the balance at the stop. After a 6% fall the account trades at half size. After 12% it closes everything and waits. After 20% it stops for good.
+
 Every decision is saved with its votes, its reason, its size and what would have changed it.
 
 ![One day: nine currencies, five votes each, the answer and the size](docs/images/one-day.png)
@@ -67,6 +69,10 @@ Everything here is on the live page. The ones marked * were added after the fina
 
 ## Set up
 
+```bash
+git clone https://github.com/PDGamerSG/show-your-work && cd show-your-work
+```
+
 You need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). No account, API key or internet is needed after this.
 
 ```bash
@@ -91,6 +97,7 @@ cd web && npm ci && npm run dev
 
 ## Read next
 
+- [Making a small change](docs/CHANGING_IT.md), with the result to expect
 - [Design](docs/DESIGN.md): how it works and what we left out
 - [The five factors, and the best case against each](docs/FACTORS.md)
 - [What we said before looking](docs/PREREGISTRATION.md)

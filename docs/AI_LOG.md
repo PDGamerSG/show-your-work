@@ -17,6 +17,6 @@ Claude Opus 5.6 and GPT-6.3 Astra helped research data sources, design the facto
 ## Checks after the final test
 
 - **2017 overlap.** Excluding 2017 from the saved daily returns lowered the annual average from +1.19% to +0.92%. The 95% interval still includes zero (−0.73% to +2.54%). This check uses the original positions, so it cannot recreate an unseen test.
-- **Dollar exposure.** The [frozen report](../reports/final.md) attributed the peak to price changes alone. In two cases, closing an Australian dollar position had already pushed exposure above 75% at the previous prices. We published the [correction and calculations](../README.md#two-checks-after-the-result) separately and preserved the [original receipt](../final_receipt.json).
+- **Dollar exposure.** The [frozen report](../reports/final.md) attributed the peak to price changes alone. In two cases, closing an Australian dollar position had already pushed exposure above 75% at the previous prices. We published the [correction and calculations](../README.md#known-limits) separately and preserved the [original receipt](../final_receipt.json).
 
 Two ideas came from my earlier project DealerWatch (October 2026). We checked generated explanations against their records and traced a single case from start to finish. No DealerWatch code was copied.

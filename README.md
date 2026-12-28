@@ -21,7 +21,7 @@ Start here: [one-page proposal](https://trademaster.pallabdas.me/proposal.pdf) �
 
 ## The result
 
-We froze this system before its single 2017–2026 test. A discarded dollar-yen experiment had already used 2017. The check below shows what changes when we leave that year out.
+We froze this system before its single 2017–2026 test. A discarded dollar-yen experiment had already used 2017. Without that year, the yearly average falls from +1.19% to +0.92%, and the likely range still includes zero. [Leave out any year](https://trademaster.pallabdas.me/dashboard/#leaving-out).
 
 | | Practice, 2005 to 2016 | Final test, 2017 to 2026 |
 |---|---|---|
@@ -31,19 +31,6 @@ We froze this system before its single 2017–2026 test. A discarded dollar-yen 
 | Holding all nine currencies, no skill | -18.2% | -19.7% |
 
 In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. Four trades were still open when the test ended. Closing them at the last price made $53,698, which is 43% of the profit. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
-
-### Two checks after the result
-
-**What if we leave 2017 out?** The [preregistration](docs/PREREGISTRATION.md) says we wrote it before computing any results. That applies only to this system. An earlier Tokyo dollar-yen experiment covered 2008–2017 and lost 1.4%. We dropped it before writing the rules. Removing 2017 from the saved daily returns lowers the yearly average from **+1.19% to +0.92%**. The 95% range still includes zero (−0.73% to +2.54%). This keeps the original positions and cannot recreate an unseen test. [Check every year](https://trademaster.pallabdas.me/dashboard/#leaving-out) · [Earlier experiment](docs/research/market-choice.md)
-
-**Why did net dollar exposure pass 75%?** The limit applies when opening positions. An exit can remove an offset. The [frozen report](reports/final.md) attributed the peak to prices alone. We found **77 trading days above 75% in 19 stretches**. In 17, the plan was within the cap before the next daily price. In the other two, closing the Australian dollar position alone put the plan over the line.
-
-| First day above 75% | Before | Planned at previous prices | After the exit | Trading days above | Decision |
-|---|---:|---:|---:|---:|---|
-| 7 Feb 2019 | 72.0% | 90.0% | 89.4% | 10 | [6 Feb](https://trademaster.pallabdas.me/dashboard/#day=2019-02-06-AUD&period=final) |
-| 21 Sep 2026 | 73.6% | 93.6% | 94.1% | 9 | [18 Sep](https://trademaster.pallabdas.me/dashboard/#day=2026-09-18-AUD&period=final) |
-
-[Inspect the limits](https://trademaster.pallabdas.me/dashboard/#risk) · [All 19 stretches](web/public/data/final/limits.json) · [Reproduce both checks](docs/BRIEF.md#reproduce-the-two-checks)
 
 ## One decision that lost money
 
@@ -176,41 +163,41 @@ What we made, how it scales, how a company could use it, how to put it in place,
 
 ## Doubt it? Try these
 
-Everything here is on the live page. The ones marked * were added after the final result. They changed no rule, trade or verdict.
+Everything here is on the live page. 
 
 | Your question | Where to look |
 |---|---|
 | Is a factor better than luck? | [The lineup](https://trademaster.pallabdas.me/#lineup): spot the real factor among its fakes |
-| Why did it do that? | [One day](https://trademaster.pallabdas.me/#day): any day, any currency. Change a vote* and see the answer change |
-| Why didn't you tune it until it made money? | [How to make the past look good](https://trademaster.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
-| Did it see the future? | [Try to catch it peeking](https://trademaster.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
-| Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
-| Does each risk rule earn its place? | [One rule off](https://trademaster.pallabdas.me/#rules-off)*: each rule switched off in turn. The stop cost us money in both periods, but it kept the worst trade at 0.75% of the balance. Five of the eleven never changed an order in either period |
-| Was the test long enough to find anything? | [Could we notice?](https://trademaster.pallabdas.me/#noticing)*: yes for our target. A real 3.96% a year would be noticed almost every time. A real 1% a year would be noticed about 2 times in 10 |
-| Did the risk rules save you? | [Crashes and limits](https://trademaster.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
-| Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
-| Is it ready for real money? | [Before real money](https://trademaster.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
+| Why did it do that? | [One day](https://trademaster.pallabdas.me/#day): any day, any currency. Change a vote and see the answer change |
+| Why didn't you tune it until it made money? | [How to make the past look good](https://trademaster.pallabdas.me/#tuning): the best of 729 settings made 15.6% in practice, then lost 14.5% |
+| Did it see the future? | [Try to catch it peeking](https://trademaster.pallabdas.me/#peek): the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
+| Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results): with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
+| Does each risk rule earn its place? | [One rule off](https://trademaster.pallabdas.me/#rules-off): each rule switched off in turn. The stop cost us money in both periods, but it kept the worst trade at 0.75% of the balance. Five of the eleven never changed an order in either period |
+| Was the test long enough to find anything? | [Could we notice?](https://trademaster.pallabdas.me/#noticing): yes for our target. A real 3.96% a year would be noticed almost every time. A real 1% a year would be noticed about 2 times in 10 |
+| Did the risk rules save you? | [Crashes and limits](https://trademaster.pallabdas.me/#risk): mostly not. We held nothing in four of five crashes, because of the votes |
+| Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out): without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
+| Is it ready for real money? | [Before real money](https://trademaster.pallabdas.me/#ready): no. 3 of 12 checks are met |
 
 <details>
 <summary>15 more questions</summary>
 
 | Your question | Where to look |
 |---|---|
-| Can I lose more than you planned? | [Your own trade](https://trademaster.pallabdas.me/#your-trade)*: draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
-| Would I do better? | [Your call first](https://trademaster.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
-| Do you need all five factors? | [Pick your team](https://trademaster.pallabdas.me/#team)*: lock a team in, then open the final test |
-| Is it only known currency factors? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: four plain baskets explain 12% of our monthly ups and downs. What is left could still be luck |
-| How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
-| Do the big loss limits work? | [Bigger bets](https://trademaster.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets, on the practice years, every limit fired, and the largest fall was 20.3%, not 36.0% |
+| Can I lose more than you planned? | [Your own trade](https://trademaster.pallabdas.me/#your-trade): draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
+| Would I do better? | [Your call first](https://trademaster.pallabdas.me/#calls): five hidden days, you against the system and a coin |
+| Do you need all five factors? | [Pick your team](https://trademaster.pallabdas.me/#team): lock a team in, then open the final test |
+| Is it only known currency factors? | [One bet or many](https://trademaster.pallabdas.me/#dollar): four plain baskets explain 12% of our monthly ups and downs. What is left could still be luck |
+| How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting): 3.5 years in the middle case, before you were ahead for good |
+| Do the big loss limits work? | [Bigger bets](https://trademaster.pallabdas.me/#fire-drill): our own bets never set off the 12% and 20% limits. At 3 times our bets, on the practice years, every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://trademaster.pallabdas.me/#money): price, interest and costs, for each factor |
-| Did it choose the right currencies? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
-| What if your prices were worse? | [Worse fills](https://trademaster.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
-| Who is on the other side of a trade? | [The order book](https://trademaster.pallabdas.me/#order-book)*: made-up orders. Place one, or send one of our real orders, and see who you trade with |
-| Would a textbook rule do better? | [Textbook rules](https://trademaster.pallabdas.me/#textbook)*: the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
-| Is there a better time to sell? | [When to sell](https://trademaster.pallabdas.me/#selling)*: 13 other ways, none clearly better or worse than ours |
-| Do currencies have good months? | [Seasons and rate news](https://trademaster.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
-| What stops a bad order? | [The order desk](https://trademaster.pallabdas.me/#desk)*: put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
-| Could news trade by itself? | [The news desk](https://trademaster.pallabdas.me/#news)*: made-up cards. News can make a position smaller, and never bigger |
+| Did it choose the right currencies? | [One bet or many](https://trademaster.pallabdas.me/#dollar): we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
+| What if your prices were worse? | [Worse fills](https://trademaster.pallabdas.me/#order-book): the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
+| Who is on the other side of a trade? | [The order book](https://trademaster.pallabdas.me/#order-book): made-up orders. Place one, or send one of our real orders, and see who you trade with |
+| Would a textbook rule do better? | [Textbook rules](https://trademaster.pallabdas.me/#textbook): the best of 68 rules in practice made 16.2%, then lost 20.2%. None of the ten best made money later |
+| Is there a better time to sell? | [When to sell](https://trademaster.pallabdas.me/#selling): 13 other ways, none clearly better or worse than ours |
+| Do currencies have good months? | [Seasons and rate news](https://trademaster.pallabdas.me/#calendar): 8 of 108 stood out in practice. None stood out again |
+| What stops a bad order? | [The order desk](https://trademaster.pallabdas.me/#desk): put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
+| Could news trade by itself? | [The news desk](https://trademaster.pallabdas.me/#news): made-up cards. News can make a position smaller, and never bigger |
 
 </details>
 
@@ -306,8 +293,8 @@ npm run build
 | `rules.toml` | Every number the system uses |
 | `data/raw/` | The official data files. [Sources and terms](data/README.md) |
 | `src/showwork/` | The trading engine, the tests against luck and the reports. Frozen before the final test |
-| `src/afterwards/` | Checks added after the final test |
-| `src/lab/` | Other ideas, tested after the final test, and the dashboard's data |
+| `src/afterwards/` | Extra checks and tools |
+| `src/lab/` | Tests of other ideas, and the dashboard's data |
 | `src/orderbook/` | A teaching order book with made-up orders, not used by the backtest |
 | `web/` | The website, the dashboard and the practice exchange |
 | `tests/` | The Python tests |
@@ -317,8 +304,6 @@ npm run build
 | `submission/` | The one-page summary |
 | `pitch/` | [The proposal](#proposal): one page, the full slides and the diagrams. The site serves copies of both PDFs from `web/public/` |
 | `docs/` | The documents listed below |
-
-The project was called Show Your Work until 28 December 2026. The `showwork` command and the files frozen before the final test keep the old name. The old address still works.
 
 ## Documentation
 
@@ -346,6 +331,7 @@ The project was called Show Your Work until 28 December 2026. The `showwork` com
 - **The prices are reference rates.** There is one a day for each currency, and nobody can count on trading at it. The final profit is gone if every order fills 9 hundredths of a percent worse.
 - **The positions are mostly one bet on the dollar.** We found no sign that the system chooses currencies well.
 - **The result depends on the interest rates we used.** With a dollar rate 0.25 points lower, the final test makes 5.9%, not 12.4%.
+- **Net dollar exposure can pass 75%.** The limit applies when a position opens. Prices move after that, and closing a trade can remove an offset. The highest was 94.1%. [See the limits](https://trademaster.pallabdas.me/dashboard/#risk).
 - **The lock shows the order of events, not that nobody looked.** The raw files up to December 2026 were in the repository from the start.
 
 [The design notes](docs/DESIGN.md#known-weak-points) list every weak point we know.

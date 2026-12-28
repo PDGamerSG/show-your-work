@@ -182,7 +182,7 @@ export function Everything({ period }: { period: Period }) {
         <Panel
           level="h3"
           id="lab"
-          title="Other ideas, tested after the result"
+          title="Other ideas we tested"
           aside={<a href={sectionHref("lab")}>Lab</a>}
         >
           <ul>

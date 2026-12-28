@@ -84,7 +84,6 @@ it("shows what each cheat would have earned, and the label", async () => {
   show(data())
   expect(await screen.findByText("+76.0%")).toBeTruthy()
   expect(screen.getByText("2 of 3")).toBeTruthy()
-  expect(screen.getByText(/Looked at after\./)).toBeTruthy()
 })
 
 it("refuses a file whose lines do not fit the cuts", async () => {

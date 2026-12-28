@@ -115,7 +115,6 @@ it("states each answer as the file has it", async () => {
     "2 of 12 likely ranges after the news leave out zero. Luck gives about 0.6."
   )
   expect(armsAnswer(facts.news)).toContain("Both versions did worse")
-  expect(text).toContain("Tested after the final result")
   expect(text).toContain("not what the market expected")
 })
 

@@ -66,13 +66,13 @@ We decide at one daily price and trade at the next, using only what was publishe
 
 The code refused those years until the rules were frozen, and the test ran once, on GitHub's machine. One year overlaps: an earlier experiment on dollar-yen used 2008 to 2017, lost 1.4% and was dropped, and no setting came from it. Without 2017 the yearly average falls to +0.92%, with a 95% range of −0.73% to +2.54%. This is a check after the result. The files were in the repository all along, so the lock cannot prove that nobody looked.
 
-**Proof:** [freeze.json](../freeze.json), [receipt](../final_receipt.json), [the correction](../README.md#two-checks-after-the-result), [known weak points](DESIGN.md#known-weak-points)
+**Proof:** [freeze.json](../freeze.json), [receipt](../final_receipt.json), [known limits](../README.md#known-limits), [known weak points](DESIGN.md#known-weak-points)
 
 ### 12. What did AI do, and what did it get wrong?
 
 AI helped with research, implementation, testing and review. We withdrew Storm’s “Better than luck” verdict because its simulated alternatives were too easy to beat. The frozen report also attributed the peak dollar exposure to price changes alone. We later found two cases where closing an Australian dollar position pushed exposure above 75%.
 
-**Proof:** [AI log](AI_LOG.md), [the correction](../README.md#two-checks-after-the-result)
+**Proof:** [AI log](AI_LOG.md), [known limits](../README.md#known-limits)
 
 ### 13. Explain the order book in one minute.
 

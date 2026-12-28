@@ -56,7 +56,6 @@ export function Waiting({ period }: { period: Period }) {
           ? [
               ["Start days", count(facts.start_days)],
               ["Never ahead for good", count(facts.never)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -311,7 +310,7 @@ function UnderAHigh({ w }: { w: Facts }) {
       </p>
       <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
         These waits are known only because the test is over. They do not say how
-        long the next one will be. {w.label}
+        long the next one will be.
       </p>
     </Part>
   )

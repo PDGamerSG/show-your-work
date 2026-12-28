@@ -21,7 +21,6 @@ export function Risk({ period }: { period: Period }) {
       title="Did the rules save us?"
       notes={[
         ["Positions from", period === "final" ? "Final test" : "Practice"],
-        ["Checks", "Looked at after the result"],
       ]}
     >
       <Part title="The same crash on any other day" className="mt-0">

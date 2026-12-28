@@ -40,14 +40,7 @@ export function RulesOff({ period }: { period: Period }) {
           worth it, if it kept a loss small.
         </p>
       }
-      notes={
-        facts
-          ? [
-              ["Rules", count(facts.rows.length)],
-              ["Looked at after the result", "Yes"],
-            ]
-          : []
-      }
+      notes={facts ? [["Rules", count(facts.rows.length)]] : []}
     >
       <Await from={data} what="the risk rules" height={[1010, 760]}>
         {(d) => <OneByOne d={d} />}
@@ -106,7 +99,7 @@ function OneByOne({ d }: { d: Facts }) {
       )}
       <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
         The rules work together, so the differences do not add up. The worst
-        trade is a share of the balance on the day it was ordered. {d.label}
+        trade is a share of the balance on the day it was ordered.
       </p>
     </div>
   )

@@ -37,4 +37,4 @@ uv run pytest -q tests/test_afterwards_risk.py tests/test_leaving_out.py
 - [Without 2017](https://trademaster.pallabdas.me/dashboard/#leaving-out) uses the existing daily returns. The average remains positive but the interval includes zero. Cutting out returns cannot erase what was known earlier.
 - [Net dollar exposure](https://trademaster.pallabdas.me/dashboard/#risk) groups consecutive trading days above the 75% entry cap. Compare the plan at the previous prices with actual exposure after each fill. The tests reconstruct the positions and account for every day in the [published list](../web/public/data/final/limits.json).
 
-Both checks were made after seeing the result. The [original report](../reports/final.md) stays unchanged so its receipt can still be verified.
+

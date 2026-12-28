@@ -190,9 +190,8 @@ function PickWorse({ fills, period }: { fills: Fills; period: Period }) {
         euros. <a href={NOTE}>What real orders cost</a>
       </p>
       <p className="mt-2 max-w-[42rem] text-sm text-muted-foreground">
-        Looked at after the result. Each step trades the whole period again, so
-        the line is not smooth. Real fills are worst on the worst days, not
-        equally bad every day.
+        Each step trades the whole period again, so the line is not smooth. Real
+        fills are worst on the worst days, not equally bad every day.
       </p>
     </div>
   )

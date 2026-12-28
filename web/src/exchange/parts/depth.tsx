@@ -116,7 +116,7 @@ export function Depth({ which }: { which: Which }) {
 
   return (
     <div
-      className={`flex min-h-0 flex-1 flex-col ${status === "live" ? "" : "opacity-60"}`}
+      className={`@container flex min-h-0 flex-1 flex-col ${status === "live" ? "" : "opacity-60"}`}
     >
       <div className="flex flex-none items-center justify-between gap-2 px-2 py-1.5">
         <ViewToggle view={view} onChange={setView} />
@@ -155,9 +155,17 @@ export function Depth({ which }: { which: Which }) {
             {middle ? formatPrice(middle, decimalsOf(bestAsk) + 1) : "—"}
           </span>
           <span className="truncate text-right font-mono text-xs text-muted-foreground tabular-nums">
-            {spread !== undefined
-              ? `spread ${formatPrice(spread, decimalsOf(bestAsk))} · ${spreadPercent!.toFixed(3)}%`
-              : `${quoteOf(symbol)}`}
+            {spread !== undefined ? (
+              <>
+                spread{" "}
+                <span className="@max-[20rem]:hidden">
+                  {formatPrice(spread, decimalsOf(bestAsk))} ·{" "}
+                </span>
+                {spreadPercent!.toFixed(3)}%
+              </>
+            ) : (
+              quoteOf(symbol)
+            )}
           </span>
         </div>
 

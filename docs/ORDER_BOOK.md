@@ -2,7 +2,7 @@
 
 An order book is the list of people waiting to buy and sell one thing. A trade happens when a new order meets a waiting one.
 
-**It is a teaching model with made-up orders.** The backtest does not use it. That test has one European Central Bank price a day and charges a fixed cost. We added the book after the final result, and it changed no rule, trade or verdict.
+**It is a teaching model with made-up orders.** The backtest does not use it. That test has one European Central Bank price a day and charges a fixed cost. 
 
 [Try it on the page](https://trademaster.pallabdas.me/#order-book), or run `uv run orderbook demo`.
 

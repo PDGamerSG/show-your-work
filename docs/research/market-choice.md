@@ -1,6 +1,6 @@
 # Market selection and the discarded dollar-yen experiment
 
-We tested a Tokyo dollar-yen strategy on 2008–2017. It lost 1.4%. The most-traded price beat the midpoint benchmark but underperformed most matched placebos. We dropped this design before writing the [final rules](../../rules.toml). The 2017 overlap with TradeMaster’s final test is documented in the [follow-up analysis](../../README.md#two-checks-after-the-result).
+We tested a Tokyo dollar-yen strategy on 2008–2017. It lost 1.4%. The most-traded price beat the midpoint benchmark but underperformed most matched placebos. We dropped this design before writing the [final rules](../../rules.toml). The 2017 overlap with TradeMaster’s final test is documented in the [follow-up analysis](../../README.md#known-limits).
 
 > If a trading rule saves money by refusing trades, how do we know that it refused the right ones?
 

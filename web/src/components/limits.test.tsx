@@ -27,7 +27,6 @@ it("compares the real crash with other days and both jump rules", async () => {
   const table = within(
     await screen.findByRole("table", { name: /Balance changes/ })
   )
-  expect(screen.getByText(/Looked at after the result/i)).toBeTruthy()
   expect(screen.getByText(/4 of 5 crashes/)).toBeTruthy()
   expect(screen.getByText(/chose 17%/)).toBeTruthy()
   expect(

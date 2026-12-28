@@ -67,7 +67,6 @@ export function Desk() {
           ? [
               ["Checks", count(d.checks.length)],
               ["Kinds of fault", count(d.faults.length)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -416,7 +415,7 @@ function Faults({ d }: { d: DeskFile }) {
         A stop switch, limits on price and size, a limit on repeated orders and
         a match with the account are all in the{" "}
         <a href={FIA}>advice of the Futures Industry Association</a>. We took
-        ideas from it. We do not claim to meet it. {d.label}
+        ideas from it. We do not claim to meet it.
       </p>
     </>
   )

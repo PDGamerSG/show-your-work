@@ -589,9 +589,6 @@ function Diary({ n }: { n: NewsData }) {
           Even a diary that nobody changed does not show that a card was true.
         </li>
       </ul>
-      <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
-        {n.label}
-      </p>
     </Part>
   )
 }

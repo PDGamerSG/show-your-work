@@ -1,11 +1,12 @@
-import { useState } from "react"
+import { Activity, useState, type ReactNode } from "react"
 import { MotionConfig } from "motion/react"
 import { Classrooms } from "@/components/classrooms"
+import { Contents, NextChapter } from "@/components/contents"
 import { OneDay } from "@/components/day"
 import { Dollar } from "@/components/dollar"
 import { Drills } from "@/components/drills"
 import { Factors } from "@/components/factors"
-import { Footer } from "@/components/footer"
+import { Footer, PERIOD_NAMES } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
@@ -14,21 +15,10 @@ import { Failed, Nothing } from "@/components/states"
 import { OneTrade } from "@/components/story"
 import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useChapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
 import type { Index, Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
-
-const LINKS = [
-  ["lineup", "Lineup"],
-  ["day", "One day"],
-  ["trade", "One trade"],
-  ["results", "Results"],
-  ["tuning", "Tuning"],
-  ["money", "Money"],
-  ["factors", "Factors"],
-  ["drills", "Drills"],
-  ["classrooms", "Classrooms"],
-]
 
 export default function App() {
   const index = useData("index", load.index)
@@ -74,6 +64,7 @@ function Book({ index }: { index: Index }) {
   const [period, setPeriod] = useState<Period | undefined>(() =>
     index.periods.includes(index.default) ? index.default : index.periods[0]
   )
+  const open = useChapter()
   const [followed, setFollowed] = useState<string | null>(null)
   if (!period) {
     return (
@@ -85,40 +76,65 @@ function Book({ index }: { index: Index }) {
       </main>
     )
   }
-  return (
-    <>
-      <header className="grid gap-x-14 pt-6 lg:grid-cols-[10.5rem_minmax(0,1fr)]">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 lg:col-start-2">
-          <h1 className="text-xl">Show Your Work</h1>
-          <nav aria-label="Sections">
-            <ul className="flex flex-wrap gap-x-3 text-base sm:gap-x-5">
-              {LINKS.map(([id, name]) => (
-                <li key={id}>
-                  <a href={`#${id}`} className="inline-block py-1">
-                    {name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <FrontDoor periods={index.periods} />
-        </div>
-      </header>
-      <main>
+  const other = index.periods.find((p) => p !== period)
+  const chapters: Record<string, ReactNode> = {
+    decisions: (
+      <>
         <Lineup period={period} />
         <OneDay period={period} onFollow={setFollowed} />
         <OneTrade period={period} followed={followed} onFollow={setFollowed} />
-        <Results
-          period={period}
-          other={index.periods.find((p) => p !== period)}
-          onPeriod={setPeriod}
-        />
+      </>
+    ),
+    result: (
+      <>
+        <Results period={period} other={other} onPeriod={setPeriod} />
         <Tuning />
         <Money period={period} />
+      </>
+    ),
+    risks: (
+      <>
         <Dollar period={period} />
-        <Factors period={period} />
         <Drills />
-        <Classrooms />
+      </>
+    ),
+    five: <Factors period={period} />,
+    checks: <Classrooms />,
+  }
+  return (
+    <>
+      <header
+        id={open.id}
+        className="grid gap-x-14 pt-6 lg:grid-cols-[10.5rem_minmax(0,1fr)]"
+      >
+        <div className="lg:col-start-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h1 className="text-xl">Show Your Work</h1>
+            <p className="text-base leading-6 text-muted-foreground">
+              Showing: {PERIOD_NAMES[period]}.{" "}
+              {other && (
+                <button
+                  type="button"
+                  className="min-h-6 cursor-pointer text-foreground underline underline-offset-4"
+                  onClick={() => setPeriod(other)}
+                >
+                  Show {PERIOD_NAMES[other].toLowerCase()} instead
+                </button>
+              )}
+            </p>
+          </div>
+          <Contents open={open} />
+          {open.id === "decisions" && <FrontDoor periods={index.periods} />}
+        </div>
+      </header>
+      <main>
+        {Object.entries(chapters).map(([id, sections]) => (
+          // A closed chapter keeps its answers, and reads no data until it is opened.
+          <Activity key={id} mode={id === open.id ? "visible" : "hidden"}>
+            {sections}
+          </Activity>
+        ))}
+        <NextChapter after={open} />
       </main>
       <Footer index={index} period={period} onPeriod={setPeriod} />
     </>

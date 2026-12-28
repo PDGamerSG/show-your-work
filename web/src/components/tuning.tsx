@@ -62,7 +62,6 @@ export function Tuning() {
           ? [
               ["Knobs", count(facts.knobs.length)],
               ["Mixes", count(facts.outcome.mixes)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -515,9 +514,6 @@ function Ours({ t }: { t: Facts }) {
         <strong>These years are now used up.</strong> We have looked at them
         with every mix, so they can never be used to choose settings again. Only
         new years could test a new choice.
-      </p>
-      <p className="mt-3 text-base leading-6 text-muted-foreground">
-        {t.label}
       </p>
     </Part>
   )

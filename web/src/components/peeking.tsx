@@ -49,10 +49,7 @@ export function Peeking() {
       }
       notes={
         data.status === "ready"
-          ? [
-              ["Dates tested", count(data.data.cuts.length)],
-              ["Promised in advance", "No"],
-            ]
+          ? [["Dates tested", count(data.data.cuts.length)]]
           : []
       }
     >
@@ -61,7 +58,7 @@ export function Peeking() {
           <>
             <Test data={peeking} />
             <Earned data={peeking} />
-            <Limits data={peeking} />
+            <Limits />
           </>
         )}
       </Await>
@@ -384,7 +381,7 @@ function Earned({ data }: { data: PeekingData }) {
   )
 }
 
-function Limits({ data }: { data: PeekingData }) {
+function Limits() {
   return (
     <Part title="What this test cannot show">
       <ul className="max-w-[42rem] list-disc space-y-2 pl-6">
@@ -405,7 +402,7 @@ function Limits({ data }: { data: PeekingData }) {
         </li>
       </ul>
       <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
-        {data.label} To run it yourself: <code>uv run afterwards peeking</code>
+        To run it yourself: <code>uv run afterwards peeking</code>
       </p>
     </Part>
   )

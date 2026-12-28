@@ -42,9 +42,6 @@ it("shows a gain as a gain, with the label on the late test", async () => {
   expect(await screen.findByText("The plain answer.")).toBeTruthy()
   expect(screen.getAllByText("+$70").length).toBeGreaterThan(0)
   expect(
-    screen.getByText(/Looked at after the result. Not promised in advance/)
-  ).toBeTruthy()
-  expect(
     screen.getByText(/does not show that the profit is above/)
   ).toBeTruthy()
   expect(container.querySelectorAll(".bg-for")).toHaveLength(2)

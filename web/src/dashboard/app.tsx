@@ -28,7 +28,7 @@ import { useDayLink } from "@/lib/use-day-link"
 import { cn } from "@/lib/utils"
 import { Chapters } from "./chapters"
 import { Brand, Menu } from "./menu"
-import { inYears, sectionHref, useRoute } from "./route"
+import { inYears, useRoute } from "./route"
 import { GUIDE, type View } from "./views"
 
 export function Dashboard() {
@@ -152,9 +152,6 @@ function Desk({ index }: { index: Index }) {
             {view !== GUIDE && (
               <p className="mt-12 max-w-[60rem] text-muted-foreground">
                 Every tool here uses past or made-up data and places no order.
-                The <a href={sectionHref("results")}>final test</a> ran once.
-                These tools were made after it and changed no rule, trade or
-                verdict.
               </p>
             )}
           </Guard>

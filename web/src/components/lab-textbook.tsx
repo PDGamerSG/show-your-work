@@ -69,7 +69,6 @@ export function Textbook() {
           ? [
               ["Rules tried", count(facts.outcome.tries)],
               ["Families", count(facts.families.length)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -640,7 +639,7 @@ function Ours({ t }: { t: Facts }) {
         Both simple choices are outside the search. When there is no room for
         every trade, the engine takes the currencies in a fixed order. We had
         used all these years before, so nothing here can prove that a rule
-        works. {t.label}
+        works.
       </p>
     </Part>
   )

@@ -47,7 +47,6 @@ it("says the finding first and opens on the best practice rule", async () => {
   expect(said()).toContain("reached our overall loss limit in the final test")
   expect(text).toContain("None of the ten best in practice made money")
   expect(text).toContain("18 made money in practice and 4 in the final test")
-  expect(text).toContain("Tested after the final result")
 })
 
 it("shows what another rule did later", async () => {

@@ -151,7 +151,7 @@ function Tester({
           </li>
         </ul>
         <p className="mt-3 text-muted-foreground">
-          We built this after the final result. The Risk page puts{" "}
+          The Risk page puts{" "}
           <a href={sectionHref("risk")}>five fixed crashes</a> against every
           other day. To see why these positions were open, look at{" "}
           <a href={hrefOf("overview", period, { day: day.date })}>

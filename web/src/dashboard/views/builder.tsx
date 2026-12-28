@@ -107,9 +107,9 @@ function Builder({ pack, params, setParams }: ViewProps & { pack: Pack }) {
         />
       </div>
       <p className="py-4 text-base leading-5.5 text-muted-foreground">
-        {pack.label} Your settings are in the address of this page, so you can
-        share them. An address does not show how many tries came before it. A
-        good result here is not a reason to trade.
+        Your settings are in the address of this page, so you can share them. An
+        address does not show how many tries came before it. A good result here
+        is not a reason to trade.
       </p>
       <StatusBar
         facts={yours.facts}

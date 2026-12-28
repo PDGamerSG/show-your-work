@@ -102,7 +102,7 @@ export function RefusedTrades({
       <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
         Price moves leave out costs and interest. Wishes close in time share
         part of the same move. Some orders may have been placed later, once the
-        rule allowed it. So we do not add up money saved or missed. {data.label}
+        rule allowed it. So we do not add up money saved or missed.
       </p>
     </div>
   )

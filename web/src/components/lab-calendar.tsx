@@ -74,7 +74,6 @@ export function Calendar() {
           ? [
               ["Currencies", count(currenciesOf(facts.seasons).length)],
               ["Month pairs tried", count(facts.seasons.looks)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -98,8 +97,7 @@ function Answers({ d }: { d: CalendarFacts }) {
       <Part title="After a central bank changes its rate">
         <News n={d.news} />
         <p className="mt-6 max-w-[42rem] text-base leading-6 text-muted-foreground">
-          {d.label} We had used all these years before, so nothing here proves
-          an edge.
+          We had used all these years before, so nothing here proves an edge.
         </p>
       </Part>
     </>

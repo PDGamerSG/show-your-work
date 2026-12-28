@@ -27,7 +27,9 @@ it("shows each rule that acted, and names the ones these years did not test", as
     table.getByRole("row", { name: "Nothing: our system +12.4% 5.7% 0.75%" })
   ).toBeTruthy()
   expect(
-    table.getByRole("row", { name: /^The stop.*Acted 10 times \+13.1% 4.9% 0.98%$/ })
+    table.getByRole("row", {
+      name: /^The stop.*Acted 10 times \+13.1% 4.9% 0.98%$/,
+    })
   ).toBeTruthy()
   expect(table.queryByText(/Stop for good/)).toBeNull()
   expect(screen.getByText("Stop for good after a 20% fall")).toBeTruthy()
@@ -39,10 +41,14 @@ it("shows each rule that acted, and names the ones these years did not test", as
 it("says what the stop cost and what it bought, in both periods", async () => {
   const view = render(<RulesOff period="final" />)
   expect(
-    await screen.findByText(/The stop cost us money.*keep the worst trade smaller/)
+    await screen.findByText(
+      /The stop cost us money.*keep the worst trade smaller/
+    )
   ).toBeTruthy()
   view.rerender(<RulesOff period="development" />)
-  expect(await screen.findByText(/−4.9% without it and −7.3% with it/)).toBeTruthy()
+  expect(
+    await screen.findByText(/−4.9% without it and −7.3% with it/)
+  ).toBeTruthy()
   expect(screen.getByText(/from 11.1% to 16.5%/)).toBeTruthy()
 })
 
@@ -51,7 +57,9 @@ it("says what a test this long can find, and what it cannot", async () => {
   expect(
     await screen.findByText(/our target of 3.96% a year.*almost every time/)
   ).toBeTruthy()
-  expect(screen.getByText(/1% a year would be noticed only about 2 times in 10/)).toBeTruthy()
+  expect(
+    screen.getByText(/1% a year would be noticed only about 2 times in 10/)
+  ).toBeTruthy()
   expect(screen.getByRole("row", { name: "2% 79.3% 68.4%" })).toBeTruthy()
 })
 

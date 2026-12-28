@@ -91,7 +91,7 @@ export function Footer({
               <p className="mt-2 max-w-[42rem] text-base leading-6 text-muted-foreground">
                 The system was built on the practice years.{" "}
                 {index.periods.includes("final")
-                  ? `The final test ran once, on ${OPENED}, India time. An earlier dollar-yen experiment used 2017 data. We show the result without that year under “Leaving one out”.`
+                  ? `The final test ran once, on ${OPENED}, India time. We added the extra checks and tools after it. An earlier dollar-yen experiment used 2017 data. We show the result without that year under “Leaving one out”.`
                   : "The final years stay locked until the rules are fixed."}
               </p>
             </div>

@@ -31,7 +31,6 @@ it("counts orders and wishes, and never adds up money", () => {
   )
   expect(text).toContain("too few to judge the rules")
   expect(text).toContain("leave out costs and interest")
-  expect(text).toContain("Looked at after the final result")
   expect(text).not.toContain("$")
 })
 

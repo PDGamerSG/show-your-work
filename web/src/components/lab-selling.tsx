@@ -69,7 +69,6 @@ export function Selling() {
           ? [
               ["Ways to sell", count(facts.periods.final.ways.length)],
               ["Comparisons", count(facts.comparisons)],
-              ["Looked at after the result", "Yes"],
             ]
           : []
       }
@@ -572,7 +571,7 @@ function Rules({ d }: { d: Facts }) {
       </li>
       <li>
         These years were used before, and we tried many ways. Nothing here
-        proves that one of them will do better later. {d.label}
+        proves that one of them will do better later.
       </li>
     </ul>
   )

@@ -29,7 +29,6 @@ export function Money({ period }: { period: Period }) {
       id="money"
       title="Where did the money go?"
       intro={data.status === "ready" && <p>{data.data.answer}</p>}
-      notes={[["Promised in advance", "No"]]}
     >
       <Await from={data} what="the money" height={[4400, 2580]}>
         {(m) =>
@@ -316,9 +315,9 @@ function SystemFakes({ system }: { system: MoneyData["system"] }) {
         <a href="#results">Results</a> answers it.
       </p>
       <Small>
-        Looked at after the result. Not promised in advance. The middle fake
-        ended with <Amount of={system.middle_fake} /> and the real dates with{" "}
-        <Amount of={system.real_net} />, both without the account limits.
+        The middle fake ended with <Amount of={system.middle_fake} /> and the
+        real dates with <Amount of={system.real_net} />, both without the
+        account limits.
       </Small>
     </Part>
   )

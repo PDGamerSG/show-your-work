@@ -78,9 +78,6 @@ export function Ready() {
               <p className="mt-3 max-w-[42rem]">
                 A person finds the cause first. Nothing starts again by itself.
               </p>
-              <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
-                {d.label}
-              </p>
             </Part>
           </>
         )}

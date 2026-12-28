@@ -55,14 +55,7 @@ export function Noticing() {
           we redrew the whole period and asked our own test again.
         </p>
       }
-      notes={
-        final
-          ? [
-              ["Redrawn periods", count(final.periods)],
-              ["Looked at after the result", "Yes"],
-            ]
-          : []
-      }
+      notes={final ? [["Redrawn periods", count(final.periods)]] : []}
     >
       <Await from={data} what="the test of the test" height={[1010, 860]}>
         {(both) => <Found {...both} />}
@@ -102,7 +95,9 @@ function Found({ practice, final }: Both) {
     final: row.noticed,
     practice: practice.rows[i]?.noticed,
   }))
-  const whole = rows.filter((row) => Number.isInteger(+(row.edge * 100).toFixed(6)))
+  const whole = rows.filter((row) =>
+    Number.isInteger(+(row.edge * 100).toFixed(6))
+  )
   return (
     <div className="max-w-4xl">
       <p className="max-w-[42rem]">
@@ -195,7 +190,7 @@ function Found({ practice, final }: Both) {
       <p className="mt-4 max-w-[42rem] text-base leading-6 text-muted-foreground">
         This does not say how good our system is. We picked the profits, because
         a test judged by its own result only repeats that result. It assumes a
-        steady profit, with daily ups and downs like ours. {final.label}
+        steady profit, with daily ups and downs like ours.
       </p>
     </div>
   )

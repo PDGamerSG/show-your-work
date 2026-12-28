@@ -38,7 +38,6 @@ it("shows every currency and year before anything is picked", async () => {
   expect(text).toContain("between +9.8% and +12.9%")
   expect(text).toContain("between +0.78% and +1.54%")
   expect(text).toContain("includes zero whichever year is left out")
-  expect(text).toContain("Looked at after the final result")
 })
 
 it("says what is left when the visitor takes one away", async () => {

@@ -235,7 +235,7 @@ function RealEndings({ trades }: { trades: Trade[] }) {
       <p className="mt-4 max-w-[42rem]">{openEndSentence(trades)}</p>
       <p className="mt-3 max-w-[42rem] text-base leading-6 text-muted-foreground">
         Trades closed at the stop had already gone wrong, so their loss does not
-        show that the stop is a bad rule. Looked at after the result.
+        show that the stop is a bad rule.
       </p>
     </>
   )

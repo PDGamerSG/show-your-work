@@ -14,6 +14,7 @@ import type {
   Period,
   Story,
   Summary,
+  Tuning,
   Year,
 } from "./types"
 
@@ -50,6 +51,22 @@ const isLineup: Check = (v) => {
   const { curves, real_index } = v as Lineup
   return (
     Array.isArray(curves) && curves.length === 6 && Boolean(curves[real_index])
+  )
+}
+
+/** Every mix of the knobs needs a result in both periods. */
+const isTuning: Check = (v) => {
+  if (!has("label", "knobs", "ours", "outcome", "other_sets")(v)) return false
+  const { knobs, ours, development, final } = v as Tuning
+  if (!listOf(has("setting", "values"))(knobs)) return false
+  const mixes = knobs.reduce((n, knob) => n * knob.values.length, 1)
+  return (
+    ours < mixes &&
+    [development, final].every((period) =>
+      [period?.returns, period?.trades, period?.falls].every(
+        (list) => Array.isArray(list) && list.length === mixes
+      )
+    )
   )
 }
 
@@ -128,6 +145,7 @@ export const load = {
       "classroom.json",
       has("pupils_per_class", "examples", "trap")
     ),
+  tuning: () => once<Tuning>("tuning.json", isTuning),
   summary: (p: Period) =>
     once<Summary>(
       `${p}/summary.json`,

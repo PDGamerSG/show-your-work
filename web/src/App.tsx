@@ -12,6 +12,7 @@ import { Money } from "@/components/money"
 import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
 import { OneTrade } from "@/components/story"
+import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
 import { load } from "@/lib/data"
 import type { Index, Period } from "@/lib/types"
@@ -22,6 +23,7 @@ const LINKS = [
   ["day", "One day"],
   ["trade", "One trade"],
   ["results", "Results"],
+  ["tuning", "Tuning"],
   ["money", "Money"],
   ["factors", "Factors"],
   ["drills", "Drills"],
@@ -111,6 +113,7 @@ function Book({ index }: { index: Index }) {
           other={index.periods.find((p) => p !== period)}
           onPeriod={setPeriod}
         />
+        <Tuning />
         <Money period={period} />
         <Dollar period={period} />
         <Factors period={period} />

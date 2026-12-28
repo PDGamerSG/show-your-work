@@ -313,3 +313,37 @@ export interface Classroom {
   examples: Programme[]
   trap: { worlds: number; by_class: Share; by_pupil: Share }
 }
+
+/** Results for every mix of settings, in the order that `knobs` counts them. */
+export interface TuningPeriod {
+  years: [number, number]
+  returns: number[]
+  trades: number[]
+  falls: number[]
+}
+
+export interface Knob {
+  setting: string
+  values: (number | number[])[]
+}
+
+/** What happens to someone who picks the best practice result of a set. */
+export interface TuningOutcome {
+  mixes: number
+  best_practice: number
+  its_final: number
+  its_place: number
+  top_ten_lost: number
+  link: number
+}
+
+export interface Tuning {
+  label: string
+  knobs: Knob[]
+  /** The number of the mix with our own settings. */
+  ours: number
+  development: TuningPeriod
+  final: TuningPeriod
+  outcome: TuningOutcome
+  other_sets: ({ name: string } & TuningOutcome)[]
+}

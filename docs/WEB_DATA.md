@@ -435,7 +435,7 @@ Written by `uv run afterwards your_trade`, after the final result. It lets a vis
 Written by `uv run afterwards receipt`, after the final result. It copies the one run in `final_receipt.json`, so that a browser can check the files the page serves. The command stops with an error if the receipt holds more than one run.
 ```json
 {"label": "Looked at after the final result. ...",
- "run_url": "https://github.com/PDGamerSG/show-your-work/actions/runs/52159333703",
+ "run_url": "https://github.com/PDGamerSG/trademaster/actions/runs/52159333703",
  "started": "2026-12-27T19:24:47.707615+00:00", "finished": "2026-12-27T19:26:50.870365+00:00",
  "commit": "b6b0b7de5b4787a50b4ce8d9b977fb7de888f767", "system": "Linux",
  "bytes": 13874402, "zipped_under_mb": 1,

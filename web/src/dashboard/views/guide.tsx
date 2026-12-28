@@ -1,5 +1,6 @@
 import { createElement, type ReactNode } from "react"
 import { PlayIcon } from "lucide-react"
+import { DEMO } from "@/components/footer"
 import { Screen } from "@/components/screen"
 import { buttonVariants } from "@/components/ui/button"
 import { CHAPTERS, TOUR } from "@/lib/chapters"
@@ -51,6 +52,12 @@ export default function Guide({ period }: ViewProps) {
                 className={buttonVariants({ variant: "outline" })}
               >
                 Open the overview
+              </a>
+              <a
+                href={DEMO}
+                className="inline-flex min-h-10 items-center underline underline-offset-4"
+              >
+                Watch the demo (2:25)
               </a>
             </div>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-1">

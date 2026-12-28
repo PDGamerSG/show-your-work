@@ -21,7 +21,7 @@ Start here: [one-page proposal](https://trademaster.pallabdas.me/proposal.pdf) �
 
 ## The result
 
-The final test ran once, on ten years we had kept locked.
+We froze this system before its single 2017–2026 test. A discarded dollar-yen experiment had already used 2017. The check below shows what changes when we leave that year out.
 
 | | Practice, 2005 to 2016 | Final test, 2017 to 2026 |
 |---|---|---|
@@ -32,9 +32,18 @@ The final test ran once, on ten years we had kept locked.
 
 In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. Four trades were still open when the test ended. Closing them at the last price made $53,698, which is 43% of the profit. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
 
-**Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The same thing happened on 7 February 2019, up to 89.4%. The 75% limit applies to new positions. Exits are always allowed.
+### Two checks after the result
 
-**Second correction.** [Our promises](docs/PREREGISTRATION.md) say they were written "before any result was computed". That is true for this system only. Before we wrote the rules, a research agent tried another idea, trading dollar-yen inside the Tokyo day, on 2008 to 2017. It lost 1.4% and we dropped it. One of those years, 2017, is also in our final test. The file is frozen, so we correct it here.
+**What if we leave 2017 out?** The [preregistration](docs/PREREGISTRATION.md) says we wrote it before computing any results. That applies only to this system. An earlier Tokyo dollar-yen experiment covered 2008–2017 and lost 1.4%. We dropped it before writing the rules. Removing 2017 from the saved daily returns lowers the yearly average from **+1.19% to +0.92%**. The 95% range still includes zero (−0.73% to +2.54%). This keeps the original positions and cannot recreate an unseen test. [Check every year](https://trademaster.pallabdas.me/dashboard/#leaving-out) · [Earlier experiment](docs/research/market-choice.md)
+
+**Why did net dollar exposure pass 75%?** The limit applies when opening positions. An exit can remove an offset. The [frozen report](reports/final.md) attributed the peak to prices alone. We found **77 trading days above 75% in 19 stretches**. In 17, the plan was within the cap before the next daily price. In the other two, closing the Australian dollar position alone put the plan over the line.
+
+| First day above 75% | Before | Planned at previous prices | After the exit | Trading days above | Decision |
+|---|---:|---:|---:|---:|---|
+| 7 Feb 2019 | 72.0% | 90.0% | 89.4% | 10 | [6 Feb](https://trademaster.pallabdas.me/dashboard/#day=2019-02-06-AUD&period=final) |
+| 21 Sep 2026 | 73.6% | 93.6% | 94.1% | 9 | [18 Sep](https://trademaster.pallabdas.me/dashboard/#day=2026-09-18-AUD&period=final) |
+
+[Inspect the limits](https://trademaster.pallabdas.me/dashboard/#risk) · [All 19 stretches](web/public/data/final/limits.json) · [Reproduce both checks](docs/BRIEF.md#reproduce-the-two-checks)
 
 ## One decision that lost money
 

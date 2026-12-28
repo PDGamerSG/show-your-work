@@ -482,7 +482,18 @@ export interface Limit {
   note: string
 }
 
+export interface DollarRun {
+  decision: string
+  date: string
+  before: number
+  planned: number
+  after: number
+  days: number
+  closed: string[]
+}
+
 export interface Limits {
+  dollar_runs?: DollarRun[]
   label: string
   rows: Limit[]
 }

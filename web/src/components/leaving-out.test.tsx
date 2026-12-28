@@ -32,6 +32,9 @@ it("shows every currency and year before anything is picked", async () => {
   // A heading row, nothing left out, then each one.
   expect(within(currencies).getAllByRole("row")).toHaveLength(1 + 1 + 9)
   expect(within(years).getAllByRole("row")).toHaveLength(1 + 1 + 10)
+  expect(text).toContain("Why 2017 matters")
+  expect(text).toContain("Without 2017, the yearly average is +0.92%")
+  expect(text).toContain("−0.73% to +2.54%, which includes zero")
   expect(text).toContain("between +9.8% and +12.9%")
   expect(text).toContain("between +0.78% and +1.54%")
   expect(text).toContain("includes zero whichever year is left out")
@@ -56,6 +59,7 @@ it("says what is left when the visitor takes one away", async () => {
 
 it("has its own true words for the losing practice years", async () => {
   const text = await show(practiceFile, "development")
+  expect(text).not.toContain("Why 2017 matters")
   expect(text).toContain("No single currency or year explains the loss")
   expect(text).toContain("lost $72,958, so there is no profit to share out")
   expect(text).not.toContain("add up to the whole profit")

@@ -11,6 +11,7 @@ import type {
   Days,
   Delay,
   Dollar,
+  DollarRun,
   Drill,
   Edge,
   Entries,
@@ -227,6 +228,22 @@ const isLimit: Check = (v) => {
     [r.limit, r.peak, r.used].every(Number.isFinite) &&
     r.limit > 0 &&
     r.used >= 0
+  )
+}
+
+const isDollarRun: Check = (v) => {
+  if (!isObject(v)) return false
+  const r = v as DollarRun
+  return (
+    isDate(r.decision) &&
+    isDate(r.date) &&
+    r.decision < r.date &&
+    [r.before, r.planned, r.after].every((x) => Number.isFinite(x) && x >= 0) &&
+    Number.isInteger(r.days) &&
+    r.days > 0 &&
+    listOf((c) => typeof c === "string" && Object.hasOwn(CURRENCY_NAMES, c))(
+      r.closed
+    )
   )
 }
 
@@ -617,10 +634,14 @@ export const load = {
       )
     }),
   limits: (p: Period) =>
-    once<Limits>(
-      `${p}/limits.json`,
-      (v) => labelled(v) && listOf(isLimit)((v as Limits).rows)
-    ),
+    once<Limits>(`${p}/limits.json`, (v) => {
+      if (!labelled(v)) return false
+      const { rows, dollar_runs } = v as Limits
+      return (
+        listOf(isLimit)(rows) &&
+        (dollar_runs === undefined || listOf(isDollarRun)(dollar_runs))
+      )
+    }),
   fireDrill: (p: Period) =>
     once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
   rulesOff: (p: Period) => once<RulesOff>(`${p}/rules_off.json`, isRulesOff),

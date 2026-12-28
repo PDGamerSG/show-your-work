@@ -1,4 +1,4 @@
-import { PERIOD_NAMES } from "@/components/footer"
+import { DEMO, PERIOD_NAMES } from "@/components/footer"
 import { Trails } from "@/components/home/trails"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -78,6 +78,12 @@ export function FrontDoor({ periods }: { periods: Period[] }) {
             href={`dashboard/#${TOUR}`}
           >
             Take the one-minute tour
+          </a>
+          <a
+            href={DEMO}
+            className="inline-flex min-h-11 items-center justify-center px-2 text-sm font-medium underline underline-offset-4 max-sm:w-full"
+          >
+            Watch the demo (2:25)
           </a>
         </div>
       </div>

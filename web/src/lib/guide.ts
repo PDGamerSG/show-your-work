@@ -38,7 +38,7 @@ export const BRIEFS: Record<string, Brief> = {
     asked:
       "Test the decision system and strategy on historical data, including trading costs. Keep some data unseen until the final test.",
     answer:
-      "Ten years stayed locked, and costs are in every number. We missed our monthly target and show it.",
+      "We froze the rules before the final test. An earlier dollar-yen experiment also used 2017. Removing that year still leaves the result uncertain.",
   },
   risks: {
     did: "Each trade plans to lose at most 0.5% of the balance. The account cuts its bets after a 6% fall, pauses after 12% and stops for good after 20%.",
@@ -124,8 +124,7 @@ export const ABOUT: Record<string, string> = {
     "Pick a start day and see how long you would have waited to be ahead.",
 
   peek: "Scramble the future at any date and check that no earlier decision changes.",
-  noticing:
-    "How good a system must be before a test this long would notice.",
+  noticing: "How good a system must be before a test this long would notice.",
   classrooms: "The same luck test on three made-up school programmes.",
 
   textbook: "68 well-known trading rules, tested the way we tested ours.",
@@ -150,7 +149,7 @@ export const TESTS: {
 }[] = [
   {
     question: "Did it work on years nobody had tuned it for?",
-    test: "We locked 2017 to 2026, froze the rules, and opened those years once.",
+    test: "We froze this system before testing 2017 to 2026. A different experiment had already used 2017.",
     result:
       "It made 12.4% after costs. The likely yearly average is -0.4% to +2.8%. That includes zero, so it can be luck.",
     verdict: "Not sure",
@@ -243,8 +242,8 @@ export const ASKED: { asked: string; ours: string; see: string }[] = [
   },
   {
     asked: "Some data unseen until the final test",
-    ours: "2017 to 2026, opened once after we froze the rules.",
-    see: "results",
+    ours: "This system ran once on 2017 to 2026. See the separate check excluding the overlapping year, 2017.",
+    see: "leaving-out",
   },
   {
     asked: "One product, one market",

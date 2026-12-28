@@ -30,6 +30,7 @@ it("says what this is, and leads to the dashboard and the tour", async () => {
   ).toEqual([
     ["Open the dashboard", "dashboard/"],
     ["Take the one-minute tour", "dashboard/#tour"],
+    ["Watch the demo (2:25)", "https://youtu.be/0PdsGRZP7GA"],
   ])
 })
 

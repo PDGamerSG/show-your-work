@@ -23,7 +23,7 @@ export default function Exchange() {
   const symbol = asked && (mode === "live" || isDummy(asked)) ? asked : null
   const screen = `${sectionOf(path)} ${symbol ? "trade" : "list"}`
   useEffect(() => {
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: "instant" })
   }, [screen])
   return (
     // The trading screen fills the window. The list of markets scrolls.

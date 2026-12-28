@@ -74,7 +74,7 @@ function Desk({ index }: { index: Index }) {
   useEffect(() => {
     if (shown.current === page) return
     shown.current = page
-    if (view) window.scrollTo(0, 0)
+    if (view) window.scrollTo({ top: 0, behavior: "instant" })
     if (view || location.hash === "#" + page)
       heading.current?.focus({ preventScroll: true })
   }, [page, view])

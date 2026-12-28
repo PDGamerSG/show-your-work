@@ -185,7 +185,7 @@ web/src/dashboard/       the dashboard: a shell, and one folder for each view
 web/src/dashboard/builder/  our engine again in TypeScript, checked against the Python one
 examples/rules/          four rule files to start from, one of them a cheat
 web/                     the page, reads web/public/data/*.json
-web/exchange/            the practice exchange: trade at dummy prices, watch live ones. Apart from everything above
+web/exchange/            the practice exchange: simulated prices to trade, past and live prices to look at. Apart from everything above
 ```
 
 Function signatures the modules agree on:
@@ -252,7 +252,7 @@ lab rule my_rule.py         test your own rule on the practice years
 |---|---|
 | Machine learning and fitted weights | Twelve years is too little data to fit weights we could defend. The Lab tried two learned rules afterwards, and both lost money in the final test |
 | A chatbot or AI-written reasons | The reason must come from the same numbers that made the decision |
-| Live prices, alerts, broker links in the system | This is research on past data, not advice. The [practice exchange](EXCHANGE.md) can show live prices to watch, but the system never sees them |
+| Live prices, alerts, broker links in the system | This is research on past data, not advice. The [practice exchange](EXCHANGE.md) has a section with live prices, to watch only. The system never sees them |
 | Intraday stops | We have one price a day and will not invent the others |
 | US funds and Indian shares | Their price files may not be republished, so judges could not repeat the test |
 | Payday and settlement effects | Interesting, but they need share prices we cannot publish |

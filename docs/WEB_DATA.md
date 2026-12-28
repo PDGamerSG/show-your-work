@@ -173,6 +173,21 @@ The `lesson` is the first of these that is true for the trade:
 | Lost no more than planned, at the stop | The stop line did its job |
 | Lost no more than planned, on the votes | Losing trades are normal |
 
+## `tuning.json` (shared by both periods, in `web/public/data/`)
+Every mix of six settings, replayed in both periods. `uv run afterwards tuning` writes it. All of it was looked at after the final result.
+```json
+{"label": "Looked at after the final result. It changed no rule, trade or verdict.",
+ "knobs": [{"setting": "decision.enter_votes", "values": [1, 2, 3]}],
+ "ours": 364,
+ "development": {"years": [2005, 2016], "returns": [-0.07296], "trades": [568], "falls": [-0.11149]},
+ "final": {"years": [2017, 2026], "returns": [0.12441], "trades": [382], "falls": [-0.0569]},
+ "outcome": {"mixes": 729, "best_practice": 0.15639, "its_final": -0.14513, "its_place": 696, "top_ten_lost": 10, "link": 0.086},
+ "other_sets": [{"name": "The stop, the planned loss and the largest position", "mixes": 36, "best_practice": 0.04515, "its_final": 0.08522, "its_place": 14, "top_ten_lost": 0, "link": -0.47}]}
+```
+- There are six `knobs` with three values each. Ours is the middle value. The lists hold one number for each of the 729 mixes, counted like a number with the last knob fastest. `ours` is the position of our own mix.
+- `outcome` follows the mix with the best practice return. `its_place` is its rank in the final test, where 1 is the best. `top_ten_lost` counts how many of the ten best in practice lost money in the final test. `link` is Spearman's rank correlation between the two periods.
+- `other_sets` holds the same outcome for the two other sets of settings we tried.
+
 ## `drills.json` (shared by both periods, in `web/public/data/`)
 ```json
 [{"id": "knight", "title": "The same order sent twice", "story": "Knight Capital, 2012: ...",

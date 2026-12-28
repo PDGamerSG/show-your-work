@@ -106,6 +106,10 @@ Verdict words for a factor, from the corrected fake rank `p`:
 - **Safety rules:** a full replay with one rule off at a time. The word comes from a 95% block bootstrap range of the difference: "helped" if it is all above zero, "hurt" if it is all below zero, "can't tell" otherwise, and "never used" if the rule never acted.
 - **Storms:** Storm's gain, one run of stormy days at a time.
 
+## Why we did not tune
+
+`afterwards/tuning.py` replays 729 mixes of six settings, with our own values in the middle. The best in practice made +15.6%, then lost 14.5% in the final test. The order of the mixes in the two periods hardly matches (rank correlation 0.09). Ours were fixed before the final test. They came 475th in practice and 13th in the final test, which does not prove skill. We tried two other sets of settings as well, and the page shows them because this one is the most dramatic. All of it was looked at after the result, and the final years can never be used to choose settings again. `afterwards try decision.enter_votes=3` replays the practice years with one or more changes. It writes nothing and refuses to change the years.
+
 ## Locked final test
 
 Data from 2017 onward stays closed while we build. The loader refuses those years unless a freeze file exists whose fingerprints match the rules, the data, the code, the library versions and the predictions. A final run is noted in the receipt before it reads any locked data, so a run that stops halfway still leaves a mark. It runs on GitHub's machine through `.github/workflows/final.yml`, so the log and its time are not ours to edit. We rehearsed every step first, on practice years only: 2005 to 2010 stood in for practice and 2011 to 2016 for the locked test. See `docs/PREREGISTRATION.md`.
@@ -137,8 +141,10 @@ src/showwork/study.py    one whole period, from data to evidence
 src/showwork/report.py   the written report
 src/showwork/export.py   the files the page reads
 src/showwork/cli.py      showwork <command>
-src/afterwards/          checks written after the final test: afterwards <file>
+src/afterwards/          added after the final test, reads the frozen engine
 src/afterwards/backing.py  who made the trades: how often each factor backed one
+src/afterwards/tuning.py   729 mixes of settings in both periods
+src/afterwards/whatif.py   one change, practice years only
 web/                     the exercise-book page, reads web/public/data/*.json
 ```
 
@@ -190,6 +196,8 @@ showwork classroom          the same test on three made-up school programmes
 showwork freeze             lock rules, data and code
 showwork final              the one final test
 showwork web                refresh the page's index
+afterwards tuning           replay every mix of settings and write tuning.json
+afterwards try decision.enter_votes=3   compare a change with our rules, practice only
 ```
 
 ## Left out on purpose

@@ -33,9 +33,13 @@ uv run showwork explain 2008-10-08 AUD
 uv run showwork verify
 uv run showwork drills
 uv run showwork classroom
+uv run afterwards tuning
+uv run afterwards try decision.enter_votes=3
 ```
 
-`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. To see the page, you also need Node 22:
+`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `tuning` replays 729 mixes of settings in both periods, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
+
+To see the page, you also need Node 22:
 
 ```bash
 cd web && npm ci && npm run dev

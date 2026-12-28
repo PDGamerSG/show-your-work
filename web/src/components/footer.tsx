@@ -95,7 +95,7 @@ export function Footer({
         </div>
         <div>
           <h2 className="text-lg">Where the data comes from</h2>
-          <ul className="mt-2 max-w-[42rem] text-base text-muted-foreground [&_a]:text-foreground">
+          <ul className="mt-2 max-w-[42rem] text-base text-muted-foreground [&_a]:inline-block [&_a]:py-0.5 [&_a]:text-foreground">
             {SOURCES.map(([name, link, what]) => (
               <li key={name} className="mt-1">
                 Source: <a href={link}>{name}</a>, {what}.

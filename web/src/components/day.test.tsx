@@ -48,6 +48,7 @@ beforeEach(() => {
 })
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
   history.replaceState(null, "", "/")
 })
@@ -171,30 +172,85 @@ it("still requires a written reason for overruling the recorded decision", async
   expect(location.hash).toBe(yen)
 })
 
-it("copies the saved record only and downloads trades in the selected period", async () => {
+it("shows the closing rules and the last saved decision in each period", async () => {
+  const user = userEvent.setup()
+  render(<Book />)
+  await user.click(
+    await screen.findByRole("button", { name: "The last day in the test" })
+  )
+  expect(await screen.findByText("2026-12-23-JPY")).toBeTruthy()
+  expect(screen.getByText("Past data only. Not advice.")).toBeTruthy()
+  expect(
+    screen.getByText(/net vote reaches 0.*5 normal daily moves/)
+  ).toBeTruthy()
+  expect(
+    screen.getByRole("button", { name: "Day after" }).hasAttribute("disabled")
+  ).toBe(true)
+  await user.click(screen.getByText("Practice"))
+  await user.click(
+    await screen.findByRole("button", { name: "The last day in practice" })
+  )
+  expect(await screen.findByText("2016-12-29-GBP")).toBeTruthy()
+})
+
+it("copies the saved record and fetches entry reasons only for a download", async () => {
   const user = userEvent.setup()
   render(<Book />)
   await user.click(await screen.findByText("Copy link"))
   expect(await navigator.clipboard.readText()).toBe(location.href)
-  const link = screen.getByRole("link", { name: /Download the trades/ })
-  const csv = decodeURIComponent(link.getAttribute("href")!.split(",")[1])
+  const download = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {})
+  const asked = () => vi.mocked(fetch).mock.calls.map(([url]) => String(url))
+  expect(asked().some((url) => url.includes("entries.json"))).toBe(false)
+  await user.click(screen.getByRole("button", { name: /Download the trades/ }))
+  await waitFor(() => expect(download).toHaveBeenCalledOnce())
+  expect(asked().filter((url) => url.includes("/days/"))).toHaveLength(1)
+  const link = download.mock.contexts[0] as HTMLAnchorElement
+  expect(link.download).toBe("trades-final-test.csv")
+  const csv = decodeURIComponent(link.href.split(",")[1])
   expect(csv.trim().split("\r\n")).toHaveLength(383)
   expect(csv).toContain(
     "net_profit_usd,return_fraction_of_balance,planned_loss_fraction_of_balance,calendar_days"
   )
+  expect(csv).toContain(
+    "trend_vote,carry_vote,value_vote,storm_vote,crowd_vote,net_votes,entry_reason"
+  )
+  expect(csv).toContain(
+    '2017-01-06,1,0,1,0,0,2,"BUY the Canadian dollar. Two factors say buy, three have no view.'
+  )
+})
+
+it("quotes commas and quotation marks in both reasons", () => {
   expect(
-    tradesCsv([
+    tradesCsv(
+      [
+        {
+          currency: "CAD",
+          side: "BUY",
+          opened: "2020-02-02",
+          closed: "2020-02-04",
+          net_pnl: 10,
+          return_on_equity: 0.01,
+          planned_loss: 0.002,
+          days: 2,
+          exit_reason: 'one, "two"',
+        },
+      ],
       {
-        currency: "CAD",
-        side: "BUY",
-        opened: "2020-02-02",
-        closed: "2020-02-04",
-        net_pnl: 10,
-        return_on_equity: 0.01,
-        planned_loss: 0.002,
-        days: 2,
-        exit_reason: 'one, "two"',
-      },
-    ])
-  ).toContain('10,0.01,0.002,2,"one, ""two"""')
+        label: "Looked at after the result.",
+        by_trade: {
+          "2020-02-02-CAD": {
+            decided: "2020-01-31",
+            votes: [1, 0, 0, 0, 1],
+            net_votes: 2,
+            sentence:
+              'BUY the Canadian dollar. Two say "buy", three have no view.',
+          },
+        },
+      }
+    )
+  ).toContain(
+    '10,0.01,0.002,2,"one, ""two""",2020-01-31,1,0,0,0,1,2,"BUY the Canadian dollar. Two say ""buy"", three have no view."'
+  )
 })

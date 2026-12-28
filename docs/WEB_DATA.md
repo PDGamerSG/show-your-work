@@ -97,6 +97,16 @@ A small index: `{"dates": ["2008-10-08"], "featured": [{"date": "2015-01-15", "c
 [{"currency": "JPY", "side": "BUY", "opened": "2008-09-15", "closed": "2009-01-12", "net_pnl": 4200, "return_on_equity": 0.0042, "planned_loss": 0.005, "days": 119, "exit_reason": "votes"}]
 ```
 
+## `entries.json`
+
+Run `uv run afterwards entries` to write both periods. The page reads the selected period only when someone downloads trades.
+
+- `label` records that we looked at these entries after the result.
+- `by_trade` maps the opening date and currency from `trades.json` (`YYYY-MM-DD-CAD`, for example) to the decision.
+- `decided` is the previous trading date. The order filled at the next daily price.
+- `votes` lists Trend, Carry, Value, Storm and Crowd in order. Buy is 1, sell is -1 and no view is 0.
+- `net_votes` is their sum. `sentence` is the full decision and reason from that day's record.
+
 ## `money.json`
 Where the money went, and whether the safety rules helped. All of it was added after the development result was known. `src/showwork/review.py` writes the sentences too, so the page and the report always say the same thing.
 ```json

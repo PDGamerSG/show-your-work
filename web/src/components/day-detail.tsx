@@ -16,6 +16,7 @@ import {
 import { date, percent, signedPercent } from "@/lib/format"
 import type { DayDecision } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { LEVELS } from "@/lib/votes"
 
 export function Decision({
   decision,
@@ -40,6 +41,7 @@ export function Decision({
   return (
     <article
       id="day-detail"
+      tabIndex={-1}
       aria-label={`Decision for ${CURRENCY_NAMES[decision.currency] ?? decision.currency}, ${date(day)}`}
       className="mt-10"
     >
@@ -61,6 +63,12 @@ export function Decision({
       {note && (
         <p className="mt-4 max-w-[42rem] text-muted-foreground">{note}</p>
       )}
+      <p className="mt-4 max-w-[42rem]">
+        We close when the net vote reaches {LEVELS.decision.exit_votes} or turns
+        against the trade. We also close if the price hits the stop,{" "}
+        {LEVELS.sizing.stop_sigmas} normal daily moves from the opening price.
+        We close at the next daily price.
+      </p>
       <p className="mt-4 text-base leading-6 text-muted-foreground">
         Uses only what was published by {date(day)}. Record{" "}
         <span className="font-mono">

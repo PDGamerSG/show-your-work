@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from "@testing-library/react"
+import { existsSync } from "node:fs"
+import { cleanup, render, screen, within } from "@testing-library/react"
 import { afterEach, expect, it } from "vitest"
 import type { Index, Period } from "@/lib/types"
 import receipt from "../../../final_receipt.json"
@@ -15,6 +16,25 @@ const show = (periods: Period[]) => {
   render(<Footer index={index} period={periods[0]} onPeriod={() => {}} />)
 }
 afterEach(cleanup)
+
+it("links to the repository and its three published documents", () => {
+  show(["development", "final"])
+  const nav = screen.getByRole("navigation", { name: "Project files" })
+  const [code, ...files] = within(nav).getAllByRole(
+    "link"
+  ) as HTMLAnchorElement[]
+  expect(code.href).toBe("https://github.com/PDGamerSG/show-your-work")
+  expect(files).toHaveLength(3)
+  expect(files.map((link) => link.textContent)).toEqual([
+    expect.stringMatching(/ log$/),
+    "Final report",
+    "One-page summary",
+  ])
+  for (const link of files) {
+    const path = link.href.split(code.href + "/blob/main/")[1]
+    expect(existsSync("../" + path)).toBe(true)
+  }
+})
 
 it("gives the day in the receipt, and the receipt has one run", () => {
   expect(receipt.runs).toHaveLength(1)

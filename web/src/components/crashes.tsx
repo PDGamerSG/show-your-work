@@ -112,6 +112,7 @@ export function CrashDays({ data, period }: { data: Crashes; period: Period }) {
       <ToggleGroup
         variant="outline"
         aria-label="Choose a crash"
+        data-tour-control
         className="my-4 flex-wrap"
         value={[currency]}
         onValueChange={([value]) => value && select(value)}

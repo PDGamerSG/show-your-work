@@ -111,11 +111,23 @@ function Picker({
     Promise.all([load.year(period, year), load.year(period, priorYear)])
   )
 
-  const featured = days.featured.find(
-    (f) => f.date === day && f.currency === currency
-  )
   const first = days.dates[0]
   const last = days.dates[days.dates.length - 1]
+  const examples = [
+    ...days.featured,
+    {
+      date: last,
+      currency,
+      title:
+        period === "final"
+          ? "The last day in the test"
+          : "The last day in practice",
+      note: "Past data only. Not advice.",
+    },
+  ]
+  const featured = examples.find(
+    (f) => f.date === day && f.currency === currency
+  )
   const inRange = typed >= first && typed <= last
 
   function show(next: string, nextCurrency = currency) {
@@ -125,30 +137,28 @@ function Picker({
 
   return (
     <div>
-      {days.featured.length > 0 && (
-        <div>
-          <p id="featured" className="text-base font-bold">
-            Days worth a look
-          </p>
-          <ul aria-labelledby="featured" className="mt-2 flex flex-wrap gap-2">
-            {days.featured.map((f) => (
-              <li key={`${f.date}${f.currency}`}>
-                <Button
-                  variant="outline"
-                  aria-pressed={f === featured}
-                  className="h-auto max-w-full text-left whitespace-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                  onClick={() => {
-                    const found = nearestFixing(days.dates, f.date)
-                    if (found) show(found, f.currency)
-                  }}
-                >
-                  {f.title}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div>
+        <p id="featured" className="text-base font-bold">
+          Days worth a look
+        </p>
+        <ul aria-labelledby="featured" className="mt-2 flex flex-wrap gap-2">
+          {examples.map((f) => (
+            <li key={f.title}>
+              <Button
+                variant="outline"
+                aria-pressed={f === featured}
+                className="h-auto max-w-full text-left whitespace-normal aria-pressed:bg-primary aria-pressed:text-primary-foreground motion-reduce:transition-none"
+                onClick={() => {
+                  const found = nearestFixing(days.dates, f.date)
+                  if (found) show(found, f.currency)
+                }}
+              >
+                {f.title}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <div className="mt-6 flex flex-wrap items-end gap-2">
         <Field className="w-auto" data-invalid={!inRange || undefined}>

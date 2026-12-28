@@ -93,6 +93,7 @@ export function Results({ bins }: { bins: Bin[] }) {
         className={HEIGHT}
       >
         <BarChart
+          accessibilityLayer={false}
           data={bins}
           barCategoryGap={1}
           margin={{ top: 4, right: 12, bottom: 0, left: 0 }}
@@ -167,6 +168,7 @@ export function Running({
         className={HEIGHT}
       >
         <LineChart
+          accessibilityLayer={false}
           data={points}
           margin={{ top: 6, right: 12, bottom: 0, left: 0 }}
         >

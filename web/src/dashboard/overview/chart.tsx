@@ -1,4 +1,4 @@
-import { memo, useMemo, type PointerEvent } from "react"
+import { memo, useMemo, useRef, type PointerEvent } from "react"
 import { Slider } from "@/components/ui/slider"
 import { longDate, money, percent, signedPercent } from "@/lib/format"
 import { COMPARISONS, niceTicks, yearTicks } from "@/lib/results"
@@ -215,17 +215,44 @@ export function Chart({
   const fall = fallOn(book, row)
   const years = useMemo(() => yearTicks(dates, 6), [dates])
 
+  // A finger that lands on the chart may only want to scroll the page. So a touch counts once
+  // it moves sideways, or when it lifts again in the same place.
+  const touch = useRef<{ x: number; y: number } | null>(null)
+
   function drag(event: PointerEvent<HTMLDivElement>) {
     if (event.type === "pointerdown") {
       if (event.button !== 0) return
+      touch.current =
+        event.pointerType === "touch"
+          ? { x: event.clientX, y: event.clientY }
+          : null
+      if (touch.current) return
       event.currentTarget.setPointerCapture?.(event.pointerId)
+    } else if (event.type === "pointercancel") {
+      touch.current = null
+      return
+    } else if (event.type === "pointerup") {
+      if (!touch.current) return
+      touch.current = null
     } else if (event.buttons !== 1) return
+    else if (touch.current) {
+      const across = Math.abs(event.clientX - touch.current.x)
+      const down = Math.abs(event.clientY - touch.current.y)
+      if (across <= 6 || across <= down) return
+      touch.current = null
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    }
     const box = event.currentTarget.getBoundingClientRect()
     if (box.width)
       clock.go(((event.clientX - box.left) / box.width) * book.last)
   }
 
-  const pointer = { onPointerDown: drag, onPointerMove: drag }
+  const pointer = {
+    onPointerDown: drag,
+    onPointerMove: drag,
+    onPointerUp: drag,
+    onPointerCancel: drag,
+  }
   const plot = "relative cursor-ew-resize touch-pan-y select-none"
   return (
     <div>

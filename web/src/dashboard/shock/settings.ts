@@ -34,7 +34,10 @@ function share(text: string | null): number | null {
 
 /** What a visitor typed, in percent. It takes a real minus sign and a percent sign too. */
 export function typedPercent(text: string): number | null {
-  const plain = text.replace(/[−–]/g, "-").replace(/[%\s]/g, "")
+  const plain = text
+    .replace(/[−–]/g, "-")
+    .replace(/[%\s]/g, "")
+    .replace(",", ".")
   if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(plain)) return null
   return Math.max(-MOST, Math.min(MOST, Number(plain)))
 }

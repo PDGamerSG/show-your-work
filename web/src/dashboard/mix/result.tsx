@@ -193,7 +193,11 @@ const BalanceChart = memo(function BalanceChart({
       aria-label={`Line chart of the gain or loss since the start, ${PERIOD_NAMES[period]}. The table above gives the numbers.`}
       className="absolute inset-0 aspect-auto h-full w-full text-sm"
     >
-      <LineChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
+      <LineChart
+        accessibilityLayer={false}
+        data={rows}
+        margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
+      >
         <CartesianGrid vertical={false} stroke="var(--grid)" />
         <XAxis
           dataKey="day"

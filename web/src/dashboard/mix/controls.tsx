@@ -36,7 +36,7 @@ export function Options({
         <ToggleGroupItem
           key={o.id}
           value={o.id}
-          className="min-h-10 min-w-0 px-2 motion-reduce:transition-none"
+          className="h-auto min-h-10 min-w-0 px-1.5 leading-4.5 whitespace-normal motion-reduce:transition-none"
         >
           {o.name}
         </ToggleGroupItem>

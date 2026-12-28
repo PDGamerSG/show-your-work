@@ -180,7 +180,7 @@ export const readSettings = (
 ) => complete(ours, readAsked(params, ours, currencies))
 
 /**
- * True if the main page shows the final result of these very settings: our own system, and the
+ * True if this site shows the final result of these very settings: our own system, and the
  * variants of these signals in src/lab/families.py, each traded alone at one vote.
  */
 export function isPublished(s: Settings, ours: Settings): boolean {

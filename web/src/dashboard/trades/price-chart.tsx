@@ -76,6 +76,7 @@ export function PriceChart({ trade, book }: { trade: Trade; book: Book }) {
         className="aspect-auto h-52 w-full text-sm"
       >
         <LineChart
+          accessibilityLayer={false}
           data={days}
           margin={{ top: 14, right: 14, bottom: 0, left: 0 }}
         >

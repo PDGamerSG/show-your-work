@@ -48,7 +48,7 @@ const CELLS: {
     show: (t) => count(t.losingRun),
     note: () => "losses in a row",
   },
-  { name: "Costs", show: (t) => money(t.costs), note: () => "already paid" },
+  { name: "Costs", show: (t) => money(t.costs), note: () => "of these trades" },
 ]
 
 /** The same numbers for the matching trades and, under them, for all trades. */

@@ -20,6 +20,7 @@ import {
 } from "../trades/totals"
 import { TotalsStrip } from "../trades/totals-strip"
 import { TradePanel } from "../trades/trade-panel"
+import { useWide } from "../trades/use-wide"
 import { PAGE, TradeTable } from "../trades/trade-table"
 import { matchSentence } from "../trades/words"
 import type { ViewProps } from "../views"
@@ -73,6 +74,14 @@ function Log({ book, period, params, setParams }: ViewProps & { book: Book }) {
   const filter = (changes: Record<string, string | null>) =>
     setParams("group" in changes ? changes : { ...changes, page: null })
   const clear = () => filter(NO_FILTERS)
+  // On a small screen an open trade covers the page, so Back must close it. Leave the list
+  // behind as a step of its own.
+  const wide = useWide()
+  const change = (changes: Record<string, string | null>) => {
+    if (changes.trade && !open && !wide)
+      window.history.pushState(null, "", window.location.href)
+    setParams(changes)
+  }
 
   return (
     <>
@@ -123,7 +132,7 @@ function Log({ book, period, params, setParams }: ViewProps & { book: Book }) {
               order={order}
               page={page}
               open={open}
-              change={setParams}
+              change={change}
             />
           ) : (
             <Nothing title="No trade matches">

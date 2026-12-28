@@ -71,7 +71,7 @@ function Closed({
 }: {
   years: string
   name: string
-  /** The main page shows the final result of this very system. */
+  /** This site shows the final result of this very system. */
   published: boolean
   kept: boolean
   canLock: boolean
@@ -95,8 +95,8 @@ function Closed({
       {!kept && <p className="mt-2">{NO_STORAGE}</p>}
       <p className="mt-2 text-muted-foreground">
         {published
-          ? "The main page already shows the final result of this system, so you may know it. "
-          : "The main page shows final results for our own system, for others close to it and for textbook rules, so you may know part of the answer. "}
+          ? "This site already shows the final result of this system, so you may know it. "
+          : "This site shows final results for our own system, for others close to it and for textbook rules, so you may know part of the answer. "}
         {LESSON}
       </p>
       {sure ? (

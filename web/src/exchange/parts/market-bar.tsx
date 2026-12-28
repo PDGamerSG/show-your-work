@@ -32,50 +32,56 @@ export const MarketBar = ({ market }: { market: string }) => {
        content out as a header row plus a stat grid; `lg:contents` dissolves
        them again so the desktop row keeps its single flex context. */
   return (
-    <div className="no-scrollbar flex flex-none flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:h-14 lg:flex-row lg:items-center lg:gap-7 lg:overflow-x-auto lg:p-0 lg:pr-4 lg:pl-2">
-      <div className="flex items-center justify-between gap-3 lg:contents">
-        <MarketSelector market={market} />
-        <div className="flex flex-none flex-col items-end lg:items-start">
-          <p
-            className={`rounded px-1 font-mono text-lg leading-tight font-medium tabular-nums ${up ? "text-up" : "text-down"} ${direction === "up" ? "flash-up" : direction === "down" ? "flash-down" : ""}`}
-          >
-            {ticker ? formatPrice(ticker.lastPrice) : "—"}
-          </p>
-          {/* The phone header carries the change inline; wider screens
+    <div className="@container flex-none">
+      <div className="no-scrollbar flex flex-col gap-3 rounded-xl border border-border bg-card p-3 lg:h-14 lg:flex-row lg:items-center lg:gap-7 lg:overflow-x-auto lg:p-0 lg:pr-4 lg:pl-2">
+        <div className="flex items-center justify-between gap-3 lg:contents">
+          <MarketSelector market={market} />
+          <div className="flex flex-none flex-col items-end lg:items-start">
+            <p
+              className={`rounded px-1 font-mono text-lg leading-tight font-medium tabular-nums ${up ? "text-up" : "text-down"} ${direction === "up" ? "flash-up" : direction === "down" ? "flash-down" : ""}`}
+            >
+              {ticker ? formatPrice(ticker.lastPrice) : "—"}
+            </p>
+            {/* The phone header carries the change inline; wider screens
                     get it as its own labelled stat instead. */}
-          <p
-            className={`px-1 font-mono text-xs tabular-nums lg:hidden ${up ? "text-up" : "text-down"}`}
-          >
-            {ticker ? formatPercent(ticker.priceChangePercent) : ""}
-          </p>
+            <p
+              className={`px-1 font-mono text-xs tabular-nums lg:hidden ${up ? "text-up" : "text-down"}`}
+            >
+              {ticker ? formatPercent(ticker.priceChangePercent) : ""}
+            </p>
+          </div>
         </div>
-      </div>
-      <div className="grid grid-cols-3 gap-x-5 gap-y-2 lg:contents">
-        {/* The phone header already carries the change beside the price. */}
-        <Stat
-          className="hidden lg:flex"
-          label="24h change"
-          value={
-            ticker
-              ? `${formatSigned(ticker.priceChange, priceDecimals)} ${formatPercent(ticker.priceChangePercent)}`
-              : undefined
-          }
-          tone={up ? "text-up" : "text-down"}
-        />
-        <Stat
-          label="24h high"
-          value={ticker ? formatPrice(ticker.high) : undefined}
-        />
-        <Stat
-          label="24h low"
-          value={ticker ? formatPrice(ticker.low) : undefined}
-        />
-        <Stat
-          label="24h volume"
-          value={
-            ticker ? `${formatCompact(ticker.quoteVolume)} ${quote}` : undefined
-          }
-        />
+        <div className="grid grid-cols-3 gap-x-5 gap-y-2 lg:contents">
+          {/* The phone header already carries the change beside the price. */}
+          <Stat
+            className="hidden lg:flex"
+            label="24h change"
+            value={
+              ticker
+                ? `${formatSigned(ticker.priceChange, priceDecimals)} ${formatPercent(ticker.priceChangePercent)}`
+                : undefined
+            }
+            tone={up ? "text-up" : "text-down"}
+          />
+          <Stat
+            label="24h high"
+            value={ticker ? formatPrice(ticker.high) : undefined}
+          />
+          <Stat
+            label="24h low"
+            value={ticker ? formatPrice(ticker.low) : undefined}
+          />
+          {/* The first to go when the bar is narrow. The markets page has it too. */}
+          <Stat
+            className="lg:@max-[50rem]:hidden"
+            label="24h volume"
+            value={
+              ticker
+                ? `${formatCompact(ticker.quoteVolume)} ${quote}`
+                : undefined
+            }
+          />
+        </div>
       </div>
     </div>
   )

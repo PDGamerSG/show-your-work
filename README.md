@@ -60,16 +60,23 @@ Everything here is on the live page. The ones marked * were added after the fina
 |---|---|
 | Is a factor better than luck? | [The lineup](https://trademaster.pallabdas.me/#lineup): spot the real factor among its fakes |
 | Why did it do that? | [One day](https://trademaster.pallabdas.me/#day): any day, any currency. Change a vote* and see the answer change |
-| Can I lose more than you planned? | [Your own trade](https://trademaster.pallabdas.me/#your-trade)*: draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
-| Would I do better? | [Your call first](https://trademaster.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
 | Why didn't you tune it until it made money? | [How to make the past look good](https://trademaster.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
 | Did it see the future? | [Try to catch it peeking](https://trademaster.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
-| Do you need all five factors? | [Pick your team](https://trademaster.pallabdas.me/#team)*: lock a team in, then open the final test |
-| Is it only known currency factors? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: four plain baskets explain 12% of our monthly ups and downs. What is left could still be luck |
-| Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
-| How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
 | Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
 | Did the risk rules save you? | [Crashes and limits](https://trademaster.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
+| Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
+| Is it ready for real money? | [Before real money](https://trademaster.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
+
+<details>
+<summary>15 more questions</summary>
+
+| Your question | Where to look |
+|---|---|
+| Can I lose more than you planned? | [Your own trade](https://trademaster.pallabdas.me/#your-trade)*: draw a price and watch the size, stop and exit rules answer. In the final test, 9 of 382 trades lost more than planned |
+| Would I do better? | [Your call first](https://trademaster.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
+| Do you need all five factors? | [Pick your team](https://trademaster.pallabdas.me/#team)*: lock a team in, then open the final test |
+| Is it only known currency factors? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: four plain baskets explain 12% of our monthly ups and downs. What is left could still be luck |
+| How long would I have waited? | [The wait](https://trademaster.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
 | Do the big loss limits work? | [Bigger bets](https://trademaster.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets, on the practice years, every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://trademaster.pallabdas.me/#money): price, interest and costs, for each factor |
 | Did it choose the right currencies? | [One bet or many](https://trademaster.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
@@ -80,9 +87,25 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Do currencies have good months? | [Seasons and rate news](https://trademaster.pallabdas.me/#calendar)*: 8 of 108 stood out in practice. None stood out again |
 | What stops a bad order? | [The order desk](https://trademaster.pallabdas.me/#desk)*: put a fault in a real order and send it. 9 of 14 kinds were stopped every time |
 | Could news trade by itself? | [The news desk](https://trademaster.pallabdas.me/#news)*: made-up cards. News can make a position smaller, and never bigger |
-| Is it ready for real money? | [Before real money](https://trademaster.pallabdas.me/#ready)*: no. 3 of 12 checks are met |
+
+</details>
 
 ![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
+
+## Try it yourself
+
+[The dashboard](https://trademaster.pallabdas.me/dashboard/) holds everything in one place. Its tools use past data only, and the practice exchange is a separate page.
+
+| Tool | What you can do |
+|---|---|
+| Overview | Walk through the years, one day at a time: balance, positions, votes and limits |
+| Trades | Search all 950 trades. Each one has its bill, its votes and its reason |
+| Build | Make your own rules. Practice years first, every try counted against luck, and the final years closed until you lock one system |
+| Shock | Move the prices on any day and see the loss |
+| Mix | Combine several systems and see if it helps |
+| [Practice exchange](https://trademaster.pallabdas.me/exchange/) | Trade at simulated prices with fake money, look up past prices, or watch live ones |
+
+Do you write Python? `uv run lab rule examples/rules/slow_average.py` tests a rule of your own the way we tested ours. [Add a rule in five minutes](docs/ADD_A_RULE.md).
 
 ## Set up
 

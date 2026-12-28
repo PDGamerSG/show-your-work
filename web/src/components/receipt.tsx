@@ -3,7 +3,7 @@ import { PassMark } from "@/components/marks"
 import { Part } from "@/components/section"
 import { Await } from "@/components/states"
 import { Button } from "@/components/ui/button"
-import { load } from "@/lib/data"
+import { dataUrl, load } from "@/lib/data"
 import { count, date, plural } from "@/lib/format"
 import {
   canCheck,
@@ -217,7 +217,7 @@ function Limits({ receipt }: { receipt: ReceiptData }) {
         <li>
           We host both the files and the receipt, so we could replace both. So
           compare{" "}
-          <a href={`${import.meta.env.BASE_URL}data/receipt.json`}>
+          <a href={dataUrl("receipt.json")}>
             our receipt
           </a>{" "}
           with <a href={receipt.run_url}>the run on GitHub</a>. Its log prints

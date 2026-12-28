@@ -24,7 +24,7 @@ export function DayBar({ book, clock }: { book: Book; clock: Clock }) {
   const { row, playing } = useNow(clock)
   const atEnd = row === book.last
   return (
-    <div className="sticky top-[6.1rem] z-20 -mx-4 mb-3 flex items-center gap-2 border-b border-border bg-background px-4 py-2 sm:-mx-6 sm:px-6">
+    <div className="sticky top-(--bar) z-20 -mx-4 mb-3 flex items-center gap-2 border-b border-border bg-background px-4 py-2 sm:-mx-6 sm:px-6">
       <p
         aria-live={playing ? "off" : "polite"}
         className="mr-auto text-lg leading-6 font-semibold sm:text-2xl sm:leading-8"

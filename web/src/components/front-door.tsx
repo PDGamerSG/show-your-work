@@ -2,6 +2,7 @@ import { PERIOD_NAMES } from "@/components/footer"
 import { Trails } from "@/components/home/trails"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { TOUR } from "@/lib/chapters"
 import { load } from "@/lib/data"
 import { percent } from "@/lib/format"
 import { CURRENCY_NAMES, FACTORS } from "@/lib/day"
@@ -24,14 +25,8 @@ function headline(s: Summary) {
   )
 }
 
-/** Always lead with the final test, even when the exercises show practice. */
-export function FrontDoor({
-  periods,
-  onTour,
-}: {
-  periods: Period[]
-  onTour: () => void
-}) {
+/** The whole homepage: the result, one picture and the way into the dashboard. */
+export function FrontDoor({ periods }: { periods: Period[] }) {
   const key = `summaries/${periods.join()}`
   const data = useData(key, () => Promise.all(periods.map(load.summary)))
   const loading = data.status === "loading"
@@ -39,7 +34,7 @@ export function FrontDoor({
   const final = summaries.find((s) => s.period === "final")
   const result = final ?? summaries[0]
   return (
-    <div className="relative isolate flex min-h-[calc(100svh-6.75rem)] flex-col overflow-hidden sm:min-h-[min(calc(100svh-var(--bar)),54rem)]">
+    <div className="relative isolate flex grow flex-col overflow-hidden">
       <div className="hero-glow absolute inset-0 -z-10" />
       <div className="-z-10 max-sm:order-1 max-sm:h-56 sm:absolute sm:inset-0">
         {/* The practice years, so the picture gives no answer to the lineup away. */}
@@ -70,20 +65,9 @@ export function FrontDoor({
           <a
             data-slot="button"
             className={cn(buttonVariants(), "h-12 px-6 max-sm:w-full")}
-            href="#day"
-            onClick={(event) => {
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey
-              )
-                return
-              event.preventDefault()
-              onTour()
-            }}
+            href="dashboard/"
           >
-            Take the one-minute tour
+            Open the dashboard
           </a>
           <a
             data-slot="button"
@@ -91,9 +75,9 @@ export function FrontDoor({
               buttonVariants({ variant: "outline" }),
               "h-12 px-6 max-sm:w-full"
             )}
-            href="dashboard/"
+            href={`dashboard/#${TOUR}`}
           >
-            Open the dashboard
+            Take the one-minute tour
           </a>
         </div>
       </div>

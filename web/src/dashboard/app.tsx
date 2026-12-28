@@ -1,127 +1,241 @@
-import { Component, Suspense, useEffect, useRef, type ReactNode } from "react"
+import {
+  Component,
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react"
+import { MenuIcon } from "lucide-react"
 import { MotionConfig } from "motion/react"
-import { Logo } from "@/components/contents"
-import { PERIOD_NAMES } from "@/components/footer"
-import { Failed } from "@/components/states"
+import { Footer, PERIOD_NAMES } from "@/components/footer"
+import { SampleNote } from "@/components/sample-note"
+import { Failed, Nothing } from "@/components/states"
+import { Tour } from "@/components/tour"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { Period } from "@/lib/types"
+import { useChapter, type Chapter } from "@/lib/chapters"
+import { load } from "@/lib/data"
+import type { Index, Period } from "@/lib/types"
+import { useData } from "@/lib/use-data"
+import { useDayLink } from "@/lib/use-day-link"
 import { cn } from "@/lib/utils"
+import { Brand, Menu } from "./menu"
 import { hrefOf, sectionHref, useRoute } from "./route"
-import { VIEWS } from "./views"
+import type { View } from "./views"
 
-const PERIODS: Period[] = ["development", "final"]
+const Chapters = lazy(() => import("./chapters"))
 
 export function Dashboard() {
-  const { view, period, params, setParams } = useRoute()
-  const heading = useRef<HTMLHeadingElement>(null)
-  const opened = useRef(view.id)
-
-  // A new view starts at its top, and a screen reader hears its name.
-  useEffect(() => {
-    if (opened.current === view.id) return
-    opened.current = view.id
-    window.scrollTo(0, 0)
-    heading.current?.focus({ preventScroll: true })
-  }, [view.id])
-
+  const index = useData("index", load.index)
   return (
     <MotionConfig reducedMotion="user">
-      <title>{`${view.name} · TradeMaster`}</title>
-      <header className="sticky top-0 z-30 border-b border-border bg-background">
-        <div className="mx-auto flex h-13 max-w-[100rem] items-center justify-between gap-4 px-4 sm:px-6">
-          <a
-            href="../"
-            className="flex min-h-10 items-center gap-2 text-base font-semibold whitespace-nowrap no-underline!"
-          >
-            <Logo />
-            TradeMaster
-          </a>
-          <p className="text-right text-sm leading-4 text-muted-foreground">
-            Past data only. Not advice.
-          </p>
-        </div>
-        <nav aria-label="Dashboard" className="border-t border-border">
-          <ul className="mx-auto flex max-w-[100rem] px-2 max-sm:justify-between sm:gap-1 sm:px-4">
-            {VIEWS.map((v) => (
-              <li key={v.id}>
-                <a
-                  href={hrefOf(v.id, period)}
-                  aria-current={v === view ? "page" : undefined}
-                  className={cn(
-                    "relative flex h-11 items-center px-2 text-base font-medium no-underline! transition-colors after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 max-[24rem]:px-1.5 max-[24rem]:text-sm sm:px-3 sm:after:inset-x-3",
-                    v === view
-                      ? "text-foreground after:bg-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {v.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </header>
-      <main className="mx-auto max-w-[100rem] px-4 pt-6 pb-16 sm:px-6">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div>
-            <h1
-              ref={heading}
-              tabIndex={-1}
-              className="text-2xl leading-tight outline-none sm:text-[2rem]"
-            >
-              {view.what}
-            </h1>
-          </div>
-          {view.usesPeriod && (
-            <nav aria-label="Years" className="flex gap-1">
-              {PERIODS.map((p) => (
-                <a
-                  key={p}
-                  href={hrefOf(view.id, p)}
-                  aria-current={p === period ? "true" : undefined}
-                  className={cn(
-                    "flex min-h-10 items-center rounded-lg border px-3 text-base no-underline!",
-                    p === period
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border text-muted-foreground hover:border-input hover:text-foreground"
-                  )}
-                >
-                  {PERIOD_NAMES[p]}
-                </a>
-              ))}
-            </nav>
+      {index.status === "ready" && index.data.sample && <SampleNote />}
+      {index.status === "ready" && index.data.periods.length > 0 ? (
+        <Desk index={index.data} />
+      ) : (
+        <main className="shell py-20">
+          {index.status === "loading" && <Loading what="the dashboard" />}
+          {index.status === "error" && (
+            <Failed error={index.error} retry={index.retry} />
           )}
-        </div>
-        <Guard key={view.id}>
-          <Suspense
-            fallback={
-              <div role="status">
-                <span className="sr-only">Loading {view.name}</span>
-                <Skeleton className="h-[70svh] w-full" />
-              </div>
-            }
-          >
-            <view.Screen
-              key={period}
-              period={period}
-              params={params}
-              setParams={setParams}
-            />
-          </Suspense>
-        </Guard>
-      </main>
-      <footer className="border-t border-border">
-        <p className="mx-auto max-w-[100rem] px-4 py-6 text-base leading-6 text-muted-foreground sm:px-6">
-          Everything here uses past or made-up data and places no order. The{" "}
-          <a href={sectionHref("results")}>final test</a> ran once. Every tool
-          on this page was made after it and changed no rule, trade or verdict.
-        </p>
-      </footer>
+          {index.status === "ready" && (
+            <Nothing title="No results yet">
+              Run "showwork web" to write the data this page reads.
+            </Nothing>
+          )}
+        </main>
+      )}
     </MotionConfig>
   )
 }
 
-/** One broken view leaves the others alone. */
+/** The side menu, and beside it one tool or one part of the test. */
+function Desk({ index }: { index: Index }) {
+  const route = useRoute()
+  const { open: chapter, step, visit, closeTour } = useChapter()
+  const { period: years, setPeriod, choice, choose } = useDayLink(index)
+  const view = chapter ? undefined : route.view
+  const period = view ? route.period : years
+  const heading = useRef<HTMLHeadingElement>(null)
+
+  // Once opened, the parts of the test stay, so that a visit to a tool loses no answers.
+  const [read, setRead] = useState(false)
+  if (chapter && !read) setRead(true)
+
+  // A new page starts at its top, and a screen reader hears its name.
+  const page = (chapter ?? route.view).id
+  const shown = useRef(page)
+  useEffect(() => {
+    if (shown.current === page) return
+    shown.current = page
+    if (view) window.scrollTo(0, 0)
+    if (view || location.hash === "#" + page)
+      heading.current?.focus({ preventScroll: true })
+  }, [page, view])
+
+  const show = (next: Period) => {
+    if (view) window.location.hash = hrefOf(view.id, next)
+    else setPeriod(next)
+  }
+  const menu = <Menu view={view} chapter={chapter} period={period} />
+  const hasYears = view ? view.usesPeriod : !chapter?.allYears
+
+  return (
+    <div className="xl:pl-(--side) print:pl-0">
+      <title>{`${(chapter ?? route.view).name} · TradeMaster`}</title>
+      <a
+        href="#content"
+        onClick={(event) => {
+          event.preventDefault()
+          heading.current?.focus()
+        }}
+        className="sr-only z-40 rounded-lg bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Skip the menu
+      </a>
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-(--side) flex-col border-r border-border max-xl:hidden print:hidden">
+        <div className="px-5.5 py-3">
+          <Brand />
+        </div>
+        {menu}
+      </aside>
+      <PhoneBar>{menu}</PhoneBar>
+      <main className="mx-auto max-w-[100rem] px-4 pt-6 sm:px-6 xl:pt-8">
+        <header
+          id={page}
+          className="mb-5 flex scroll-mt-28 flex-wrap items-end justify-between gap-x-8 gap-y-4"
+        >
+          <h1
+            ref={heading}
+            tabIndex={-1}
+            className="text-2xl leading-tight outline-none sm:text-[2rem]"
+          >
+            {titleOf(view, chapter)}
+          </h1>
+          {hasYears && index.periods.length > 1 && (
+            <Years periods={index.periods} period={period} show={show} />
+          )}
+        </header>
+        {view && (
+          <Guard key={view.id}>
+            <Suspense fallback={<Loading what={view.name} />}>
+              <view.Screen
+                key={period}
+                period={period}
+                params={route.params}
+                setParams={route.setParams}
+              />
+            </Suspense>
+            <p className="mt-12 max-w-[60rem] text-muted-foreground">
+              Every tool here uses past or made-up data and places no order. The{" "}
+              <a href={sectionHref("results")}>final test</a> ran once. These
+              tools were made after it and changed no rule, trade or verdict.
+            </p>
+          </Guard>
+        )}
+        {read && (
+          <Guard key="chapters">
+            <Suspense fallback={chapter && <Loading what={chapter.name} />}>
+              <Chapters
+                open={chapter}
+                period={years}
+                other={index.periods.find((p) => p !== years)}
+                choice={choice}
+                choose={choose}
+                setPeriod={setPeriod}
+              />
+            </Suspense>
+          </Guard>
+        )}
+      </main>
+      <Footer index={index} period={period} onPeriod={show} />
+      {step >= 0 && <Tour step={step} visit={visit} close={closeTour} />}
+    </div>
+  )
+}
+
+const titleOf = (view: View | undefined, chapter: Chapter | undefined) =>
+  view ? view.what : chapter?.question
+
+const Loading = ({ what }: { what: string }) => (
+  <div role="status">
+    <span className="sr-only">Loading {what}</span>
+    <Skeleton className="h-[70svh] w-full" />
+  </div>
+)
+
+/** On a phone and a tablet the menu waits behind a button. */
+function PhoneBar({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="sticky top-0 z-30 flex h-(--bar) items-center gap-2 border-b border-border bg-background px-2 sm:px-4 xl:hidden print:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger
+          render={<Button variant="ghost" className="gap-2 px-2.5" />}
+        >
+          <MenuIcon aria-hidden="true" className="size-5" />
+          Menu
+        </SheetTrigger>
+        <SheetContent
+          side="left"
+          className="gap-0 bg-background"
+          // A link closes the menu, also a link to the page that is open.
+          onClick={(event) => {
+            if ((event.target as Element).closest("a")) setOpen(false)
+          }}
+        >
+          <SheetTitle className="sr-only">Menu</SheetTitle>
+          <div className="px-5.5 py-2">
+            <Brand />
+          </div>
+          {children}
+        </SheetContent>
+      </Sheet>
+      <Brand />
+    </div>
+  )
+}
+
+function Years({
+  periods,
+  period,
+  show,
+}: {
+  periods: Period[]
+  period: Period
+  show: (period: Period) => void
+}) {
+  return (
+    <div role="group" aria-label="Years" className="flex gap-1">
+      {periods.map((p) => (
+        <button
+          key={p}
+          type="button"
+          aria-pressed={p === period}
+          onClick={() => show(p)}
+          className={cn(
+            "flex min-h-10 cursor-pointer items-center rounded-lg border px-3 text-base transition-colors",
+            p === period
+              ? "border-foreground bg-foreground text-background"
+              : "border-border text-muted-foreground hover:border-input hover:text-foreground"
+          )}
+        >
+          {PERIOD_NAMES[p]}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** One broken page leaves the others alone. */
 class Guard extends Component<
   { children: ReactNode },
   { error: Error | null }

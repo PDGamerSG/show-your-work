@@ -7,19 +7,12 @@ export interface Chapter {
   /** What a reader finds there. Shown on the link at the end of the chapter before. */
   question: string
   sections: [id: string, name: string][]
+  /** True where no section follows the choice of years, so the switch is hidden. */
+  allYears?: boolean
 }
 
-/** The first page. It leads to the chapters, and the bar at the top does not list it. */
-export const HOME: Chapter = {
-  id: "home",
-  name: "Home",
-  question: "What is this?",
-  sections: [],
-}
-
-/** The book in reading order. A section's id is also its address, for example #tuning. */
+/** The parts of the test in reading order. A section's id is also its address, for example #tuning. */
 export const CHAPTERS: Chapter[] = [
-  HOME,
   {
     id: "five",
     name: "Factors",
@@ -47,6 +40,7 @@ export const CHAPTERS: Chapter[] = [
     question: "Did it make money?",
     sections: [
       ["results", "Both tests"],
+      ["markets", "Nine currencies"],
       ["tuning", "Tuning"],
       ["leaving-out", "Leaving one out"],
       ["money", "Money"],
@@ -68,6 +62,7 @@ export const CHAPTERS: Chapter[] = [
     id: "checks",
     name: "Checks",
     question: "Can we trust the test itself?",
+    allYears: true,
     sections: [
       ["peek", "Did it peek?"],
       ["classrooms", "Made-up schools"],
@@ -77,6 +72,7 @@ export const CHAPTERS: Chapter[] = [
     id: "lab",
     name: "Lab",
     question: "Would another idea do better?",
+    allYears: true,
     sections: [
       ["textbook", "Textbook rules"],
       ["selling", "When to sell"],
@@ -88,7 +84,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "book",
-    name: "Book",
+    name: "Order book",
     question: "How does a trade happen?",
     sections: [["order-book", "The order book"]],
   },
@@ -97,11 +93,14 @@ export const CHAPTERS: Chapter[] = [
 /** "#day=2020-02-19-JPY&period=final" -> "day" */
 export const placeIn = (hash: string) => hash.slice(1).split(/[=&]/)[0]
 
-/** The chapter with this section in it. An unknown address opens the homepage. */
-export const chapterOf = (place: string): Chapter =>
+/** The chapter with this section in it. The tools of the dashboard are in none. */
+export const chapterOf = (place: string): Chapter | undefined =>
   CHAPTERS.find(
     (c) => c.id === place || c.sections.some(([id]) => id === place)
-  ) ?? CHAPTERS[0]
+  )
+
+/** The address that starts the tour, so that a link from another page can. */
+export const TOUR = "tour"
 
 /** Side stories. They stay closed until a reader opens them or follows a link to one. */
 export const FOLDED = ["drills", "waiting", "classrooms"]
@@ -139,6 +138,8 @@ function stayAt(id: string, section: string): () => void {
 
 function address() {
   const place = placeIn(window.location.hash)
+  if (place === TOUR)
+    return { place: STOPS[0].id, target: STOPS[0].target, step: 0 }
   return { place, target: place, step: -1 }
 }
 
@@ -159,6 +160,9 @@ export function useChapter() {
   }
 
   function closeTour() {
+    // Otherwise a reload would start the tour again.
+    if (placeIn(location.hash) === TOUR)
+      history.replaceState(history.state, "", "#" + page.place)
     setPage({ place: page.place, target: "", step: -1 })
   }
 

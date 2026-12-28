@@ -1,0 +1,11 @@
+/* The side menu shows from 80rem. Below that a bar at the top opens it.
+   What sticks to the top of the page sticks below that bar, if there is one. */
+:root {
+  --bar: 3.25rem;
+}
+@media (min-width: 80rem) {
+  :root {
+    --bar: 0rem;
+    --side: 14.5rem;
+  }
+}

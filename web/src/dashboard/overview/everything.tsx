@@ -220,7 +220,7 @@ export function Everything({ period }: { period: Period }) {
         <Panel
           level="h3"
           id="sections"
-          title="Every section of the main page"
+          title="Every part of the test"
           className="lg:col-span-3"
         >
           <dl className="grid gap-y-1 sm:grid-cols-[6rem_1fr]">

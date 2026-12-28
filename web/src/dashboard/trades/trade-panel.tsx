@@ -152,9 +152,12 @@ function Body({ trade, book, period }: Props) {
           See {date(trade.decided)}, the day of the votes, in the overview
         </a>
         <a
-          href={`../${dayHash(period, { date: trade.decided, currency: trade.currency })}`}
+          href={dayHash(period, {
+            date: trade.decided,
+            currency: trade.currency,
+          })}
         >
-          See the full decision on the main page
+          See the full decision
         </a>
       </p>
     </div>

@@ -31,8 +31,8 @@ export function hrefOf(
   return `#/${view}?${all}`
 }
 
-/** A section of the main page, for example sectionHref("risk"). */
-export const sectionHref = (section: string) => `../#${section}`
+/** A section of a part of the test, for example sectionHref("risk"). */
+export const sectionHref = (section: string) => `#${section}`
 
 const listeners = new Set<() => void>()
 const tell = () => listeners.forEach((listener) => listener())

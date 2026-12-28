@@ -39,7 +39,7 @@ afterEach(() => {
 
 it("says what it is, and gives the bad years as plainly as the good ones", async () => {
   serve(async (p) => new Response(JSON.stringify(files[p])))
-  render(<FrontDoor periods={["development", "final"]} onTour={vi.fn()} />)
+  render(<FrontDoor periods={["development", "final"]} />)
   expect(screen.getByText(/BUY, SELL or STAY OUT/)).toBeTruthy()
   expect(await screen.findByText("lost 7.3%")).toBeTruthy()
   expect(screen.getByText("Practice").textContent).toBe("Practice 2005 to 2016")
@@ -55,7 +55,7 @@ it("says what it is, and gives the bad years as plainly as the good ones", async
 
 it("does not use the final test's words before that test has run", async () => {
   serve(async (p) => new Response(JSON.stringify(files[p])))
-  render(<FrontDoor periods={["development"]} onTour={vi.fn()} />)
+  render(<FrontDoor periods={["development"]} />)
   expect(await screen.findByText("lost 7.3%")).toBeTruthy()
   expect(screen.getByText("The final test has not been run yet.")).toBeTruthy()
   expect(screen.queryByText(/ruled out/)).toBeNull()
@@ -64,7 +64,7 @@ it("does not use the final test's words before that test has run", async () => {
 it("shows its text while the numbers load, and says so if they never come", async () => {
   let fail = () => {}
   serve(() => new Promise((_, reject) => (fail = () => reject(new Error()))))
-  render(<FrontDoor periods={["final"]} onTour={vi.fn()} />)
+  render(<FrontDoor periods={["final"]} />)
   expect(screen.getByText(/9 currencies against the US dollar/)).toBeTruthy()
   expect(screen.getByText("Loading the results")).toBeTruthy()
   fail()
@@ -85,7 +85,7 @@ it("uses the sign and uncertainty of the final test even when practice comes las
         )
       )
   )
-  render(<FrontDoor periods={["final", "development"]} onTour={vi.fn()} />)
+  render(<FrontDoor periods={["final", "development"]} />)
   expect(await screen.findByText("It lost 6.7%.")).toBeTruthy()
   expect(screen.queryByText(/Luck could explain/)).toBeNull()
 })

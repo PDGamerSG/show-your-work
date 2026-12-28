@@ -1,3 +1,4 @@
+import { dataUrl } from "./data"
 import type { ReceiptFile } from "./types"
 
 /** The file and the number that the second button changes. */
@@ -43,7 +44,7 @@ export function changeDigit(bytes: Bytes): [Bytes, DigitChange | null] {
 }
 
 async function download(path: string): Promise<Bytes> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${path}`)
+  const response = await fetch(dataUrl(path))
   if (!response.ok) throw new Error(`error ${response.status}`)
   return new Uint8Array(await response.arrayBuffer())
 }

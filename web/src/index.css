@@ -100,6 +100,8 @@
   --square: 1.625rem;
   /* The bar that stays at the top. */
   --bar: 3.5rem;
+  /* The width of the side menu, on a page and a screen that have one. */
+  --side: 0rem;
 }
 
 @layer base {

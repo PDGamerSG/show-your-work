@@ -195,7 +195,7 @@ export function OrderBook({ period }: { period: Period }) {
           system and its test never use those.
         </p>
         <a
-          href="exchange/"
+          href="../exchange/"
           data-slot="button"
           className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
         >

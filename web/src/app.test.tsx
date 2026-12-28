@@ -90,7 +90,7 @@ it("changes the years for the whole page", async () => {
   expect(screen.getByText(/Showing: Practice/)).toBeTruthy()
 })
 
-it("walks through six section addresses by keyboard, then leaves focus in the book", async () => {
+it("walks through seven section addresses by keyboard, then leaves focus in the book", async () => {
   const user = userEvent.setup()
   render(<App />)
   const start = await screen.findByRole("link", {
@@ -102,13 +102,21 @@ it("walks through six section addresses by keyboard, then leaves focus in the bo
   const button = (name: string) => within(tour).getByRole("button", { name })
   expect(document.activeElement).toBe(button("Next"))
   expect(button("Back").hasAttribute("disabled")).toBe(true)
-  const stops = ["day", "lineup", "results", "tuning", "peek", "risk"]
+  const stops = [
+    "day",
+    "factors",
+    "lineup",
+    "results",
+    "tuning",
+    "peek",
+    "risk",
+  ]
   for (const [i, id] of stops.entries()) {
     if (i) await user.keyboard("{Enter}")
     expect(location.hash).toBe("#" + id)
     expect(document.querySelector("header")?.id).toBe(chapterOf(id).id)
     expect(within(tour).getByRole("status").textContent).toContain(
-      `${i + 1} of 6`
+      `${i + 1} of 7`
     )
   }
   expect(button("Next").hasAttribute("disabled")).toBe(true)

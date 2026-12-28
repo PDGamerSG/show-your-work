@@ -144,16 +144,19 @@ src/showwork/cli.py      showwork <command>
 src/afterwards/          added after the final test, reads the frozen engine
 src/afterwards/backing.py  who made the trades: how often each factor backed one
 src/afterwards/calls.py    hidden days for "Your call first"
+src/afterwards/choosing.py  the profit split in two: the dollar, and the choice of currency
 src/afterwards/crashes.py  five real crashes against every other day's positions
 src/afterwards/fire_drill.py  bigger bets, same loss limits: when each one fires
 src/afterwards/late.py     every vote moved later
 src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
 src/afterwards/limits.py   how close each limit came
+src/afterwards/real_order.py  the largest euro order, for the page's order book
 src/afterwards/same_money.py  the same amount invested, without skill
 src/afterwards/waiting.py  how long each start day waited to be ahead
 src/afterwards/your_trade.py  size and exit rules on made-up prices, with engine trades to check the browser
 src/afterwards/refused.py  every refused order, with the same wish on following days told once
 src/afterwards/receipt.py  the fingerprints of the final-test files the page serves
+src/afterwards/worse_fills.py  every order filled a little worse
 src/afterwards/tuning.py   729 mixes of settings in both periods
 src/afterwards/whatif.py   one change, practice years only
 src/afterwards/peeking.py  a made-up future, to see if the past changes
@@ -231,13 +234,16 @@ afterwards try decision.enter_votes=3   compare a change with our rules, practic
 ## Known weak points
 
 - The final period is unseen by our code. It is not unseen by the world: papers, and the AI tools we used, already know how these years went.
+- **One earlier experiment overlaps the final period.** `PREREGISTRATION.md` says it was written before any result was computed. That is true for this system. Before the rules were written, a research agent tested another idea, dollar-yen inside the Tokyo day, on 2008 to 2017, and it lost 1.4% ([its report](research/market-choice.md)). We dropped it. It read only yen prices for 2017, and no setting came from it. Still, one year of the final period had been used in an experiment.
 - The stress jump for the Swiss franc was set knowing what happened in January 2015.
 - Trading costs are judgement calls anchored on published spreads. The report repeats the test at 0, 2 and 3 times cost.
 - Moving a factor in time breaks its link with the other factors as well as with prices. The fake rank is strong evidence, not proof.
 - The 999 fakes overlap, so they are worth far fewer separate tries. For a factor as rare as Storm, luck passes the test about 12% of the time, not 5%.
 - The raw files reach December 2026 and have been in this repository from the start. The lock shows the order of events. It cannot prove that nobody looked.
 - The commit history was rewritten once, early on 28 December, to remove co-author lines from messages. No file changed.
-- Interest uses central-bank policy rates, not market forward prices.
+- **Interest uses central-bank policy rates, not market forward prices, and the result depends on them.** With a dollar rate 0.25 points lower, the final test makes 5.9%, not 12.4%. With one 0.25 points higher it makes 13.5%. Almost all of the change comes from Carry's votes near its 0.50% line, not from the interest earned. We looked at this after the result.
+- **We found no sign that it chooses currencies well.** In the final test the dollar's direction made $202,010 before costs and financing (likely $53,501 to $356,854). Choosing between currencies lost $21,698 (likely -$109,960 to +$66,965). With every trade's currency drawn from a hat, 7,008 of 9,999 tries did at least as well. That does not prove we can time the dollar: in practice the same part made $7,177. Looked at after the result.
+- **Worse fills would end the profit.** Nobody can count on the central bank's rate. If every order in the final test had been filled 9 hundredths of a percent worse, the profit would be gone.
 - **The positions are mostly one bet: the dollar.** In the development years it explains 82% of the daily swings in price profit. With buy or sell picked by a coin it would be about 62%, because every trade has the dollar on one side. More open positions raise the share. The basket we measure with includes the currencies we hold, so part of the share is built in. No rule limits this bet, and adding one would change trades.
 - **The trades are mostly Trend plus one other vote.** Trend backed 380 of the 382 trades in the final test and 549 of the 568 in practice. In 309 and 429 of them, only Trend and one other factor voted for the trade. We counted this after the final result.
 - "2% in a jump" covers one fixing. A stop seen at one fixing is filled at the next, so a fall over two fixings can cost more. The pound fell 11.3% from 23 to 27 June 2016, against our 8% jump. A full-size position would have lost 2.8%. Our worst trade lost 0.74% in practice and 0.75% in the final test.

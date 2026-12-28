@@ -27,6 +27,8 @@ In the words we fixed beforehand: **"We can't tell whether it makes money. The t
 
 **Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The same thing happened on 7 February 2019, up to 89.4%. The 75% limit applies to new positions. Exits are always allowed.
 
+**Second correction.** [Our promises](docs/PREREGISTRATION.md) say they were written "before any result was computed". That is true for this system only. Before we wrote the rules, a research agent tried another idea, trading dollar-yen inside the Tokyo day, on 2008 to 2017. It lost 1.4% and we dropped it. One of those years, 2017, is also in our final test. The file is frozen, so we correct it here.
+
 ## How one decision is made
 
 ```mermaid
@@ -69,7 +71,9 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Did the risk rules save you? | [Crashes and limits](https://showyourwork.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
 | Do the big loss limits work? | [Bigger bets](https://showyourwork.pallabdas.me/#fire-drill)*: our own bets never set off the 12% and 20% limits. At 3 times our bets every limit fired, and the largest fall was 20.3%, not 36.0% |
 | Where did the money go? | [Money](https://showyourwork.pallabdas.me/#money): price, interest and costs, for each factor |
-| Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one and see who you trade with |
+| Did it choose the right currencies? | [One bet or many](https://showyourwork.pallabdas.me/#dollar)*: we found no sign of it. The dollar's direction made $202,010 before costs in the final test. Choosing between currencies lost $21,698 |
+| What if your prices were worse? | [Worse fills](https://showyourwork.pallabdas.me/#order-book)*: the final profit is gone when every order is 9 hundredths of a percent worse. Practice lost money anyway |
+| Who is on the other side of a trade? | [The order book](https://showyourwork.pallabdas.me/#order-book)*: made-up orders. Place one, or send one of our real orders, and see who you trade with |
 
 ![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
 

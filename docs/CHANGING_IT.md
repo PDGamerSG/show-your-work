@@ -51,6 +51,39 @@ result = replay_period(load_rules(), 'development').result
 print(f'{total_return(result):+.1%}', len(result.trades), 'trades')"
 ```
 
+## A factor
+
+We rehearsed both of these in a copy, with a made-up factor called Bounce: vote against a move of more than 2% in five fixings. It is an example, not a suggestion. Both results are worse than ours.
+
+**First, add the function** above `cast_votes` in [factors.py](../src/showwork/factors.py):
+
+```python
+def _bounce(market, rules):
+    """Vote against a move of more than 2% in five fixings."""
+    move = np.full(market.price.shape, np.nan)
+    move[5:] = market.price[5:] / market.price[:-5] - 1
+    return np.where(_above(-move, 0.02), 1, np.where(_above(move, 0.02), -1, 0)), move
+```
+
+**Then give it words** in `reading_text` in [explain.py](../src/showwork/explain.py), before the line `if factor == "trend":`
+
+```python
+    if factor == "bounce":
+        return f"{reading:+.1%} in five fixings"
+```
+
+| | Swap Crowd for Bounce | Add Bounce as a sixth |
+|---|---|---|
+| `FACTORS` in [types.py](../src/showwork/types.py) | Write `"bounce"` in place of `"crowd"` | Add `"bounce"` at the end |
+| `cast_votes` in factors.py | `_bounce(market, rules)` in place of `_crowd(market, rules)` | Add `_bounce(market, rules)` after `_crowd(market, rules)` |
+| `NUMBERS` in explain.py | No change | Add `"six"` |
+| `POSSIBLE_VOTES` in explain.py | No change | Add `bounce` to both lists of names, and write `repeat=5` in place of `repeat=4` |
+| Result in the practice years | -10.0%, 791 trades | -12.1%, 838 trades |
+
+The order in `FACTORS` and in `cast_votes` must match. Without the `POSSIBLE_VOTES` change a sixth factor trades, but "what would have changed it" stops with `zip() argument 2 is shorter than argument 1`. With it, all 27,648 practice decisions had a reason.
+
+To swap Trend, Carry or Value, change the same places. Storm votes against Carry, so a new Carry changes Storm too. The page and many tests name the five factors, so they need the new one as well.
+
 ## What will complain, and why
 
 The rules, the data and the engine are frozen by [freeze.json](../freeze.json). After an edit:

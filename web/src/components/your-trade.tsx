@@ -321,14 +321,14 @@ function Sizes({
         return (
           <li
             key={rule.id}
-            className="grid grid-cols-[1fr_auto] items-center gap-x-4 sm:grid-cols-[19rem_1fr_10rem]"
+            className="grid grid-cols-[1fr_auto] items-center gap-x-4 lg:grid-cols-[19rem_1fr_10rem]"
           >
             <span className={cn("leading-snug", wins && "font-bold")}>
               {words[rule.id]}
             </span>
             <span
               aria-hidden="true"
-              className="h-4 max-sm:col-span-2 max-sm:row-start-2 max-sm:mt-1"
+              className="h-4 max-lg:col-span-2 max-lg:row-start-2 max-lg:mt-1"
             >
               <span
                 className={cn(

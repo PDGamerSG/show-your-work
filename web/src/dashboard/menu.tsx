@@ -70,7 +70,7 @@ function Item({
       data-slot="menu-item"
       aria-current={current ? "page" : undefined}
       className={cn(
-        "flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-base font-medium transition-colors active:bg-raised sm:max-lg:h-12 sm:max-lg:flex-col sm:max-lg:justify-center sm:max-lg:gap-0.5 sm:max-lg:px-0 sm:max-lg:text-[0.6875rem] sm:max-lg:leading-4 lg:pointer-fine:h-9",
+        "flex h-11 items-center gap-2.5 rounded-lg px-2.5 text-base font-medium transition-colors active:bg-raised sm:max-lg:h-12 sm:max-lg:flex-col sm:max-lg:justify-center sm:max-lg:gap-0.5 sm:max-lg:px-0 sm:max-lg:text-[0.6875rem] sm:max-lg:leading-4 lg:pointer-fine:h-9 sm:max-lg:[@media(height<54rem)]:h-11 lg:pointer-fine:[@media(height<58rem)]:h-8",
         current
           ? "bg-raised text-foreground"
           : "text-muted-foreground hover:bg-raised/60 hover:text-foreground"
@@ -96,7 +96,7 @@ function Name({ first, last }: { first: string; last: string }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="mt-5 first:mt-1 sm:max-lg:mt-2 sm:max-lg:border-t sm:max-lg:border-border sm:max-lg:pt-2 sm:max-lg:first:border-t-0">
+    <div className="mt-5 first:mt-1 sm:max-lg:mt-2 sm:max-lg:border-t sm:max-lg:border-border sm:max-lg:pt-2 sm:max-lg:first:border-t-0 lg:[@media(height<58rem)]:mt-3">
       <p className="px-2.5 pb-1.5 text-sm text-muted-foreground sm:max-lg:sr-only">
         {title}
       </p>
@@ -175,7 +175,7 @@ export function Menu({
                         data-slot="menu-section"
                         aria-current={id === reading ? "location" : undefined}
                         className={cn(
-                          "-ml-px flex min-h-7.5 items-center border-l pl-4.5 text-sm transition-colors max-lg:min-h-10 pointer-coarse:min-h-10",
+                          "-ml-px flex min-h-7.5 items-center border-l pl-4.5 text-sm transition-colors max-lg:min-h-10 pointer-coarse:min-h-10 lg:pointer-fine:[@media(height<58rem)]:min-h-7",
                           id === reading
                             ? "border-foreground text-foreground"
                             : "border-transparent text-muted-foreground hover:text-foreground"

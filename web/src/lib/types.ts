@@ -379,3 +379,59 @@ export interface CallPool {
   stayed: CallDay[]
   refused: CallDay[]
 }
+
+export type Positions = Record<string, number>
+
+export interface CrashCase {
+  held: Positions
+  actual: number
+  days: number
+  middle: number
+  worst: number
+  worst_date: string
+  worst_positions: Positions
+  over: number
+}
+
+export interface Crash {
+  name: string
+  currency: string
+  period: Period
+  start: string
+  end: string
+  moves: Record<string, number>
+  on: CrashCase
+  off: CrashCase
+}
+
+export interface Crashes {
+  label: string
+  threshold: number
+  franc_jump: number
+  events: Crash[]
+}
+
+export interface Limit {
+  name: string
+  limit: number
+  peak: number
+  date: string
+  used: number
+  note: string
+}
+
+export interface Limits {
+  label: string
+  rows: Limit[]
+}
+
+export interface Delay {
+  first: number
+  last: number
+  total: number
+}
+
+export interface Late {
+  label: string
+  steps: Delay[]
+}

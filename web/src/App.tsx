@@ -9,6 +9,7 @@ import { Drills } from "@/components/drills"
 import { Factors } from "@/components/factors"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
+import { Risk } from "@/components/limits"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
 import { Results } from "@/components/results"
@@ -101,6 +102,7 @@ function Book({ index }: { index: Index }) {
     risks: (
       <>
         <Dollar period={period} />
+        <Risk period={period} />
         <Drills />
       </>
     ),

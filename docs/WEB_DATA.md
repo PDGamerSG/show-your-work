@@ -225,3 +225,52 @@ Each file holds a small pool for Your call first. The page can play without load
 - A fixed seed draws by group without using the move. The next five use the next seed.
 
 The price move measures direction. Trade profit also depends on when orders filled, interest and costs.
+
+## Risk checks, looked at after the result
+
+Run `uv run afterwards crashes limits late` to write these three files in each period's folder.
+Each file has the shared `label` from `afterwards`. Shares are fractions of the balance unless stated otherwise.
+
+### `crashes.json`
+
+The file holds `threshold`, `franc_jump` and `events`. The first two come from the jump rule.
+Each event has a `name`, a `currency`, its own `period`, `start` and `end` dates, and `moves`.
+The nine entries in `moves` give each currency's change in dollar price over two fixings.
+The event dates stay the same in both files.
+
+| Event | Currency | Start | End |
+|---|---|---|---|
+| Bank crisis | AUD | 2008-10-22 | 2008-10-24 |
+| Swiss franc | CHF | 2015-01-14 | 2015-01-16 |
+| Pound vote | GBP | 2016-06-23 | 2016-06-27 |
+| Covid | NOK | 2020-03-17 | 2020-03-19 |
+| Yen | JPY | 2022-11-09 | 2022-11-11 |
+
+For 2008 we picked the largest Australian dollar fall from September through December. The largest absolute move was a rise.
+The other events use the largest absolute move that month, or that quarter for the yen.
+
+Each event has matching `on` and `off` records. Only `off` removes the jump rule when replaying both periods.
+
+- `held` gives positions at the start. `actual` is the balance change through the end, including trades, costs and interest.
+- `days` counts all fixings in the file's period except the event start. Empty days count too.
+- Each comparison holds that day's positions fixed. Multiply each signed share by its currency's move, then add.
+- `middle` is the median change. `worst` is the smallest change, using positions from `worst_date`.
+- `over` is the share of comparison days losing strictly more than `threshold`.
+- `held` and `worst_positions` map currency codes to signed shares. Positive means bought, negative means sold. An empty object means nothing held.
+
+### `limits.json`
+
+Each entry in `rows` gives a `name`, `limit`, highest value (`peak`), first `date` reached and `used` (`peak / limit`).
+The `note` explains a crossing and is empty otherwise.
+
+- The first three rows measure orders when placed. They cover size and the assumed losses at the stop and in a jump.
+- All positions and net dollars use values after orders fill. Add absolute sizes for all positions. For net dollars, add signed sizes first, then take the absolute value.
+- Daily losses use the previous balance. Monthly losses use the last balance before the month began, checked at every fixing.
+- Half size and a pause use the working peak. The permanent stop uses the highest balance ever reached.
+
+### `late.json`
+
+Each entry in `steps` gives the inclusive range of delays (`first` and `last`, in fixings) and `total`.
+Delays from zero through ten have separate rows. The remaining averages cover delays of 11 to 20 and 21 to 40 fixings.
+Only votes move, including earlier votes from before the period. Votes never wrap around. Prices, sizes and stops still use the current fixing.
+At zero delay every balance must match the original replay. The total matches `summary.json` exactly.

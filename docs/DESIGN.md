@@ -225,5 +225,7 @@ afterwards try decision.enter_votes=3   compare a change with our rules, practic
 - **The trades are mostly Trend plus one other vote.** Trend backed 380 of the 382 trades in the final test and 549 of the 568 in practice. In 309 and 429 of them, only Trend and one other factor voted for the trade. We counted this after the final result.
 - "2% in a jump" covers one fixing. A stop seen at one fixing is filled at the next, so a fall over two fixings can cost more. The pound fell 11.3% from 23 to 27 June 2016, against our 8% jump. A full-size position would have lost 2.8%. Our worst trade lost 0.74%.
 - The 2% is for each trade, not for the whole account. If every open position had met its own jump at once, the loss would have reached 11.2%.
-- Exposure limits apply to new orders. Price moves can carry open positions past them: net dollar exposure reached 78% against a limit of 75%.
+- **Exposure limits, looked at after the result.** The limits apply when opening positions. Exits are always allowed. Net dollar exposure peaked at 78.0% in practice and 94.1% in the final test. Both exceeded 75% without breaking an order rule.
+  On 21 September 2026, the account closed an Australian dollar position that offset five others. Net dollar exposure rose from 73.6% to 94.1%. Keeping the position at that day's prices would have left exposure at 73.9%. Exposure stayed above 75% for nine fixings. The [report](../reports/final.md) mentions price changes but misses this exit.
+  All positions together reached 150.3% on 29 October 2026. They had fitted the 150% limit at the previous fixing's prices.
 - The quote check only stops what cannot be real. A wrong quote smaller than the stress jump, or one that stays wrong by the same amount, still gets through.

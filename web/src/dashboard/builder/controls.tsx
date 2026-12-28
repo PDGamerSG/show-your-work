@@ -251,7 +251,7 @@ export function CostsAndCurrencies({ s, pack, change }: Props) {
         onValueChange={(next) =>
           change({ out: pack.currencies.filter((c) => !next.includes(c)) })
         }
-        className="mt-3 grid w-full grid-cols-5 gap-1.5 sm:grid-cols-9 lg:grid-cols-3"
+        className="mt-3 grid w-full grid-cols-5 gap-1.5 sm:grid-cols-9 split:grid-cols-3"
       >
         {pack.currencies.map((code) => (
           <ToggleGroupItem

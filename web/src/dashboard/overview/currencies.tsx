@@ -17,7 +17,7 @@ import { sideWord, signedVote } from "./words"
 
 const cell = "px-2 py-0 whitespace-nowrap align-middle"
 const number = `${cell} text-right`
-const NONE = <span className="text-pencil">–</span>
+const NONE = <span className="text-muted-foreground">–</span>
 
 const Vote = memo(function Vote({ value }: { value: number | undefined }) {
   return (

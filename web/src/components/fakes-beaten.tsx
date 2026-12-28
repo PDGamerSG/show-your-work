@@ -27,7 +27,7 @@ export function FakesBeaten({ period }: { period: Period }) {
           near the middle.
         </p>
       </div>
-      <Await from={data} what="the factors" height={[714, 339]}>
+      <Await from={data} what="the factors" height={[714, 621, 339]}>
         {(factors) => (
           <ul className="pb-2">
             {factors.map((f) => (
@@ -45,7 +45,7 @@ function FactorRow({ factor }: { factor: Factor }) {
   const share = usable(beaten) && fakes > 0 ? beaten / fakes : null
   const kind = verdictKind(factor.verdict)
   return (
-    <li className="relative isolate grid grid-cols-[1fr_auto] items-center gap-x-6 border-t border-border px-4 py-3 sm:grid-cols-[7rem_1fr_8rem_12rem] sm:px-6">
+    <li className="relative isolate grid grid-cols-[1fr_auto] items-center gap-x-6 border-t border-border px-4 py-3 sm:px-6 xl:grid-cols-[7rem_1fr_8rem_12rem]">
       {share !== null && (
         <>
           <span
@@ -63,7 +63,7 @@ function FactorRow({ factor }: { factor: Factor }) {
         </>
       )}
       <strong className="font-semibold">{factor.name}</strong>
-      <span className="text-base leading-snug max-sm:order-1 max-sm:col-span-2 max-sm:mt-1">
+      <span className="text-base leading-snug max-xl:order-1 max-xl:col-span-2 max-xl:mt-1">
         {factor.question}
         <span className="mt-0.5 block text-sm text-muted-foreground">
           {factor.reason}
@@ -74,7 +74,7 @@ function FactorRow({ factor }: { factor: Factor }) {
       </span>
       <span
         className={cn(
-          "flex items-center gap-2 text-base max-sm:order-2 max-sm:col-span-2 max-sm:mt-1 sm:pl-4",
+          "flex items-center gap-2 text-base max-xl:order-2 max-xl:col-span-2 max-xl:mt-1 xl:pl-4",
           kind === "better" ? "text-for" : "text-muted-foreground"
         )}
       >

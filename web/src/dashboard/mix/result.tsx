@@ -135,7 +135,7 @@ export function PeriodPanel({
                       className={cn(
                         "py-2 pl-2 text-right whitespace-nowrap",
                         id === "pick" &&
-                          "text-lg font-semibold lg:max-roomy:text-base",
+                          "text-lg font-semibold split:max-roomy:text-base",
                         row.colour?.(n)
                       )}
                     >

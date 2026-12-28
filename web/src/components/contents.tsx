@@ -4,7 +4,7 @@ import { CHAPTERS, type Chapter } from "@/lib/chapters"
 /** Six bars. One is real. */
 export function Logo() {
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6">
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0">
       {[9, 14, 6, 18, 11].map((height, i) => (
         <rect
           key={i}
@@ -22,14 +22,15 @@ export function Logo() {
 
 /** The sections of the open chapter, for a screen with no room for the side menu. */
 export function Contents({ open }: { open: Chapter }) {
+  if (open.sections.length < 2) return null
   return (
-    <nav aria-label="Sections" className="mt-5 xl:hidden">
-      <ul className="flex flex-wrap gap-2">
+    <nav aria-label="Sections" className="mb-5 lg:hidden">
+      <ul className="flex gap-2 max-sm:-mx-4 max-sm:[scrollbar-width:none] max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:px-4 sm:flex-wrap">
         {open.sections.map(([id, name]) => (
           <li key={id}>
             <a
               href={`#${id}`}
-              className="flex min-h-9 items-center rounded-lg border border-border bg-panel px-3 text-base text-muted-foreground no-underline! transition-colors hover:border-input hover:text-foreground"
+              className="flex min-h-10 items-center rounded-lg border border-border bg-panel px-3 text-base whitespace-nowrap text-muted-foreground no-underline! transition-colors hover:border-input hover:text-foreground"
             >
               {name}
             </a>

@@ -89,7 +89,7 @@ function Desk({ index }: { index: Index }) {
   const hasYears = view ? view.usesPeriod : !chapter?.allYears
 
   return (
-    <div className="xl:pl-(--side) print:pl-0">
+    <div className="pl-(--side) print:pl-0">
       <title>{`${(chapter ?? route.view).name} · TradeMaster`}</title>
       <a
         href="#content"
@@ -101,22 +101,22 @@ function Desk({ index }: { index: Index }) {
       >
         Skip the menu
       </a>
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-(--side) flex-col border-r border-border max-xl:hidden print:hidden">
-        <div className="px-5.5 py-3">
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-(--side) flex-col border-r border-border bg-panel/60 max-sm:hidden print:hidden">
+        <div className="px-5.5 py-3 max-lg:px-0">
           <Brand />
         </div>
         {menu}
       </aside>
       <PhoneBar>{menu}</PhoneBar>
-      <main className="mx-auto min-h-svh max-w-[100rem] px-4 pt-6 sm:px-6 xl:pt-8">
+      <main className="mx-auto min-h-svh max-w-[100rem] px-4 pt-6 sm:px-6 lg:pt-8">
         <header
           id={page}
-          className="mb-5 flex scroll-mt-10 flex-wrap items-end justify-between gap-x-8 gap-y-4"
+          className="mb-5 flex scroll-mt-10 flex-wrap items-center justify-between gap-x-6 gap-y-4 sm:min-h-12"
         >
           <h1
             ref={heading}
             tabIndex={-1}
-            className="text-2xl leading-tight outline-none sm:text-[2rem]"
+            className="text-2xl leading-tight outline-none sm:text-[1.75rem] xl:text-[2rem]"
           >
             {titleOf(view, chapter)}
           </h1>
@@ -172,11 +172,11 @@ const Loading = ({ what }: { what: string }) => (
   </div>
 )
 
-/** On a phone and a tablet the menu waits behind a button. */
+/** On a phone the menu waits behind a button. */
 function PhoneBar({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
-    <div className="sticky top-0 z-30 flex h-(--bar) items-center gap-2 border-b border-border bg-background px-2 sm:px-4 xl:hidden print:hidden">
+    <div className="sticky top-0 z-30 flex h-(--bar) items-center gap-2 border-b border-border bg-background px-2 sm:hidden print:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger
           render={<Button variant="ghost" className="gap-2 px-2.5" />}

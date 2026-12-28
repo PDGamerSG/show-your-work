@@ -25,7 +25,7 @@ const Month = memo(function Month({
     >
       <span className="block text-muted-foreground">{name}</span>
       {value === undefined ? (
-        <span className="text-pencil">–</span>
+        <span className="text-muted-foreground">–</span>
       ) : (
         <span className={cn("block", !finished && "text-muted-foreground")}>
           {signedPercent(value, 1)}

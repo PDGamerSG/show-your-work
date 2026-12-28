@@ -14,7 +14,7 @@ import { howOften, nameOf } from "./words"
 const FULL = 0.02
 
 const columns =
-  "lg:grid-cols-[7.5rem_minmax(8rem,1fr)_5.25rem_7.5rem_5.5rem_minmax(8rem,1fr)_6rem]"
+  "split:grid-cols-[7.5rem_minmax(8rem,1fr)_5.25rem_7.5rem_5.5rem_minmax(8rem,1fr)_6rem]"
 
 function Bar({ share, scale }: { share: number; scale: number }) {
   const width = `${Math.min(1, Math.abs(share) / scale) * 50}%`
@@ -63,12 +63,12 @@ function Row({
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)_5.25rem] items-center gap-x-3 border-t border-border py-2 lg:py-0.5",
+        "grid grid-cols-[minmax(0,1fr)_5.25rem] items-center gap-x-3 border-t border-border py-2 split:py-0.5",
         columns,
-        strong && "border-b lg:mb-0"
+        strong && "border-b split:mb-0"
       )}
     >
-      <p className="text-base leading-5 font-medium max-lg:order-1">
+      <p className="text-base leading-5 font-medium max-split:order-1">
         {name}
         {strong && (
           <span className="block text-sm leading-4 font-normal text-muted-foreground">
@@ -76,7 +76,7 @@ function Row({
           </span>
         )}
       </p>
-      <div className="px-3 max-lg:order-3">
+      <div className="px-3 max-split:order-3">
         <Slider
           label={`Move of ${name === "The dollar" ? "the dollar" : `the ${name}`}`}
           valueText={signedPercent(move)}
@@ -89,19 +89,19 @@ function Row({
           onValueCommitted={commit}
         />
       </div>
-      <div className="max-lg:order-4">
+      <div className="max-split:order-4">
         <PercentField
           label={`${name}, move in percent`}
           value={move}
           change={commit}
         />
       </div>
-      <p className="text-sm leading-4.5 text-muted-foreground tabular-nums max-lg:order-5 max-lg:col-span-2">
+      <p className="text-sm leading-4.5 text-muted-foreground tabular-nums max-split:order-5 max-split:col-span-2">
         {move ? days : "No move"}
       </p>
       <p
         className={cn(
-          "flex items-center gap-1.5 text-base leading-5 tabular-nums max-lg:order-2 max-lg:justify-end max-lg:whitespace-nowrap",
+          "flex items-center gap-1.5 text-base leading-5 tabular-nums max-split:order-2 max-split:justify-end max-split:whitespace-nowrap",
           position ? "" : "text-muted-foreground"
         )}
       >
@@ -123,8 +123,8 @@ function Row({
       </p>
       <div
         className={cn(
-          "grid grid-cols-[1fr_5.5rem] items-center gap-3 max-lg:order-6 max-lg:col-span-2 max-lg:mt-1 max-lg:grid-cols-[1fr_5.25rem]",
-          !position && !strong && "max-lg:hidden"
+          "grid grid-cols-[1fr_5.5rem] items-center gap-3 max-split:order-6 max-split:col-span-2 max-split:mt-1 max-split:grid-cols-[1fr_5.25rem]",
+          !position && !strong && "max-split:hidden"
         )}
       >
         <Bar share={loss / balance} scale={scale} />
@@ -142,8 +142,8 @@ function Row({
       </div>
       <p
         className={cn(
-          "text-sm leading-4.5 tabular-nums max-lg:order-7 max-lg:col-span-2",
-          !stop.text && "max-lg:hidden",
+          "text-sm leading-4.5 tabular-nums max-split:order-7 max-split:col-span-2",
+          !stop.text && "max-split:hidden",
           stop.past ? "font-semibold text-against" : "text-muted-foreground"
         )}
       >
@@ -222,7 +222,7 @@ export function Blotter({
       <div
         aria-hidden="true"
         className={cn(
-          "mt-3 hidden gap-x-3 pb-1 text-sm leading-4.5 text-muted-foreground lg:grid lg:items-end",
+          "mt-3 hidden gap-x-3 pb-1 text-sm leading-4.5 text-muted-foreground split:grid split:items-end",
           columns
         )}
       >
@@ -230,7 +230,7 @@ export function Blotter({
           <span key={i}>{head}</span>
         ))}
       </div>
-      <ul className="max-lg:mt-3">
+      <ul className="max-split:mt-3">
         <Row
           {...same}
           strong

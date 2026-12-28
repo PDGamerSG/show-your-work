@@ -4,7 +4,10 @@
 @import "@fontsource-variable/ibm-plex-sans";
 
 @custom-variant dark (&:is(.dark *));
-/* Room for two columns of a tool beside the side menu of the dashboard. */
+/* The tools of the dashboard stand beside a side menu, so they go to two columns (split)
+   and to three (roomy) later than a page without one. */
+@custom-variant split (@media (width >= 80rem));
+@custom-variant max-split (@media (width < 80rem));
 @custom-variant roomy (@media (width >= 94.5rem));
 @custom-variant max-roomy (@media (width < 94.5rem));
 
@@ -24,6 +27,7 @@
   --font-weight-extrabold: 600;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --default-transition-timing-function: var(--ease-out);
 
   --color-panel: var(--panel);
@@ -248,6 +252,16 @@
     box-decoration-break: clone;
     padding: 0.08em 0.3em;
   }
+}
+
+/* The browser's own arrow touches the edge of the box. */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2398a1b0' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6.25 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.625rem center;
+  background-size: 1rem;
 }
 
 /* "Print the lesson" prints that one sheet. Everything that is not the sheet,

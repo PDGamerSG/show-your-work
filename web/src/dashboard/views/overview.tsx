@@ -97,7 +97,7 @@ function Desk({
         kept closed until the end.
       </p>
       <DayBar book={book} clock={clock} />
-      <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[minmax(0,1fr)_21rem] roomy:grid-cols-[minmax(0,1fr)_25rem]">
+      <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border split:grid-cols-[minmax(0,1fr)_21rem] roomy:grid-cols-[minmax(0,1fr)_25rem]">
         <Panel
           id="balance"
           title="Balance after costs"
@@ -122,7 +122,7 @@ function Desk({
             {date(book.dates[book.openOn])}.
           </p>
         </Panel>
-        <div className="grid grid-rows-[auto_1fr] gap-px sm:max-lg:grid-cols-2 sm:max-lg:grid-rows-1">
+        <div className="grid grid-rows-[auto_1fr] gap-px sm:max-split:grid-cols-2 sm:max-split:grid-rows-1">
           <Panel id="limits" title="Limits in use">
             <Limits book={book} clock={clock} />
           </Panel>
@@ -139,7 +139,7 @@ function Desk({
           <Currencies book={book} clock={clock} picked={picked} onPick={pick} />
           <Reason book={book} clock={clock} period={period} currency={picked} />
         </Panel>
-        <div className="grid grid-rows-[auto_1fr] gap-px sm:max-lg:grid-cols-2 sm:max-lg:grid-rows-1">
+        <div className="grid grid-rows-[auto_1fr] gap-px sm:max-split:grid-cols-2 sm:max-split:grid-rows-1">
           <Panel id="orders" title="Orders waiting for the next fixing">
             <Orders book={book} clock={clock} />
           </Panel>

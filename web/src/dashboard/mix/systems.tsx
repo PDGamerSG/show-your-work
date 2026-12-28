@@ -11,7 +11,7 @@ import { gain } from "./result"
 import { fell, stoppedLine } from "./words"
 
 const cell =
-  "w-15 pl-1.5 text-right leading-5 whitespace-nowrap max-sm:text-sm max-sm:whitespace-normal sm:w-24 lg:w-28"
+  "w-15 pl-1.5 text-right leading-5 whitespace-nowrap max-sm:text-sm max-sm:whitespace-normal sm:w-24 split:w-28"
 
 /** What each account trades, and what it did alone. */
 export const Systems = memo(function Systems({ mix }: { mix: Mix }) {
@@ -29,12 +29,12 @@ export const Systems = memo(function Systems({ mix }: { mix: Mix }) {
       <table aria-labelledby="systems" className="mt-3 w-full text-base">
         <thead className="text-sm text-muted-foreground">
           <tr className="border-b border-rule align-bottom leading-4.5">
-            <th scope="col" className="pb-2 text-left font-medium lg:w-44">
+            <th scope="col" className="pb-2 text-left font-medium split:w-44">
               System
             </th>
             <th
               scope="col"
-              className="pb-2 text-left font-medium max-lg:hidden"
+              className="pb-2 text-left font-medium max-split:hidden"
             >
               What it does
             </th>
@@ -58,28 +58,30 @@ export const Systems = memo(function Systems({ mix }: { mix: Mix }) {
                 <tr className="border-t border-border">
                   <th
                     scope="row"
-                    className="pt-2 text-left leading-5 font-normal lg:pb-2"
+                    className="pt-2 text-left leading-5 font-normal split:pb-2"
                   >
                     {s.name}
                   </th>
-                  <td className="py-2 leading-5 text-muted-foreground max-lg:hidden">
+                  <td className="py-2 leading-5 text-muted-foreground max-split:hidden">
                     {about}
                   </td>
                   {PERIODS.map((p) => {
                     const n = alone[p][i]
                     return (
                       <Fragment key={p}>
-                        <td className={cn(cell, "pt-2 lg:pb-2", gain(n.total))}>
+                        <td
+                          className={cn(cell, "pt-2 split:pb-2", gain(n.total))}
+                        >
                           {signedPercent(n.total)}
                         </td>
-                        <td className={cn(cell, "pt-2 lg:pb-2")}>
+                        <td className={cn(cell, "pt-2 split:pb-2")}>
                           {percent(n.fall)}
                         </td>
                       </Fragment>
                     )
                   })}
                 </tr>
-                <tr className="lg:hidden">
+                <tr className="split:hidden">
                   <td
                     colSpan={5}
                     className="pb-2 text-sm leading-4.5 text-muted-foreground"
@@ -107,7 +109,7 @@ export function Notes({ mix }: { mix: Mix }) {
       <h2 id="notes" className="text-lg leading-6">
         How this was made
       </h2>
-      <ul className="mt-2 list-disc space-y-2 gap-x-10 pl-4 text-base leading-6 marker:text-pencil lg:columns-2 lg:*:break-inside-avoid">
+      <ul className="mt-2 list-disc space-y-2 gap-x-10 pl-4 text-base leading-6 marker:text-pencil split:columns-2 split:*:break-inside-avoid">
         <li>
           The systems were picked by a rule, before any mix was tested. We took
           our own system, both learned rules, always buying, always selling and

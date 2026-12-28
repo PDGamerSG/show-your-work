@@ -9,7 +9,7 @@ import { gain } from "./result"
 
 const cell = "py-2 pr-1.5 pl-1 text-right whitespace-nowrap sm:pr-3 sm:pl-3"
 // Hidden on a phone, and beside the parts until the screen is wide enough.
-const wide = "max-sm:hidden lg:max-roomy:hidden"
+const wide = "max-sm:hidden split:max-roomy:hidden"
 const edge = "border-l border-border"
 
 /** Every fixed way at once, with the same settings as the visitor's mix. */
@@ -61,7 +61,7 @@ export function WaysTable({
                   colSpan={span}
                   className={cn(
                     "pb-1 pl-2 text-left font-medium text-foreground sm:pl-6",
-                    span === 2 ? "sm:hidden lg:max-roomy:table-cell" : wide,
+                    span === 2 ? "sm:hidden split:max-roomy:table-cell" : wide,
                     p === "final" && edge
                   )}
                 >

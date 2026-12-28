@@ -30,7 +30,7 @@ export function Panel({
           {title}
         </Heading>
         {aside && (
-          <div className="text-sm leading-6 text-muted-foreground max-sm:[&_a]:inline-flex max-sm:[&_a]:min-h-10 max-sm:[&_a]:items-center">
+          <div className="text-sm leading-6 text-muted-foreground pointer-coarse:[&_a]:inline-flex pointer-coarse:[&_a]:min-h-10 pointer-coarse:[&_a]:items-center">
             {aside}
           </div>
         )}

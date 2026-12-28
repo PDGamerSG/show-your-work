@@ -35,7 +35,10 @@ export function Reason({
   const { row, playing } = useNow(clock)
   const say = (text: string) => <p className="text-muted-foreground">{text}</p>
   return (
-    <div id="reason" className={cn(box, currency && "max-sm:min-h-108")}>
+    <div
+      id="reason"
+      className={cn(box, currency && "pointer-coarse:min-h-108")}
+    >
       {currency === null ? (
         <HowToRead />
       ) : row === book.last ? (
@@ -120,7 +123,7 @@ function Told({
 }) {
   const { answer, reason } = splitSentence(d.sentence)
   return (
-    <div className="grid gap-x-8 gap-y-3 lg:grid-cols-2">
+    <div className="grid gap-x-8 gap-y-3 split:grid-cols-2">
       <div>
         <p>
           <strong>{answer}</strong> {reason}
@@ -134,7 +137,7 @@ function Told({
           {d.weight !== 0 &&
             `It risks ${percent(d.planned_loss, 2)} of the balance at the stop, and ${percent(d.stress_loss, 2)} in a sudden jump.`}
         </p>
-        <p className="mt-1 flex flex-wrap gap-x-5 max-sm:[&_a]:inline-flex max-sm:[&_a]:min-h-10 max-sm:[&_a]:items-center">
+        <p className="mt-1 flex flex-wrap gap-x-5 pointer-coarse:[&_a]:inline-flex pointer-coarse:[&_a]:min-h-10 pointer-coarse:[&_a]:items-center">
           <a href={sectionHref(`day=${day}-${d.currency}&period=${period}`)}>
             Open this decision
           </a>

@@ -86,13 +86,13 @@ function Builder({ pack, params, setParams }: ViewProps & { pack: Pack }) {
   return (
     <>
       {/* On a phone: the result, then the controls, then the tries. */}
-      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-[22rem_1fr] lg:grid-rows-[auto_auto_auto_1fr] lg:[&>*]:col-start-2">
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border split:grid-cols-[22rem_1fr] split:grid-rows-[auto_auto_auto_1fr] split:[&>*]:col-start-2">
         <Result {...{ desk, name, yours, ours, waiting }} s={shown} />
-        <div className="grid min-w-0 gap-px lg:col-start-1! lg:row-span-4 lg:row-start-1 lg:grid-rows-[auto_1fr]">
+        <div className="grid min-w-0 gap-px split:col-start-1! split:row-span-4 split:row-start-1 split:grid-rows-[auto_1fr]">
           <Starts {...controls} />
           <Signals {...controls} />
         </div>
-        <div className="grid min-w-0 gap-px lg:grid-cols-2 roomy:grid-cols-3">
+        <div className="grid min-w-0 gap-px split:grid-cols-2 roomy:grid-cols-3">
           <Decision {...controls} asked={asked} />
           <Risk {...controls} />
           <CostsAndCurrencies {...controls} />

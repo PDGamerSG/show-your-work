@@ -42,7 +42,7 @@ export function Section({
   beforeTitle?: ReactNode
   intro?: ReactNode
   notes?: [label: string, value: ReactNode][]
-  /** The opening section: no notes on a phone, so the exercise shows sooner. */
+  /** The opening section: no notes on a small screen, so the exercise shows sooner. */
   first?: boolean
   /** Lines to keep for a title that is worked out from data, so nothing below it jumps. */
   lines?: [phone: number, wide: number]
@@ -53,7 +53,7 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="panel mt-4 flex scroll-mt-4 flex-col px-4 py-8 sm:px-8 sm:py-10 lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12 lg:px-12 lg:py-12"
+      className="panel mt-4 flex scroll-mt-4 flex-col px-4 py-8 sm:px-8 sm:py-10 lg:mt-5 lg:px-12 lg:py-12 xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-12"
     >
       <div className="max-w-[44rem] min-w-0">
         {beforeTitle}
@@ -74,8 +74,8 @@ export function Section({
       {open && notes.length > 0 && (
         <dl
           className={cn(
-            "flex flex-wrap gap-x-7 gap-y-2 text-sm leading-5 max-lg:order-last max-lg:mt-8 max-lg:border-t max-lg:border-border max-lg:pt-4 lg:max-w-[26rem] lg:justify-end lg:pt-1.5",
-            first && "max-lg:hidden"
+            "flex flex-wrap gap-x-7 gap-y-2 text-sm leading-5 max-xl:order-last max-xl:mt-8 max-xl:border-t max-xl:border-border max-xl:pt-4 xl:max-w-[26rem] xl:justify-end xl:pt-1.5",
+            first && "max-xl:hidden"
           )}
         >
           {notes.map(([label, value]) => (
@@ -87,7 +87,7 @@ export function Section({
         </dl>
       )}
       <div
-        className={cn("mt-7 min-w-0 lg:col-span-2", first && "mt-5 sm:mt-7")}
+        className={cn("mt-7 min-w-0 xl:col-span-2", first && "mt-5 sm:mt-7")}
       >
         {open ? (
           children

@@ -61,7 +61,7 @@ export const BalanceChart = memo(function BalanceChart({
       config={{}}
       role="group"
       aria-label={`Line chart of two balances, ${years}: ${name} and our system. The table gives the numbers.`}
-      className="aspect-auto h-72 w-full text-sm lg:h-84"
+      className="aspect-auto h-72 w-full text-sm split:h-84"
     >
       <LineChart
         accessibilityLayer={false}

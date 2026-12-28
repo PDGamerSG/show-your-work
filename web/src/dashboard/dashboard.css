@@ -1,7 +1,18 @@
-/* The side menu shows from 80rem. Below that a bar at the top opens it.
-   What sticks to the top of the page sticks below that bar, if there is one. */
+/* The menu stands on the left: small from 40rem and full from 64rem. A phone has a bar at the
+   top that opens it. What sticks to the top of the page sticks below that bar. */
 :root {
   --bar: 3.25rem;
+}
+@media (width >= 40rem) {
+  :root {
+    --bar: 0rem;
+    --side: 5.25rem;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --side: 14.5rem;
+  }
 }
 /* A control reached with the keyboard must not hide behind what sticks to the top. */
 html {
@@ -9,10 +20,4 @@ html {
 }
 html:has(#overview, #shock, #mix) {
   scroll-padding-top: calc(var(--bar) + 6rem);
-}
-@media (min-width: 80rem) {
-  :root {
-    --bar: 0rem;
-    --side: 14.5rem;
-  }
 }

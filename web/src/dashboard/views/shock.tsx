@@ -102,7 +102,7 @@ function Tester({
             />
           </div>
         </div>
-        <div className="divide-border border-t border-border max-lg:divide-y lg:grid lg:grid-cols-3 lg:divide-x">
+        <div className="divide-border border-t border-border split:grid split:grid-cols-3 split:divide-x max-split:divide-y">
           <div className={cell}>
             <LossLimits file={file} steps={steps} />
           </div>

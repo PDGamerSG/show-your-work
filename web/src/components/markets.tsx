@@ -36,9 +36,9 @@ export function Markets({ period }: { period: Period }) {
         </h2>
         <p className="text-sm text-muted-foreground">Profit after costs</p>
       </div>
-      <Await from={data} what="the currencies" height={[513, 171]}>
+      <Await from={data} what="the currencies" height={[513, 513, 171]}>
         {(markets) => (
-          <ul className="grid gap-px border-t border-border bg-border md:grid-cols-3">
+          <ul className="grid gap-px border-t border-border bg-border xl:grid-cols-3">
             {markets.map((m) => (
               <Row key={m.currency} market={m} period={period} />
             ))}
@@ -55,7 +55,7 @@ function Row({ market: m, period }: { market: Market; period: Period }) {
     <>
       <span
         aria-hidden="true"
-        className="flex size-8 items-center justify-center rounded-full bg-raised text-sm font-semibold"
+        className="flex size-8 items-center justify-center rounded-full bg-raised text-sm font-semibold xl:max-2xl:hidden"
       >
         {SIGNS[m.currency]}
       </span>
@@ -77,7 +77,7 @@ function Row({ market: m, period }: { market: Market; period: Period }) {
     </>
   )
   const grid =
-    "grid h-14 grid-cols-[auto_minmax(0,1fr)_3.5rem_5.25rem] sm:grid-cols-[auto_minmax(0,1fr)_4.5rem_5.5rem] items-center gap-3 px-4 sm:px-5"
+    "grid h-14 grid-cols-[auto_minmax(0,1fr)_3.5rem_5.25rem] sm:grid-cols-[auto_minmax(0,1fr)_4.5rem_5.5rem] xl:max-2xl:grid-cols-[minmax(0,1fr)_3rem_5rem] items-center gap-3 px-4 sm:px-5"
   return (
     <li className="bg-panel">
       {m.last ? (

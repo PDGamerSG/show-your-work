@@ -4,6 +4,12 @@ A five-factor currency trading system that must beat its own fakes.
 
 Once a day, five factors vote on nine currencies against the US dollar. The system decides to BUY, SELL or STAY OUT and writes down why. Then each factor is replayed 999 times with its timing moved, to see whether the real one was better than luck.
 
+**[Open the live page](https://showyourwork.pallabdas.me)** · [The final report](reports/final.md) · [How it works](docs/DESIGN.md) · [AI log](docs/AI_LOG.md)
+
+![The first exercise on the page: one of six profit curves used real information, and the visitor must find it](docs/images/lineup.png)
+
+Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.
+
 ## The result
 
 The final test ran once, on ten years we had kept locked.
@@ -12,19 +18,52 @@ The final test ran once, on ten years we had kept locked.
 |---|---|---|
 | Total return, after costs, above cash | -7.3% | **+12.4%** |
 | Largest fall | -11.1% | -5.7% |
-| Win rate | 38% | 48% |
+| Win rate | 38% of 568 trades | 48% of 382 trades |
 | Holding all nine currencies, no skill | -18.2% | -19.7% |
 
-In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. [Full report](reports/final.md) · [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
+In the words we fixed beforehand: **"We can't tell whether it makes money. The target is ruled out."** Ten good years are not enough to rule out luck. [Receipt](final_receipt.json) · [What we said before looking](docs/PREREGISTRATION.md)
 
-**Correction to the [report](reports/final.md), looked at after the result.**
-On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%.
-Price changes alone would have left it below 75%.
-The 75% limit applies to new positions. Exits are always allowed.
+**Correction to the [report](reports/final.md), looked at after the result.** On 21 September 2026, closing the Australian dollar position raised net dollar exposure from 73.6% to 94.1%. Price changes alone would have left it below 75%. The 75% limit applies to new positions. Exits are always allowed.
 
-Live page: https://showyourwork.pallabdas.me
+## How one decision is made
 
-Built for Dumroo Hackathon 2026, Problem 1. Past data only, no real money, not advice.
+```mermaid
+flowchart LR
+  T[Trend<br>Has it been rising?] --> V
+  C[Carry<br>Does it pay more interest?] --> V
+  A[Value<br>Is it cheap?] --> V
+  S[Storm<br>Is the market panicking?] --> V
+  R[Crowd<br>Is a crowded bet breaking up?] --> V
+  V{Add the votes} -->|+2 or more| B[BUY]
+  V -->|-2 or less| L[SELL]
+  V -->|anything else| O[STAY OUT]
+  B --> G[Risk check<br>cut, refuse or pass]
+  L --> G
+  G --> F[Fill at the next<br>daily price, with costs]
+```
+
+Every decision is saved with its votes, its reason, its size and what would have changed it.
+
+![One day: nine currencies, five votes each, the answer and the size](docs/images/one-day.png)
+
+## Doubt it? Try these
+
+Everything here is on the live page. The ones marked * were added after the final result. They changed no rule, trade or verdict.
+
+| Your question | Where to look |
+|---|---|
+| Is a factor better than luck? | [The lineup](https://showyourwork.pallabdas.me/#lineup): spot the real factor among its fakes |
+| Why did it do that? | [One day](https://showyourwork.pallabdas.me/#day): any day, any currency. Change a vote* and see the answer change |
+| Would I do better? | [Your call first](https://showyourwork.pallabdas.me/#calls)*: five hidden days, you against the system and a coin |
+| Why didn't you tune it until it made money? | [How to make the past look good](https://showyourwork.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
+| Did it see the future? | [Try to catch it peeking](https://showyourwork.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
+| Do you need all five factors? | [Pick your team](https://showyourwork.pallabdas.me/#team)*: lock a team in, then open the final test |
+| Is it one lucky currency or year? | [Leaving one out](https://showyourwork.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
+| How long would I have waited? | [The wait](https://showyourwork.pallabdas.me/#waiting)*: 3.5 years in the middle case, before you were ahead for good |
+| Did the risk rules save you? | [Crashes and limits](https://showyourwork.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
+| Where did the money go? | [Money](https://showyourwork.pallabdas.me/#money): price, interest and costs, for each factor |
+
+![Tuning: the best settings in practice came almost last in the final test](docs/images/tuning.png)
 
 ## Set up
 
@@ -38,11 +77,11 @@ uv run showwork explain 2008-10-08 AUD
 uv run showwork verify
 uv run showwork drills
 uv run showwork classroom
-uv run afterwards tuning
+uv run afterwards peeking
 uv run afterwards try decision.enter_votes=3
 ```
 
-`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `tuning` replays 729 mixes of settings in both periods, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
+`backtest` takes about half a minute and writes [the practice report](reports/development.md). `uv run showwork verify --period final` replays the final test and checks every saved decision, trade and balance. `afterwards` holds what we added after the final test. `peeking` scrambles the future and stops with an error if an earlier decision changes, in about a minute. `try` shows what a change would have done in the practice years, and changes nothing. Put quotes around a list: `"trend.lookbacks=[10, 42, 126]"`.
 
 To see the page, you also need Node 22:
 

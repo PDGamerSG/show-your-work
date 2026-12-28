@@ -1,5 +1,8 @@
 import type { Action, DayDecision, Story } from "./types"
 
+/** The number of trading days in the saved next_20 move. */
+export const AHEAD = 20
+
 export const FACTORS = [
   { id: "trend", name: "Trend", question: "Has it been rising?" },
   {
@@ -11,9 +14,6 @@ export const FACTORS = [
   { id: "storm", name: "Storm", question: "Is the market panicking?" },
   { id: "crowd", name: "Crowd", question: "Is a crowded bet breaking up?" },
 ] as const
-
-/** From [decision] in rules.toml. */
-export const ENTER_VOTES = 2
 
 export const CURRENCY_NAMES: Record<string, string> = {
   EUR: "Euro",
@@ -79,8 +79,8 @@ const GATES: Record<string, string> = {
     "Refused: down 4% that month, so no new positions until the next one.",
   DAILY_LOSS:
     "Refused: down 1.5% in a day, so no new positions at the next fixing.",
-  COOLING_OFF: "Refused: this currency was stopped out a few days earlier.",
-  NO_ROOM: "Refused: other positions had used up the room.",
+  COOLING_OFF: "The system was still waiting after a stop.",
+  NO_ROOM: "Other positions left too little room.",
   CUT_TO_FIT: "Cut down: the full size did not fit beside the other positions.",
   STOP_LOSS: "Closing: the price reached the stop.",
 }
@@ -98,10 +98,10 @@ export function gateText(gate: string, order = "none"): string {
 }
 
 const ORDERS: Record<string, string> = {
-  open: "Open a position at the next fixing",
-  close: "Close the position at the next fixing",
-  hold: "Keep the position it already has",
-  resize: "Halve the position at the next fixing",
+  open: "The plan was to open at the next daily price",
+  close: "The plan was to close at the next daily price",
+  hold: "The system kept its position",
+  resize: "The plan was to halve the position at the next daily price",
   none: "No order",
 }
 
@@ -151,4 +151,28 @@ export function outcome(decision: DayDecision): {
     headline,
     note: `${note} One result cannot show whether a decision was sensible.`,
   }
+}
+
+export function dayTotals(rows: DayDecision[]) {
+  let planned = 0
+  let jump = 0
+  for (const row of rows) {
+    if (!row.weight) continue
+    if (row.planned_loss === null || row.stress_loss === null) {
+      return { planned: null, jump: null }
+    }
+    planned += row.planned_loss
+    jump += row.stress_loss
+  }
+  return { planned, jump }
+}
+
+export function changedAnswers(rows: DayDecision[], before: DayDecision[]) {
+  return rows
+    .filter((row) =>
+      before.some(
+        (old) => old.currency === row.currency && old.action !== row.action
+      )
+    )
+    .map((row) => row.currency)
 }

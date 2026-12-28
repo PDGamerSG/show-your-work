@@ -347,3 +347,35 @@ export interface Tuning {
   outcome: TuningOutcome
   other_sets: ({ name: string } & TuningOutcome)[]
 }
+
+export interface Trade {
+  currency: string
+  side: "BUY" | "SELL"
+  opened: string
+  closed: string
+  net_pnl: number
+  return_on_equity: number
+  planned_loss: number
+  days: number
+  exit_reason: string
+}
+
+export interface CallDay {
+  date: string
+  currency: string
+  readings: string[]
+  action: Action
+  gate: string
+  next_20: number
+}
+
+export interface CallPool {
+  label: string
+  seed: number
+  ahead: number
+  trades: number
+  hits: number
+  opened: CallDay[]
+  stayed: CallDay[]
+  refused: CallDay[]
+}

@@ -1,5 +1,3 @@
-"""Run with uv run pytest src/afterwards/test_calls.py."""
-
 import json
 
 import pytest

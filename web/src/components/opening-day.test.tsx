@@ -50,7 +50,7 @@ const show = (stories: unknown, status = 200) => {
       ? new Response(JSON.stringify(stories), { status })
       : new Response(JSON.stringify(FILES[name]))
   })
-  render(<OneDay period="final" onFollow={() => {}} />)
+  render(<OneDay period="final" choose={() => {}} onFollow={() => {}} />)
 }
 
 beforeEach(forgetAll)

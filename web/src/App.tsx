@@ -1,5 +1,6 @@
 import { Activity, useState, type ReactNode } from "react"
 import { MotionConfig } from "motion/react"
+import { Calls } from "@/components/calls"
 import { Classrooms } from "@/components/classrooms"
 import { Contents, NextChapter } from "@/components/contents"
 import { OneDay } from "@/components/day"
@@ -17,7 +18,8 @@ import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useChapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
-import type { Index, Period } from "@/lib/types"
+import { useDayLink } from "@/lib/use-day-link"
+import type { Index } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 
 export default function App() {
@@ -61,9 +63,7 @@ export default function App() {
 }
 
 function Book({ index }: { index: Index }) {
-  const [period, setPeriod] = useState<Period | undefined>(() =>
-    index.periods.includes(index.default) ? index.default : index.periods[0]
-  )
+  const { period, setPeriod, choice, choose } = useDayLink(index)
   const open = useChapter()
   const [followed, setFollowed] = useState<string | null>(null)
   if (!period) {
@@ -81,8 +81,14 @@ function Book({ index }: { index: Index }) {
     decisions: (
       <>
         <Lineup period={period} />
-        <OneDay period={period} onFollow={setFollowed} />
+        <OneDay
+          period={period}
+          choice={choice}
+          choose={choose}
+          onFollow={setFollowed}
+        />
         <OneTrade period={period} followed={followed} onFollow={setFollowed} />
+        <Calls period={period} />
       </>
     ),
     result: (

@@ -1,5 +1,8 @@
+import { AHEAD } from "./day"
 import type {
   Backers,
+  CallDay,
+  CallPool,
   Classroom,
   Days,
   Dollar,
@@ -15,6 +18,7 @@ import type {
   Story,
   Summary,
   Tuning,
+  Trade,
   Year,
 } from "./types"
 
@@ -67,6 +71,60 @@ const isTuning: Check = (v) => {
         (list) => Array.isArray(list) && list.length === mixes
       )
     )
+  )
+}
+
+const isCallDay: Check = (value) => {
+  if (!isObject(value)) return false
+  const row = value as CallDay
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(row.date) &&
+    /^[A-Z]{3}$/.test(row.currency) &&
+    Array.isArray(row.readings) &&
+    row.readings.length === 5 &&
+    row.readings.every((text) => typeof text === "string") &&
+    ["BUY", "SELL", "STAY OUT"].includes(row.action) &&
+    typeof row.gate === "string" &&
+    Number.isFinite(row.next_20)
+  )
+}
+
+const isCallPool: Check = (value) => {
+  if (!isObject(value)) return false
+  const pool = value as CallPool
+  return (
+    typeof pool.label === "string" &&
+    Number.isSafeInteger(pool.seed) &&
+    pool.ahead === AHEAD &&
+    Number.isInteger(pool.trades) &&
+    Number.isInteger(pool.hits) &&
+    pool.hits >= 0 &&
+    pool.hits <= pool.trades &&
+    [pool.opened, pool.stayed, pool.refused].every(listOf(isCallDay)) &&
+    pool.opened.every((row) => row.action !== "STAY OUT") &&
+    pool.stayed.every(
+      (row) => row.action === "STAY OUT" && row.gate === "OK"
+    ) &&
+    pool.refused.every((row) => row.action === "STAY OUT" && row.gate !== "OK")
+  )
+}
+
+const isTrade: Check = (value) => {
+  if (!isObject(value)) return false
+  const trade = value as Trade
+  return (
+    /^[A-Z]{3}$/.test(trade.currency) &&
+    ["BUY", "SELL"].includes(trade.side) &&
+    [trade.opened, trade.closed].every((day) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(day)
+    ) &&
+    [
+      trade.net_pnl,
+      trade.return_on_equity,
+      trade.planned_loss,
+      trade.days,
+    ].every(Number.isFinite) &&
+    typeof trade.exit_reason === "string"
   )
 }
 
@@ -185,6 +243,8 @@ export const load = {
           (v as Backers).rows
         )
     ),
+  calls: (p: Period) => once<CallPool>(`${p}/calls.json`, isCallPool),
+  trades: (p: Period) => once<Trade[]>(`${p}/trades.json`, listOf(isTrade)),
   days: (p: Period) => once<Days>(`${p}/days.json`, has("dates", "featured")),
   stories: (p: Period) =>
     once<Story[]>(

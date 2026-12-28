@@ -17,9 +17,11 @@ export interface Column {
   className: string
 }
 
-// From xl on the panel stands beside the table, so there is room for less than on a tablet.
+// The side menu takes room from 40rem on, so a small tablet shows less than a large one. From
+// `roomy` on the panel stands beside the table, and there is less room again.
 const TABLET = "max-sm:hidden"
-const ROOMY = "max-split:hidden roomy:max-[88rem]:hidden"
+const LARGE_TABLET = "max-[56rem]:hidden"
+const ROOMY = "max-split:hidden roomy:max-[104rem]:hidden"
 
 const colour = (x: number, content: string) => (
   <span className={gainColour(x)}>{content}</span>
@@ -31,7 +33,7 @@ export const COLUMNS: Column[] = [
     name: "No.",
     value: (t) => t.id,
     cell: (t) => <span className="text-muted-foreground">{t.id}</span>,
-    className: `w-11 ${TABLET}`,
+    className: `w-11 ${LARGE_TABLET}`,
   },
   {
     id: "currency",
@@ -55,7 +57,7 @@ export const COLUMNS: Column[] = [
     name: "Opened",
     value: (t) => t.opened,
     cell: (t) => date(t.opened),
-    className: `w-22 ${TABLET}`,
+    className: `w-22 ${LARGE_TABLET}`,
   },
   {
     id: "closed",
@@ -118,14 +120,14 @@ export const COLUMNS: Column[] = [
     name: "Worst",
     value: (t) => t.worst,
     cell: (t) => multiple(t.worst),
-    className: `w-16 ${TABLET}`,
+    className: `w-16 ${LARGE_TABLET}`,
   },
   {
     id: "best",
     name: "Best",
     value: (t) => t.best,
     cell: (t) => multiple(t.best),
-    className: `w-15 ${TABLET}`,
+    className: `w-15 ${LARGE_TABLET}`,
   },
   {
     id: "exit",

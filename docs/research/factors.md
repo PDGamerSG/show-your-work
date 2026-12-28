@@ -12,9 +12,9 @@ Written 27 Dec 2026. Labels: VERIFIED = I opened the source. SECONDARY = abstrac
 ## 1. Why B and not A or C
 | Universe | For | Against | Verdict |
 |---|---|---|---|
-| A. G10 forex | No visible rival uses it; long free history | Core strategies stopped working: average Sharpe +0.39 in sample to -0.32 out of sample across 252 variants (Hutchinson et al. 2022, VERIFIED) [1]. Developed-country momentum is close to nil after costs (Menkhoff et al., VERIFIED) [2]. The RBI says residents may trade forex only with authorised persons and for permitted purposes (SECONDARY) [3] | Reject as main universe; keep the dollar as one asset |
-| B. US ETFs | Stocks, bonds, gold, commodities, dollar: real breadth, and carry and value mean different things in each. Free data | Short ETF history (DBC and UUP start in 2006-07: SECONDARY, confirm on download). Few assets, so few independent bets. SPY rivals exist | **Choose** |
-| C. NSE | Local story. Momentum factor of about 19-22% a year reported by IIMA (SECONDARY) [4] | That figure is a long-short stock factor, not an index rule. Another NSE-hosted paper finds no reward for medium or long-term momentum after costs (SECONDARY) [5]. Delivery STT 0.1%; futures STT rose to 0.05% on 1 Apr 2026 (SECONDARY) [6]. Four rivals already use NSE | Reject |
+| A. G10 forex | Long free history | Core strategies stopped working: average Sharpe +0.39 in sample to -0.32 out of sample across 252 variants (Hutchinson et al. 2022, VERIFIED) [1]. Developed-country momentum is close to nil after costs (Menkhoff et al., VERIFIED) [2]. The RBI says residents may trade forex only with authorised persons and for permitted purposes (SECONDARY) [3] | Reject as main universe; keep the dollar as one asset |
+| B. US ETFs | Stocks, bonds, gold, commodities, dollar: real breadth, and carry and value mean different things in each. Free data | Short ETF history (DBC and UUP start in 2006-07: SECONDARY, confirm on download). Few assets, so few independent bets | **Choose** |
+| C. NSE | Local story. Momentum factor of about 19-22% a year reported by IIMA (SECONDARY) [4] | That figure is a long-short stock factor, not an index rule. Another NSE-hosted paper finds no reward for medium or long-term momentum after costs (SECONDARY) [5]. Delivery STT 0.1%; futures STT rose to 0.05% on 1 Apr 2026 (SECONDARY) [6] | Reject |
 
 ## 2. Evidence table
 Sharpe = annual Sharpe ratio.
@@ -33,7 +33,7 @@ Sharpe = annual Sharpe ratio.
 | **Dollar strength** | Avdjiev et al. 2019: stronger dollar goes with wider funding gaps and less dollar lending (SECONDARY) [26] | Contemporaneous, not a forecast | n/a | Drop. UUP carries it |
 | **Short-term reversal** | Nagel 2012: payoff to supplying liquidity, larger when VIX is high (SECONDARY) [27] | A single-stock effect. No ETF evidence found | High turnover | Drop |
 | **Macro surprise / macro momentum** | Brooks 2017, white paper back to 1970 (SECONDARY, sells the strategy) [28] | No independent test found | Data revisions create look-ahead unless vintage data are used | Drop |
-| **Policy uncertainty / news** | Brogaard and Detzel 2015: the index forecasts higher market returns (SECONDARY) [29] | Daily out-of-sample evidence not found | n/a | Drop: a rival uses it |
+| **Policy uncertainty / news** | Brogaard and Detzel 2015: the index forecasts higher market returns (SECONDARY) [29] | Daily out-of-sample evidence not found | n/a | Excluded from the design |
 | **Positioning (CFTC)** | Kang et al. 2020: two parts with opposite signs (SECONDARY) [30] | Sanders et al. 2009: positions follow prices, little forecasting power (SECONDARY) [31] | Tuesday data, published Friday | Drop |
 | **Pre-FOMC drift** | Lucca and Moench, 1994-2011 (SECONDARY) | **Essentially gone after 2015** (SECONDARY) [32] | n/a | Drop |
 | **Turn of month** | McConnell and Xu 2008; Etula et al. 2020 | One 2025 paper says it vanished after 2001 (abstract, SECONDARY) [33]. See section 4 | n/a | Bonus factor |
@@ -151,21 +151,19 @@ T = last trading day of the month. Placebo = 2,000 draws of fake month-ends. 199
 5. Monthly decisions, matching the papers. Stops and loss limits checked daily.
 6. Costs (assumptions, not sourced): 5 bp per side, 1% a year to borrow shorts. Repeat at 2x and 4x.
 
-## BUILD THIS
-| # | What | Rule | Proof | Hours | Why a judge cares |
-|---|---|---|---|---|---|
-| 1 | Five factors with fixed paper parameters and an abstain state | Section 3 | Recompute any vote after deleting all later data; it must not change | 3 | Factors, 25 points |
-| 2 | Equal-weight vote with written reasons | Section 5 | Votes sum to the stored score for every trade | 1 | BUY / SELL / STAY OUT with reasons |
-| 3 | Four hard baselines | Always-long volatility-scaled; sign of historical mean; 60/40; SPY | Same costs, same dates | 1 | Answers the strongest published criticism of trend |
-| 4 | Did each factor help? | Remove one; use one alone; **placebo: 1,000 block-shuffled versions of each vote** | Percentile of the real factor among placebos | 2 | No visible rival tests against placebos |
-| 5 | Data freshness guard | Lags in section 3; abstain if stale | Euro and UK rate series ending January 2026 trigger it | 0.5 | Real bug, real defence; good live demo |
-| 6 | "Paper against mine" table | Published Sharpe, post-publication Sharpe, my development and locked results | Generated from the results file | 0.5 | Shows honesty in one picture |
-| 7 | Payday Pressure | Section 4 | Placebo month-ends; old window against the correct window after 28 May 2024 | 1.5 | Bonus with a clear story |
-| 8 | Volatility sizing on/off | Section 5 | Compare worst month and drawdown, not only return | 0.5 | Risk, 15 points |
+## Proposed checks
+| # | What | Rule | Proof |
+|---|---|---|---|
+| 1 | Five factors with fixed paper parameters and an abstain state | Section 3 | Recompute any vote after deleting all later data; it must not change |
+| 2 | Equal-weight vote with written reasons | Section 5 | Votes sum to the stored score for every trade |
+| 3 | Four hard baselines | Always-long volatility-scaled; sign of historical mean; 60/40; SPY | Same costs, same dates |
+| 4 | Did each factor help? | Remove one; use one alone; **placebo: 1,000 block-shuffled versions of each vote** | Percentile of the real factor among placebos |
+| 5 | Data freshness guard | Lags in section 3; abstain if stale | Euro and UK rate series ending January 2026 trigger it |
+| 6 | "Paper against mine" table | Published Sharpe, post-publication Sharpe, my development and locked results | Generated from the results file |
+| 7 | Payday Pressure | Section 4 | Placebo month-ends; old window against the correct window after 28 May 2024 |
+| 8 | Volatility sizing on/off | Section 5 | Compare worst month and drawdown, not only return |
 
-About 10 hours. If time runs short, cut 7 first, then 8.
-
-## DO NOT BUILD
+## Exclusions
 - G10 forex strategy: failed after publication.
 - Optimised or machine-learned weights: too few months.
 - ICE high-yield spread from FRED: only three years left.
@@ -228,4 +226,4 @@ About 10 hours. If time runs short, cut 7 first, then 8.
 45. https://papers.ssrn.com/abstract=3400998
 46. https://lbsresearch.london.edu/id/eprint/3716
 
-Data used in DEV CHECKs: FRED DGS10; Treasury auction API (api.fiscaldata.treasury.gov); Ken French daily factors (mba.tuck.dartmouth.edu). Scripts: auc_dev.py, school_dev.py, me_dev.py, me_dev2.py in a temporary folder.
+Data used in DEV CHECKs: FRED DGS10; Treasury auction API (api.fiscaldata.treasury.gov); Ken French daily factors (mba.tuck.dartmouth.edu).

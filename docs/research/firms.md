@@ -1,13 +1,13 @@
-# What real trading firms do, and the small honest version for a one-day project
+# Controls used by trading firms
 
 Written 27 Dec 2026. Labels: VERIFIED = I opened the source (some long pages were read through an extraction tool, the PDFs marked "text" were read directly). SECONDARY = snippet, trade press relaying, or third-party summary. INFERENCE = my reasoning.
 
 ## 0. The five findings that matter most
 
-1. **Real firms separate four jobs: forecast, risk, cost, and permission to trade.** Renaissance's brochure names separate forecast, risk, cost and beta models. The "permission" job is a hard gate outside the model. Most student projects have only the forecast.
-2. **The best-documented failures are control failures, not bad forecasts.** Knight, Citi, AXA Rosenberg, Two Sigma and Emkay all have a regulator document that names the missing control. Each one can be turned into an automated test in minutes. I call this the **disaster drill suite**. None of the rivals listed in COMMON.md shows it.
+1. **Real firms separate four jobs: forecast, risk, cost, and permission to trade.** Renaissance's brochure names separate forecast, risk, cost and beta models. The "permission" job is a hard gate outside the model.
+2. **The best-documented failures are control failures, not bad forecasts.** Knight, Citi, AXA Rosenberg, Two Sigma and Emkay all have a regulator document that names the missing control. Each one can be turned into an automated test in minutes. I call this the **disaster drill suite**.
 3. **Copying "pod shop" loss limits literally would be wrong for us.** A decent strategy (Sharpe 0.5, 10% volatility, checked daily for 3 years) falls 10% from its peak in about 83% of my simulations. A 5% to 7.5% stop would nearly always fire on a good strategy. Limits must be calibrated and their false-alarm rate shown.
-4. **Firms get suspicious of profits that are too good, not only of losses.** Jane Street publicly describes a "fill-too-good" alert that stopped its order engine. This is cheap to copy and nearly unknown to judges.
+4. **Firms get suspicious of profits that are too good, not only of losses.** Jane Street publicly describes a "fill-too-good" alert that stopped its order engine.
 5. **NSE closing prices changed meaning twice in 2026** (3 Aug and 7 Dec). Any NSE backtest that reaches into late 2026 and trades on "the close" crosses a data break. See section 2.
 
 ---
@@ -163,7 +163,7 @@ From Two Sigma (white paper, correlation threshold, approve/reject/change), Man 
 - What it says: aimed mainly at banks above $30 billion; principles, not enforceable rules; generative and agentic AI are out of scope; plain rule-based processes with no statistical or financial theory are not "models".
 - What it keeps: effective challenge by someone independent; conceptual soundness; outcomes analysis; ongoing monitoring; model inventory; documentation; limits when a model is used before validation.
 - **Copy:** a one-page model card with purpose, not-for uses, assumptions, known limits, monitoring thresholds, and a challenger (the simplest rule that could replace us).
-- **Judge value:** citing SR 11-7 as current in December 2026 is an error. Say "borrowed from SR 26-2", never "compliant with".
+- SR 26-2 superseded SR 11-7. These notes draw on the guidance without claiming compliance.
 
 ### 3c. Pre-trade and system controls
 **SEC Rule 15c3-5** VERIFIED https://www.law.cornell.edu/cfr/text/17/240.15c3-5
@@ -295,68 +295,56 @@ Point 5 is the strongest for us. An explanation is honest if replaying the store
 
 ---
 
-# BUILD THIS (ranked)
+# Proposed controls and tests
 
-Hours are for one person with coding agents and include tests. Items 1 to 6 total about 5.75 hours. Stop there if the core backtest is late. **Core data, backtest and costs come first; nothing here replaces them.** All numeric limits below are my proposals, to be fixed before the holdout is opened.
-
-**1. Risk gate as a separate pure function (1.25 h)**
+**1. Risk gate as a separate pure function**
 - Rule: `gate(order, account, limits, data_status) -> ALLOW | CUT | REFUSE, code`. Implements C1 to C8.
 - Size: `qty = floor(min(risk, cap, liquidity, cash))`, where `risk = equity * r / (entry - stop + round-trip cost per unit)` for a long trade. Store which term was smallest.
 - Proof: one test per code; a random-order test showing no accepted order breaks a limit; exits always pass a halt.
-- Judge: risk management 15 points, and easy to explain in the call.
 
-**2. Disaster drills (1.0 h)**
+**2. Disaster drills**
 - `make drills` runs 6 faults: Knight duplicate, Citi/Emkay field swap, AXA silent risk term, Two Sigma edited weight, LTCM all stops together, flash-crash bar.
 - Output per line: event, fault injected, control that fired, loss without the control, loss with it. Compute both; do not type them in.
 - Proof: each drill must **fail** when its control is switched off.
-- Judge: memorable in the video, real history, and evidence that controls work. Strongest differentiator here.
 
-**3. Decision passport for every day, including STAY OUT (1.5 h)**
+**3. Decision passport for every day, including STAY OUT**
 - Fields: date data was known, five scores, `contribution_k = weight_k * score_k`, total, threshold, action, binding limit, planned loss, config hash.
 - Flip line: `needed change in score_k = (threshold - total) / weight_k`. If outside the allowed score range, print "this factor alone could not change it".
 - If the engine is a vote rather than a weighted sum, flip each vote and rerun instead.
 - Proof: contributions sum to total within 1e-9; replay gives the same action for every day; applying the stated flip changes the action.
-- Judge: directly answers "the reason for each trade" in the 25-point section.
 
-**4. Frozen version stamp and change rule (0.5 h)**
+**4. Frozen version stamp and change rule**
 - `hash = SHA-256(config + data file + git commit)`. The final test refuses to run if the hash differs from the approved one. Any change creates a new ID and a line in `CHANGES.md`: what, why, effect.
 - Proof: change one weight; the run stops.
-- Judge: honest testing. It also makes the live-change call a strength: change, re-approve, rerun, show the difference.
 - Limit: a hash shows that something changed. It does not prove nobody looked at the holdout.
 
-**5. Two-book reconciliation (0.75 h)**
+**5. Two-book reconciliation**
 - Book A: event ledger of fills, fees and cash. Book B: daily holdings times price change, minus costs.
 - Rule: `abs(equity_A - equity_B) < 0.01` currency unit every day.
 - Proof: remove one fee from A; the check names the date and amount.
-- Judge: backtest quality. It catches the most common backtest bugs.
 
-**6. Calibrated loss ladder (0.75 h)**
+**6. Calibrated loss ladder**
 - Block-bootstrap development returns (20-day blocks, 2,000 paths). Step 1, halve size at the 80th percentile of maximum drawdown. Step 2, go flat at the smaller of the 95th percentile and the overall loss cap. No new entries after step 2.
 - Fix the restart rule in advance. In a backtest a "human decision" to restart is hindsight.
 - Show the false-alarm rate, and the result with and without the ladder.
 - Proof: synthetic path crosses both steps once; the halt stays latched.
 - Evidence against: may lower return, and 2007 shows stops can sell just before a rebound.
 
-**7. Factor cards, correlation table, one rejected idea (0.75 h)**
+**7. Factor cards, correlation table, one rejected idea**
 - Rule: expected sign written before the test; flag pairs with absolute correlation above 0.7.
-- Judge: "each with a reason". Overlaps with factor removal, so keep it to one page.
 
-**8. Too-good alarm (0.25 h)**
+**8. Too-good alarm**
 - Flag any day with profit above 5 trailing standard deviations, and any backtest with Sharpe above 3. The action is "check for look-ahead or bad price", not "celebrate".
 - Proof: leak tomorrow's return into a factor; the alarm fires.
 - Limit: a small leak will not trip it. It is a smoke alarm, not a leak test.
 
-**9. One-screen day timeline (1.0 h, only if ahead)**
+**9. One-screen day timeline**
 - Data, signal, risk, order, fill, match, attribution, each with a tick or a stop, for a chosen historical day. Reuses items 1, 3 and 5.
 
-**10. One-page model card (0.25 h)**
+**10. One-page model card**
 - Purpose, not for, assumptions, limits, monitoring, challenger result, "hypothetical, after costs", omissions. Cite SR 26-2 as inspiration.
 
-**Demo script idea (45 seconds):** show one BUY and one STAY OUT passport; run the drills; change one weight and show the engine refuse; re-approve and rerun.
-
-**Pitch line that is safe:** "Large firms lost hundreds of millions through missing checks, not bad forecasts. We replay those failures against our own system."
-
-# DO NOT BUILD
+# Exclusions
 
 1. **Live or paper broker connection.** The brief wants historical data. It adds exchange rules, keys and failure points.
 2. **"SEBI / SEC / MiFID compliant" claims.** None apply to a simulation. Say "borrowed from".

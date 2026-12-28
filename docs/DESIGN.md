@@ -258,13 +258,13 @@ lab rule my_rule.py         test your own rule on the practice years
 | A chatbot or AI-written reasons | The reason must come from the same numbers that made the decision |
 | Live prices, alerts, broker links in the system | This is research on past data, not advice. The [practice exchange](EXCHANGE.md) has a section with live prices, to watch only. The system never sees them |
 | Intraday stops | We have one price a day and will not invent the others |
-| US funds and Indian shares | Their price files may not be republished, so judges could not repeat the test |
+| US funds and Indian shares | Their price files may not be republished, so others could not repeat the test offline |
 | Payday and settlement effects | Interesting, but they need share prices we cannot publish |
 
 ## Known weak points
 
 - The final period is unseen by our code. It is not unseen by the world: papers, and the AI tools we used, already know how these years went.
-- **One earlier experiment overlaps the final period.** `PREREGISTRATION.md` says it was written before any result was computed. That is true for this system. Before the rules were written, a research agent tested another idea, dollar-yen inside the Tokyo day, on 2008 to 2017, and it lost 1.4% ([its report](research/market-choice.md)). We dropped it. It read only yen prices for 2017, and no setting came from it. Still, one year of the final period had been used in an experiment.
+- **One earlier experiment overlaps the final period.** `PREREGISTRATION.md` says it was written before any result was computed. That is true for this system. An earlier [Tokyo dollar-yen experiment](research/market-choice.md) lost 1.4% over 2008–2017. We dropped that design before writing the rules and carried over none of its settings. The experiment had already used 2017, the first year of the final test.
 - The stress jump for the Swiss franc was set knowing what happened in January 2015.
 - Trading costs are judgement calls anchored on published spreads. The report repeats the test at 0, 2 and 3 times cost.
 - Moving a factor in time breaks its link with the other factors as well as with prices. The fake rank is strong evidence, not proof.

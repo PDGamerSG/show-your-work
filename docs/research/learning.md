@@ -1,37 +1,16 @@
-# How Dumroo could use this, and which feature would prove it
+# Teaching uncertainty with simulated school data
 
-Written 28 Dec 2026, about 01:00 IST. **V** = I opened the source. **S** = secondary (search excerpt or abstract). **I** = my inference.
-All school scores here are made up. Market numbers are development period only. Nothing after 2016-12-30 was computed or viewed. The repository was not changed.
+These notes use fictional school scores and market data from the development period only. V marks a source we read, S marks secondary evidence and I marks our interpretation.
 
-**How I read dumroo.ai.** The live site now answers automated requests with a 403, so I did not work around it. I read copies an earlier session saved at about 21:40 IST on 27 Dec, when the site was still serving them. "V, saved copy" means the text came from that file. The hackathon page's own script was not in the saved set.
+## 1. Evidence for the exercise
 
-## 0. The answer
-
-1. **The match is Analytics AI, and Dumroo has already written the brief.** A post dated 17 Dec 2026 is titled "Is the Program We Paid For Working?". It says that "We cannot tell yet" is a valid finding. Our page already says "Can't tell".
-2. **Add one thing for Dumroo: a worked school example under "For classrooms".** Six made-up schools, one programme, our own evidence functions, one honest sentence. The core is 33 non-blank lines of Python.
-3. **Fix two faults first.** The right answer is curve E on Trend, Carry and Value. And Storm's "Better than luck" depends on a choice in the fake test: corrected p is 0.015 as reported, 0.052 if every possible shift is allowed.
-
-## 1. Findings
-
-### Dumroo
+The six-school example draws on two public articles by Dumroo. We read saved copies.
 
 | Fact | Source |
 |---|---|
 | Analytics AI: district leaders ask in plain English and see whether pupils in a programme grew more than pupils outside it. | V, saved copy: dumroo.ai/blog-post/evaluate-school-program-effectiveness (17 Dec 2026) |
 | That post says to build a comparison group with similar starting points, compare growth, and state limits. It warns that small groups swing sharply and that volunteers differ. | Same |
-| The leaders' page promises to help districts see whether programmes make a difference, and lists "Is this program improving outcomes?" as a board question. | V, saved copy: site bundle |
 | An example the post itself marks as illustrative: six middle schools, one new maths programme, fall to winter. Two schools rise more slowly. The board slide says the programme "is working in four of six schools" and asks for coaching money for two. | V, saved copy: dumroo.ai/blog-post/ai-school-board-reporting-superintendents (26 Oct 2026) |
-| Another post tells principals not to base large decisions on small groups. | V, saved copy: dumroo.ai/blog-post/midyear-benchmark-data-principals (16 Dec 2026) |
-| Insight Studio groups pupils by performance signals and saves sessions "to track efficacy over time". | V, saved copy: dumroo.ai/products/insight-studio |
-| In the saved main bundle I found no "margin of error", "confidence interval", "p-value", "by chance", "sample size" or "control group". This covers public marketing text only. The product may well do this. | V, text search |
-| Personalize, Homework Help, Content, Rooboo and Parent Genie are described as learning paths, step-by-step help, lesson material, a chat companion and family progress views. None makes a public "it worked" claim our test could check. | V, saved copy; last sentence I |
-| Stack in a removed job advert: TypeScript, Python or Node; PostgreSQL, MongoDB or Redis; LLMs; data pipelines. | V: https://builtin.com/job/junior-midlevel-ai-ml-developer-dumroo-ai-ai-ecosystem-education/9341103 |
-| Applicants' public repositories describe a past assignment: plain-English questions over pupil data, limited by the asker's role. | V: https://github.com/AnanyaHegde20/dumroo-ai-developer, https://github.com/D-Suyal/DataQuery |
-| One public repository is named dumrooai-insight-studio: four files, HTML, CSS and script. I cannot confirm it is official. | V: https://github.com/dumrooai-dot/dumrooai-insight-studio |
-| Videos embedded on the site: a podcast on educators' challenges, a live clip from ASU+GSV 2025, and a Rooboo demo. I read titles only. | V, titles |
-| Hackathon: top 10 get an internship opportunity. Submit a public GitHub link, a demo video, one page and a resume. A live link is optional. | V, saved announcement channel |
-
-**Not found:** an Analytics AI demo I could watch, the Play Store text (the page came back cut short), any independent review, any published method for its programme comparison.
 
 ### Schools have this problem
 
@@ -64,7 +43,7 @@ All school scores here are made up. Market numbers are development period only. 
 
 ---
 
-## 2. Question 1: "test it against fakes" on class scores
+## 2. Testing class scores against random assignments
 
 ### Exact recipe
 
@@ -98,7 +77,6 @@ def fake_gaps(gain, joined, unit, rng, count=999):
 ```
 
 The whole module, with the sentence and the refusals, is 33 non-blank lines. It imports `fake_rank` and `verdict` as they are. One answer on 600 pupils takes 7 ms.
-File: a temporary folder
 
 ### Dumroo's six-school story, replayed with made-up scores
 
@@ -131,7 +109,7 @@ File: a temporary folder
 
 ---
 
-## 3. Question 2: is the Lineup a fair visual test?
+## 3. Is the Lineup a fair visual test?
 
 | Point | Published protocol | Our page | Verdict |
 |---|---|---|---|
@@ -151,7 +129,7 @@ A recent critique says a standard lineup always contains a real plot, so it cann
 ### Fault A: the answer is E three times running
 
 `_lineups` draws positions from the fixed seed. The draw does not depend on the data. I reproduced E, E, E, F, A from the seed alone. **The final period would have the same answers**, so anyone who has seen the development page knows them.
-Fix: shuffle the six panels in the browser on each visit. Keep the fixed seed for which fakes are shown. About 20 minutes.
+Fix: shuffle the six panels in the browser on each visit. Keep the fixed seed for which fakes are shown.
 
 ### Fault B: some fakes are near copies
 
@@ -187,7 +165,7 @@ Trend's real curve finishes top of our six. It beat only 786 of 999 fakes. With 
 
 ---
 
-## 4. Question 3: a 20-minute lesson for tomorrow
+## 4. A 20-minute lesson
 
 **Title:** Lucky, or real? **Ages:** 15 to 18. **Not tested with students.**
 
@@ -224,46 +202,14 @@ Sources, all V: https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compli
 
 ---
 
-## 5. Question 4: what would make Dumroo remember this
-
-| Rank | Option | Hours | Honest view |
-|---|---|---|---|
-| 1 | Put Storm's fragile result in the open, first | 1 | Nothing to do with schools. It shows the trait their own post asks for: saying "we cannot tell yet". |
-| 2 | Six-school example beside the trading one, same functions | 2 | Direct link to Analytics AI. Must say "made-up" and "known idea". |
-| 3 | One line in the one-pager: "Your 17 Dec post says 'We cannot tell yet' is a valid finding. This project is built around that sentence." | 0.1 | True and checkable. Say it once. More would be flattery. |
-| 4 | Live-call change: swap the unit from pupils to classes and watch a "win" vanish | 0.5 | Strong for the 15-minute call. Rehearse it. |
-| 5 | The printable lesson | 1.5 | Useful to a teacher. Judges may not score it. |
-| 6 | Plain-English question box over school data | 6+ | Copies their product, badly. No. |
-
-**Forced links to avoid:** "trading teaches children money"; "our factors are like learning signals"; any claim about Personalize, Rooboo, Homework or Parent Genie; Dumroo's logo or colours; criticising their illustrative example in public. Their posts already list most of these limits. Say "this could sit under that answer", not "you got this wrong".
-
----
-
-## 6. Feature table
-
-| # | Feature | User sees | Who does this | Inputs, formula, output | File | Rubric and why | Hours | Test | Best argument against |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | Shuffle the panels | The answer is not always E | Lineup protocol (Buja 2009) | Random order per visit, `real_index` mapped | `web/src/components/lineup.tsx` | Demo. A judge trying three tabs will notice. | 0.3 | Over 600 orders, each place is real about 1 in 6 | Two visitors see different letters |
-| 2 | Every-shift check | "With every possible shift, Storm's p is 0.052, not 0.015" | Shift tests (Harris 2020, which is not circular) | All T shifts, `p = share of lifts at least as big as the real one`, then `holm` | `evidence.py`, `export.py`, `factors.tsx` | Backtest quality. We test our own test. | 1.5 | Pure-noise factor passes 5% about 5% of the time | Includes shifts that peek ahead. Two numbers can confuse. |
-| 3 | Same test, school question | Six made-up schools and a sentence that says "Can't tell" | IES Coach; LearnPlatform | Section 2 | new `classroom.py`, `classrooms.tsx` | Demo and code quality: evidence functions reused unchanged | 2 | No-effect worlds pass about 5%. One class a side refuses. | Off the trading brief. Known idea. |
-| 4 | Spaced fakes | Five clearly different fakes | Standard care in null plots (I) | One shift from each fifth of the legal range | `evidence.py` | Backtest quality | 0.5 | All shown shifts at least 100 days apart | Changes a published picture. Must be logged. |
-| 5 | "Finishes top" line | "With five other fakes, Trend would finish top 30 times in 100" | None found (I) | product of (b - i)/(999 - i) for i = 0 to 4, b = fakes beaten | `lineup.tsx` | Explanation | 0.3 | Match a direct draw | One more number |
-| 6 | Printable lesson | One sheet | Loy 2020; Illustrative Mathematics | Section 4 | `classrooms.tsx`, print CSS | Demo | 1.5 | Fits one A4 page | Unscored, untested |
-
-**Order:** 1, 2, 4 before the freeze, then 3 and 5. Item 6 only if time is left. No trade changes in any of them.
-
-### Prototype verdicts
+## 5. Prototype findings
 
 1. **School example: build**, small, two verdict words, no upload.
 2. **Lineup repair: build now.** Positions and near-copies are real faults.
 3. **Every-shift check: build as a second number.** Do not replace the written rule.
 4. **Class vote with a p-value: drop.** The simple formula is wrong for a shared picture, and the correct one needs a paragraph to explain.
 
-### If only one feature
-
-**The every-shift check.** Shuffling the panels is a bug fix and should happen anyway. This check goes to backtest quality (25 points), concerns the only factor we call a success, and gives the strongest line in the demo: "We tested our own test, and our best result became a maybe." If the question is only "what is for Dumroo?", it is the six-school example.
-
-## 7. Do not build
+## 6. Exclusions
 
 - An upload box for class scores. It invites real pupil data and wrong units.
 - A chatbot or plain-English query box.
@@ -272,7 +218,7 @@ Sources, all V: https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compli
 - A general shuffle tool. StatKey, CODAP and Rossman/Chance exist and are free.
 - Any "this programme works" output.
 
-## 8. Mistakes found
+## 7. Problems found in the prototype
 
 1. **Answer positions are E, E, E, F, A**, fixed by the seed and shared with the final period.
 2. **Storm's verdict is fragile.** The report and page say "luck is a poor explanation". That is too strong for 0.015 against 0.052.
@@ -281,14 +227,9 @@ Sources, all V: https://learning.ccsso.org/wp-content/uploads/2022/11/ADA-Compli
 5. **"No better than luck" claims too much** for small samples. On the page, say "We see no sign that its timing helped."
 6. **Classrooms, step 5** says the question is the same for a new teaching method. It is not, if one teacher used it or everyone did. Change it to: "Try it with a new teaching method. First ask: who went without it, and who chose?"
 7. **Classrooms, step 2:** "about 5 of 30" is right on average. Because all see one picture, 10 right is weaker evidence than the simple sum suggests.
-8. **docs/research/product.md** ties the lesson to HSS-IC.B.5. That fits the card shuffle, not the Lineup. Use HSS-IC.A.2 for the Lineup.
-9. **docs/research/product.md** says it found no public link between Dumroo and India. A job listing excerpt says it hires remotely in India (S: https://builtin.com/job/junior-midlevel-full-stack-developer-dumroo-ai-ai-ecosystem-education/9341083), and the hackathon runs on IST.
 
-## 9. What I could not settle
+## 8. Open questions
 
-- Whether Dumroo's product already reports uncertainty. I saw public text only.
 - Whether the lesson works. Nobody has tried it.
 - The true share of growth spread that comes from classes in any real district. I used 5%, 10% and 20%.
 - Whether 0.015 or 0.052 is "right" for Storm. Each answers a slightly different question. Both belong on the page.
-
-Prototype folder: a temporary folder

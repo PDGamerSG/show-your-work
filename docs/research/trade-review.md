@@ -2,7 +2,6 @@
 
 All dollar figures are from the development period, 2005-01-03 to 2016-12-30. Nothing after 2016-12-30 was computed or viewed.
 Labels: VERIFIED = I opened the source. SECONDARY = seen only through a search result or a summary. INFERENCE = my reasoning. COMPUTED = I ran it.
-Scripts: a temporary folder (base.py, p1.py to p8.py, ticket.py). They only read the repository.
 
 **Read this first.** Every comparison in this file was made after seeing the development result. None was in the preregistration. On the page they must be labelled "looked at afterwards". They explain the loss. They do not justify a rule change.
 
@@ -168,19 +167,17 @@ Add one good trade beside it: sold yen, 11 October 2012 to 3 January 2013, +$23,
 
 **Missing by professional standards:** profit before charges; value traded per year (11.3 times the balance); average exposure (0.29); time at half size (41% of fixings); time below the peak (11.1 years); profit factor (0.85); break-even win rate for this win/loss size (42.7%, against 38.8%); median holding time (4 fixings); break-even cost ("none").
 
-## 7. Features, best first
+## 7. Proposed checks
 
-| # | Name | User sees | Who does it | Inputs, formula, output | File | Rubric | Hours (one person) | Proof | Best argument against |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | Where the money went | A five-step bridge from $0 to -$73,683, then the factor-by-source table | Profit explain at banks (section 4) | Ledger arrays; fair share applied to price, interest, markup and costs. `money.json` | new `review.py`; `export.py`, `report.py`, `results.tsx` | Backtest 25, explanation 15. Turns a fail into a lesson | 2 | Columns sum to the ledger to one cent; factors sum to the no-limits replay | Fair share is a convention. Interactions are split evenly, not caused |
-| 2 | The whole system against its fakes | "With votes on the wrong dates, 477 of 999 fakes did as well or better" | Our own Lineup, extended. I found no vendor page that shows this | Shift all five votes together, 999 times; rank net profit | `evidence.py`, `results.tsx` | Backtest 25 | 1.5 | A planted perfect signal must rank first; a zero shift must equal the real run | Not preregistered. Shifting breaks the link to interest rates |
-| 3 | One trade, start to finish | The Brexit story above | TraderSync, Tradervue, Abel Noser drill-down | `Trade` plus daily prices; plan, path, bill, loss divided by plan | `export.py` (`trades.json`), `day.tsx` | Decision 25, risk 15, demo 15 | 2.5 | Bill sums to `net_pnl`; daily path ends at `price_pnl` | A chosen story can mislead. Show one loss and one win |
-| 4 | Fix the wrong labels | Correct 2.7 times, honest names, risk-matched comparison | Standard practice | Section 6 | `results.ts`, `metrics.py`, `report.py` | Code 20, backtest 25 | 1 | Brexit trade gives 2.68; year table starts from the prior close | None |
-| 5 | Did the safety rules help? | Four rules, each off once: helped, hurt, can't tell, never used | Kaminski and Lo's stop test | Replays with one rule off, plus range | `review.py`, `report.py` | Risk 15 | 1.5 | Rule off equals a hand-built replay; fair shares add up | Looks like tuning. State that no rule changes |
-| 6 | Storm's 21 storms | Bars per episode, one towering over the rest | Attribution drill-down | Daily gain from Storm, grouped by episode | `evidence.py`, `factors.tsx` | Backtest 25 | 1 | Episode and calm-day gains sum to $106,103 | Dropping the best event weakens any result |
-| 7 | Exception list | Trades that lost more than planned | BTCA outlier flags | `-net_pnl > planned_loss` | `report.py` | Risk 15 | 0.5 | 20 stopped trades flagged | A long table few will read |
-
-Rows 1 to 4 take about 7 hours. If time is short, do 4, 1, then 3.
+| # | Name | User sees | Who does it | Inputs, formula, output | File | Proof | Best argument against |
+|---|---|---|---|---|---|---|---|
+| 1 | Where the money went | A five-step bridge from $0 to -$73,683, then the factor-by-source table | Profit explain at banks (section 4) | Ledger arrays; fair share applied to price, interest, markup and costs. `money.json` | new `review.py`; `export.py`, `report.py`, `results.tsx` | Columns sum to the ledger to one cent; factors sum to the no-limits replay | Fair share is a convention. Interactions are split evenly, not caused |
+| 2 | The whole system against its fakes | "With votes on the wrong dates, 477 of 999 fakes did as well or better" | Our own Lineup, extended. I found no vendor page that shows this | Shift all five votes together, 999 times; rank net profit | `evidence.py`, `results.tsx` | A planted perfect signal must rank first; a zero shift must equal the real run | Not preregistered. Shifting breaks the link to interest rates |
+| 3 | One trade, start to finish | The Brexit story above | TraderSync, Tradervue, Abel Noser drill-down | `Trade` plus daily prices; plan, path, bill, loss divided by plan | `export.py` (`trades.json`), `day.tsx` | Bill sums to `net_pnl`; daily path ends at `price_pnl` | A chosen story can mislead. Show one loss and one win |
+| 4 | Fix the wrong labels | Correct 2.7 times, honest names, risk-matched comparison | Standard practice | Section 6 | `results.ts`, `metrics.py`, `report.py` | Brexit trade gives 2.68; year table starts from the prior close | None |
+| 5 | Did the safety rules help? | Four rules, each off once: helped, hurt, can't tell, never used | Kaminski and Lo's stop test | Replays with one rule off, plus range | `review.py`, `report.py` | Rule off equals a hand-built replay; fair shares add up | Looks like tuning. State that no rule changes |
+| 6 | Storm's 21 storms | Bars per episode, one towering over the rest | Attribution drill-down | Daily gain from Storm, grouped by episode | `evidence.py`, `factors.tsx` | Episode and calm-day gains sum to $106,103 | Dropping the best event weakens any result |
+| 7 | Exception list | Trades that lost more than planned | BTCA outlier flags | `-net_pnl > planned_loss` | `report.py` | 20 stopped trades flagged | A long table few will read |
 
 **Timing:** the freeze file fingerprints the code. Add any of this before `showwork freeze`. New exhibits must be listed in the preregistration as added after seeing development results.
 
@@ -189,8 +186,6 @@ Rows 1 to 4 take about 7 hours. If time is short, do 4, 1, then 3.
 1. **Where the money went: build.** It ran on the first try and the columns reconcile. The factor table says something new in every row.
 2. **Whole-system fakes: build, with the label "looked at afterwards".** 522 of 999 beaten. 300 shifts, run with and without limits plus a Storm shift, took 18 seconds. With limits on, the real system beat 39% of 300.
 3. **One trade: build, but change it.** Drop R, best exit and excursions from the main view. The planned loss, real loss and waiting day carry the story.
-
-**If only one:** Where the money went. It answers the first question every judge will ask.
 
 ## 9. Do not build
 

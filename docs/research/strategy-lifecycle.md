@@ -2,7 +2,7 @@
 
 Research for the second round, 28 Dec 2026. Development data only (2005-01-03 to 2016-12-30). Nothing after 2016 was loaded or computed.
 
-**Labels.** VERIFIED: I opened the source. Web pages were mostly read through an extraction tool, so I paraphrase; code and PDFs marked "text" were read directly. SECONDARY: search snippet or someone else's summary. INFERENCE: my reasoning. MEASURED: my own run on our development data. Prototype scripts are in a temporary folder.
+**Labels.** VERIFIED: I opened the source. Web pages were mostly read through an extraction tool, so I paraphrase; code and PDFs marked "text" were read directly. SECONDARY: search snippet or someone else's summary. INFERENCE: my reasoning. MEASURED: my own run on our development data.
 
 ## Answers first
 
@@ -35,7 +35,7 @@ US bank rules use the same life cycle. SR 26-2 replaced SR 11-7 on 17 April 2026
 
 MLflow stores a version number, alias such as `champion`, tags such as `validation_status:approved`, a link to the run that made it, and notes. VERIFIED [6]. Its old Staging and Production stages are deprecated in favour of aliases and tags (SECONDARY, MLflow issue 10336).
 
-**What I could not find.** No public approval form from Man AHL, AQR, CFM, Millennium or Citadel. No public description of their retirement rule. Citadel's research page and four job boards refused access, so I have no verified job description that names decay monitoring. Recruiter listings for unnamed funds do list monitoring live signals and attribution (SECONDARY). I found nothing on a product called "Deflow".
+**What I could not find.** No public approval form from Man AHL, AQR, CFM, Millennium or Citadel. No public description of their retirement rule. Citadel's research page and four job boards refused access, so I have no verified job description that names decay monitoring. Recruiter listings for unnamed funds do list monitoring live signals and attribution (SECONDARY).
 
 ### 1b. What a real tear sheet or gate contains (question 1)
 
@@ -122,18 +122,16 @@ Our rule should use only tests that already exist. It should have two gates, bec
 
 ---
 
-## 2. Feature table, best first
+## 2. Proposed checks
 
-Build hours are rough guesses for one developer who knows the code.
-
-| # | Name | What the user sees | Who does this | Inputs, formula, output | File | Rubric line and why | Hours | Test that proves it | Best argument against |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | **Sealed envelope** | A table, published before the final test, saying what each result will mean and how often that reading is wrong. | CFM's preset 5% bounds [13]; equivalence bounds set in advance [19] | Existing 95% interval of yearly return. Compare with 0 and with 3.96%. Output: one of three sentences, plus one on the target. | New `src/showwork/envelope.py`; text in `docs/PREREGISTRATION.md` | Backtest quality: shows what the test can and cannot settle | 1.5 | Fixed intervals give the right sentence at each boundary; no-skill simulation says "makes money" about 2.5% of the time | The likely answer is "can't tell", which can sound weak |
-| 2 | **Two fans** | A shaded fan for "no skill" and one for "on target", with an empty space where the final line will go. | pyfolio cone [10] | Development swings, bootstrap paths, 2.5% and 97.5% at each week, for drift 0 and 3.96% a year | `envelope.py`, `export.py`, `results.tsx` | Demo: the final line is drawn into a picture fixed earlier | 1.5 | Same seed gives same fan; the file hash is in the freeze | People will read the line crossing the edge mid-way as a signal |
-| 3 | **Factor decision card** | Advance, Watch or Retire for each factor, with the reason and what would change it. | Two Sigma gate; BRAIN value-against-limit layout [7] | `verdict`, `fair_share`, yearly gains. Output: label, flag, sentence | `evidence.py`, `report.py`, `factors.tsx` | Factors with reasons: turns five p-values into five decisions | 1.5 | Table test over all verdict and sign combinations | Rule written after seeing development results |
-| 4 | **Best-year check** | "75% of Storm's gain came in 2008. Without it, it beats 886 of 999 fakes." | Year-stability audit [7]; Quantopian and pyfolio yearly panels | Yearly sums of the daily gain, for the real factor and each fake | `evidence.py` | Backtest quality: we challenge our only winner | 1 | A made-up factor that earns in one year is flagged | Punishes a factor built for rare events |
-| 5 | **Loss post-mortem** | One page on why 2005 to 2016 lost money, with actions. | Google's template [20][21] | Ledger totals, trades by exit reason, fair shares | `report.py` writes the numbers; prose in `docs/POSTMORTEM.md` | Explanation and risk: shows learning from failure | 1 | Parts add up to the loss to the cent | Can turn into excuses or into reasons to retune |
-| 6 | **Factor register** | Each factor's owner, data, version, status and history in one file. | MLflow tags and aliases [6]; bank inventories [5] | Static text plus hashes | `docs/FACTORS.md` | Code quality | 0.5 | Every factor in `FACTORS` has an entry | Paperwork for five factors |
+| # | Name | What the user sees | Who does this | Inputs, formula, output | File | Test that proves it | Best argument against |
+|---|---|---|---|---|---|---|---|
+| 1 | **Sealed envelope** | A table, published before the final test, saying what each result will mean and how often that reading is wrong. | CFM's preset 5% bounds [13]; equivalence bounds set in advance [19] | Existing 95% interval of yearly return. Compare with 0 and with 3.96%. Output: one of three sentences, plus one on the target. | New `src/showwork/envelope.py`; text in `docs/PREREGISTRATION.md` | Fixed intervals give the right sentence at each boundary; no-skill simulation says "makes money" about 2.5% of the time | The likely answer is "can't tell", which can sound weak |
+| 2 | **Two fans** | A shaded fan for "no skill" and one for "on target", with an empty space where the final line will go. | pyfolio cone [10] | Development swings, bootstrap paths, 2.5% and 97.5% at each week, for drift 0 and 3.96% a year | `envelope.py`, `export.py`, `results.tsx` | Same seed gives same fan; the file hash is in the freeze | People will read the line crossing the edge mid-way as a signal |
+| 3 | **Factor decision card** | Advance, Watch or Retire for each factor, with the reason and what would change it. | Two Sigma gate; BRAIN value-against-limit layout [7] | `verdict`, `fair_share`, yearly gains. Output: label, flag, sentence | `evidence.py`, `report.py`, `factors.tsx` | Table test over all verdict and sign combinations | Rule written after seeing development results |
+| 4 | **Best-year check** | "75% of Storm's gain came in 2008. Without it, it beats 886 of 999 fakes." | Year-stability audit [7]; Quantopian and pyfolio yearly panels | Yearly sums of the daily gain, for the real factor and each fake | `evidence.py` | A made-up factor that earns in one year is flagged | Punishes a factor built for rare events |
+| 5 | **Loss post-mortem** | One page on why 2005 to 2016 lost money, with actions. | Google's template [20][21] | Ledger totals, trades by exit reason, fair shares | `report.py` writes the numbers; prose in `docs/POSTMORTEM.md` | Parts add up to the loss to the cent | Can turn into excuses or into reasons to retune |
+| 6 | **Factor register** | Each factor's owner, data, version, status and history in one file. | MLflow tags and aliases [6]; bank inventories [5] | Static text plus hashes | `docs/FACTORS.md` | Every factor in `FACTORS` has an entry | Paperwork for five factors |
 
 ---
 
@@ -291,7 +289,7 @@ A firm would add an owner and a due date to each action.
 
 ## 6. The one feature
 
-**The sealed envelope.** It costs little because `block_bootstrap` already gives the interval. It makes the final test more honest at the only moment that matters, which is before the lock opens. It also gives the demo its strongest line: "We wrote this sentence before we looked."
+**The sealed envelope.** It costs little because `block_bootstrap` already gives the interval. It makes the final test more honest at the only moment that matters, which is before the lock opens.
 
 It must be finished before `showwork freeze`. The freeze hashes every file in `src/showwork`, so adding code later would break the lock.
 

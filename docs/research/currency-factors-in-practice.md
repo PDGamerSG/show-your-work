@@ -1,6 +1,6 @@
 # Currency factors in practice: what firms do, and what ours are really doing
 
-Written 28 December 2026. Labels: **VERIFIED** = I opened the page or file. **SECONDARY** = search extract or abstract only. **INFERENCE** = my reasoning. **MEASURED** = run on our development data (3 January 2005 to 30 December 2016, 3,073 fixings). No result after 2016-12-30 was computed or opened. The repository was not edited.
+Written 28 December 2026. Labels: **VERIFIED** = I opened the page or file. **SECONDARY** = search extract or abstract only. **INFERENCE** = my reasoning. **MEASURED** = run on our development data (3 January 2005 to 30 December 2016, 3,073 fixings). No result after 2016-12-30 was computed or opened.
 
 A basis point (bp) is one hundredth of a percent. "Lift" is the yearly return of the full system minus the return without that factor, without account pauses, as in our report.
 
@@ -96,25 +96,25 @@ The last row cuts against us. Managers report to that index voluntarily, so fail
 
 ---
 
-## 2. Feature table, best first
+## 2. Proposed checks
 
-Hours are rough estimates for one programmer, tests included. None of these changes a trade.
+These checks leave the trades unchanged.
 
-| # | Feature and what the user sees | Who does it | Inputs, formula, output | File | Rubric line and why a judge notices | Hours | Test | Best argument against |
-|---|---|---|---|---|---|---|---|---|
-| 1 | **Factor record card.** A 48-quarter strip: when the factor spoke and what each quarter earned. A button removes its best quarter | Episode tables in Melvin and Shand [19]; concentration statistics [21] | Daily lift = returns with minus without. Sum by quarter. Remove the best quarter from the real factor **and from each fake**, then rank again | `evidence.py`, `export.py`, `factors.tsx` | Factors, backtest quality. "One quarter made 60 of 99 bp" is seen in seconds | 2.5 | Quarters sum to the published lift; removing a best quarter never raises lift | Removing best periods is a known trick [31]. Doing the same to every fake answers part of it |
-| 2 | **Storm's harder exam.** A second line: "Fakes that follow Storm's own rule: 988 of 999" | Our own check. The clustering problem is known [22] | Fake Storm = minus today's Carry x shifted storm flag | `evidence.py`, `report.py` | Backtest quality. We attack our only good result | 1 | Every fake vote is 0 or minus Carry | Chosen after seeing results. Label it "added later"; keep the declared verdict |
-| 3 | **Honest wording for Storm.** "Storm silences Carry", and no impossible "what if" sentences | UBS and Campbell describe the same link [1][2] | When changing Carry, recompute Storm as 0 or minus Carry | `explain.py` | Decision reasons, code quality. Fixes a real error | 1 | Every suggested change, replayed, gives the stated call | Couples two factors in the explainer |
-| 4 | **Weather table.** Each factor's result in calm, busy and storm days | Rosenberg on volatility regimes [17] | Sum of vote x next return, by volatility ratio: up to 1, 1 to 1.5, above 1.5 | `evidence.py`, `factors.tsx` | Factors. Shows why Carry is dangerous | 1 | Three columns sum to the total | Storm days are one crisis. Print the day counts |
-| 5 | **Check against a real fund.** Our Carry beside DBV, year by year | Funds report against an index [7] | Ten published returns and our yearly returns | `report.py`, small cited CSV | Backtest quality. Outside check on data and engine | 1 | CSV matches cited filings; row count is 10 | Different design, fees and leverage. Compare direction, not size |
-| 6 | **Who agreed?** Which factors backed each trade, and the result | Two Sigma tests overlap between models (first-round notes) | Votes on the decision day x trade side; group trades | `evidence.py`, `report.py` | Decision system with reasons | 1 | Groups sum to all 577 trades and total profit | Small groups tempt people to pick winners |
-| 7 | **After the vote.** Average move 1 to 60 days after a vote, over a band of fakes | alphalens event-study sheet [32] | Mean of vote x forward return; band = 5th to 95th percentile of shifted votes | `evidence.py`, new chart | Factors | 2 | Zero votes give no result; no window crosses the period end | Windows overlap, so counts look larger than they are |
+| # | Feature and what the user sees | Who does it | Inputs, formula, output | File | Test | Best argument against |
+|---|---|---|---|---|---|---|
+| 1 | **Factor record card.** A 48-quarter strip: when the factor spoke and what each quarter earned. A button removes its best quarter | Episode tables in Melvin and Shand [19]; concentration statistics [21] | Daily lift = returns with minus without. Sum by quarter. Remove the best quarter from the real factor **and from each fake**, then rank again | `evidence.py`, `export.py`, `factors.tsx` | Quarters sum to the published lift; removing a best quarter never raises lift | Removing best periods is a known trick [31]. Doing the same to every fake answers part of it |
+| 2 | **Storm's harder exam.** A second line: "Fakes that follow Storm's own rule: 988 of 999" | Our own check. The clustering problem is known [22] | Fake Storm = minus today's Carry x shifted storm flag | `evidence.py`, `report.py` | Every fake vote is 0 or minus Carry | Chosen after seeing results. Label it "added later"; keep the declared verdict |
+| 3 | **Honest wording for Storm.** "Storm silences Carry", and no impossible "what if" sentences | UBS and Campbell describe the same link [1][2] | When changing Carry, recompute Storm as 0 or minus Carry | `explain.py` | Every suggested change, replayed, gives the stated call | Couples two factors in the explainer |
+| 4 | **Weather table.** Each factor's result in calm, busy and storm days | Rosenberg on volatility regimes [17] | Sum of vote x next return, by volatility ratio: up to 1, 1 to 1.5, above 1.5 | `evidence.py`, `factors.tsx` | Three columns sum to the total | Storm days are one crisis. Print the day counts |
+| 5 | **Check against a real fund.** Our Carry beside DBV, year by year | Funds report against an index [7] | Ten published returns and our yearly returns | `report.py`, small cited CSV | CSV matches cited filings; row count is 10 | Different design, fees and leverage. Compare direction, not size |
+| 6 | **Who agreed?** Which factors backed each trade, and the result | Two Sigma tests overlap between models (first-round notes) | Votes on the decision day x trade side; group trades | `evidence.py`, `report.py` | Groups sum to all 577 trades and total profit | Small groups tempt people to pick winners |
+| 7 | **After the vote.** Average move 1 to 60 days after a vote, over a band of fakes | alphalens event-study sheet [32] | Mean of vote x forward return; band = 5th to 95th percentile of shifted votes | `evidence.py`, new chart | Zero votes give no result; no window crosses the period end | Windows overlap, so counts look larger than they are |
 
 ---
 
 ## 3. Prototype results (MEASURED)
 
-Scripts are in a temporary folder. They reproduce the report: -7.37% in total, Sharpe -0.21, and fake counts 786, 266, 345, 997 and 659.
+The development checks reproduced the report’s figures of -7.37% in total, Sharpe -0.21, and fake counts 786, 266, 345, 997 and 659.
 
 ### 3.1 Record card: BUILD
 
@@ -199,11 +199,9 @@ Three factors agreeing did no better than two. Trend and Value agree only 27% of
 
 **The factor record card, with the quarter strip.**
 
-It answers the question judges will ask about our only winning factor: "Is this just 2008?" It works for all five factors, and it uses numbers we already compute. A person with no finance background can read it: 37 empty boxes, one tall one. It also fits the page's theme, because the button applies the same penalty to the real factor and to its fakes.
+The quarter strip shows whether one period accounts for most of a factor’s result. For Storm, the key period was autumn 2008.
 
 Suggested words for Storm: *"Storm spoke on 182 of 3,073 days. One run in autumn 2008 made 73 of its 99 points. Outside 2008 and 2009 we cannot tell it from luck."*
-
-Fix the explanation bug (feature 3) first. It is small, and it is an error.
 
 ---
 

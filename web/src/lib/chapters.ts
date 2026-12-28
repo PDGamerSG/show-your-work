@@ -117,8 +117,8 @@ function stayAt(id: string, section: string): () => void {
     const target =
       document.getElementById(id) ?? document.getElementById(section)
     target?.scrollIntoView({ behavior: "instant" })
-    // On a short screen, make room for the control above the tour bar.
-    if (id !== section) {
+    // On a short screen, make room for the control above the tour bar. Not for a stop at the top.
+    if (id !== section && chapterOf(section)?.id !== id) {
       document
         .getElementById(section)
         ?.querySelector("[data-tour-control]")
@@ -138,10 +138,15 @@ function stayAt(id: string, section: string): () => void {
   return stop
 }
 
+/** Where a stop of the tour opens: at the top of its part, or at the place to read. */
+function stopAt(step: number) {
+  const { id, target, top } = STOPS[step]
+  return { place: id, target: top ? chapterOf(id)!.id : target, step }
+}
+
 function address() {
   const place = placeIn(window.location.hash)
-  if (place === TOUR)
-    return { place: STOPS[0].id, target: STOPS[0].target, step: 0 }
+  if (place === TOUR) return stopAt(0)
   return { place, target: place, step: -1 }
 }
 
@@ -155,10 +160,11 @@ export function useChapter() {
   }, [])
 
   function visit(step: number) {
-    const { id, target } = STOPS[step]
+    const next = stopAt(step)
     // Push the section address without starting the browser's own scroll.
-    if (location.hash !== "#" + id) history.pushState(null, "", "#" + id)
-    setPage({ place: id, target, step })
+    if (location.hash !== "#" + next.place)
+      history.pushState(null, "", "#" + next.place)
+    setPage(next)
   }
 
   function closeTour() {

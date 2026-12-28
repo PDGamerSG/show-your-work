@@ -173,19 +173,19 @@ it("keeps the settings of a tool when the years change, but not its day", async 
 it("walks through seven section addresses by keyboard, then leaves focus in the section", async () => {
   const user = userEvent.setup()
   await open("#tour")
-  await section("day")
+  await section("factors")
   const tour = screen.getByRole("navigation", { name: "One-minute tour" })
   const button = (name: string) => within(tour).getByRole("button", { name })
   expect(document.activeElement).toBe(button("Next"))
   expect(button("Back").hasAttribute("disabled")).toBe(true)
   const stops = [
-    "day",
     "factors",
     "lineup",
+    "day",
     "results",
     "tuning",
-    "peek",
     "risk",
+    "peek",
   ]
   for (const [i, id] of stops.entries()) {
     if (i) {
@@ -200,11 +200,11 @@ it("walks through seven section addresses by keyboard, then leaves focus in the 
   expect(within(tour).queryByRole("button", { name: "Next" })).toBeNull()
   expect(document.activeElement).toBe(button("Finish"))
   await user.click(button("Back"))
-  expect(location.hash).toBe("#peek")
+  expect(location.hash).toBe("#risk")
   await user.keyboard("{Escape}")
   expect(tour.isConnected).toBe(false)
-  expect(document.activeElement?.id).toBe("peek-title")
-  expect(location.hash).toBe("#peek")
+  expect(document.activeElement?.id).toBe("risk-title")
+  expect(location.hash).toBe("#risk")
 })
 
 it("lets a reader leave the tour with Close or a normal section link", async () => {
@@ -214,7 +214,7 @@ it("lets a reader leave the tour with Close or a normal section link", async () 
     screen.queryByRole("navigation", { name: "One-minute tour" })
   await user.click(within(bar()!).getByRole("button", { name: "Close" }))
   expect(bar()).toBeNull()
-  expect(location.hash).toBe("#day")
+  expect(location.hash).toBe("#factors")
   goTo("tour")
   expect(bar()).toBeTruthy()
   goTo("money")

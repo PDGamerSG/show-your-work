@@ -281,7 +281,17 @@ function SystemFakes({ system }: { system: MoneyData["system"] }) {
   const lost = fakes - beaten
   return (
     <Part title="Would the wrong dates have done as well?">
-      <p className="max-w-[42rem]">{system.answer}</p>
+      <p className="max-w-[42rem]">
+        {system.answer}
+        {beaten / fakes > 0.95 && (
+          <>
+            {" "}
+            That is about our timing. Whether the profit itself is more than
+            luck is another question, and{" "}
+            <a href="#results">there the answer is still open</a>.
+          </>
+        )}
+      </p>
       <div className="mt-4 max-w-4xl">
         <p>
           <span className="font-heading text-3xl leading-tight font-bold sm:text-4xl">
@@ -413,7 +423,9 @@ function RuleText({ rule }: { rule: SafetyRule }) {
       <strong className="block leading-snug">{rule.name}</strong>
       <span className="block leading-snug">{rule.what_it_does}</span>
       <span className="mt-1 block text-base leading-snug text-muted-foreground">
-        {rule.what_it_did}
+        {rule.rule === "daily_monthly" && rule.times_used === 0
+          ? "It never had to refuse a trade."
+          : rule.what_it_did}
       </span>
     </>
   )

@@ -23,6 +23,8 @@ const SPANS = [
   { value: "5", label: "5 years", years: 5 },
   { value: "all", label: "All", years: null },
 ] as const
+/** The day that One day opens on too: the yen fell, and the system had a view. */
+const OPENS_ON = "2020-02-19"
 type Span = (typeof SPANS)[number]["value"]
 
 /** Real prices that the test used. They can be looked at, not traded. */
@@ -75,9 +77,9 @@ export function PastScreen({ path }: { path: string }) {
 function Prices({ past, asked }: { past: PastPrices; asked?: string }) {
   const { dates } = past
   const currencies = Object.keys(past.prices)
-  const currency = asked && currencies.includes(asked) ? asked : currencies[0]
+  const currency = asked && currencies.includes(asked) ? asked : "JPY"
   const prices = past.prices[currency]
-  const [day, setDay] = useState(dates.at(-1)!)
+  const [day, setDay] = useState(OPENS_ON)
   const [span, setSpan] = useState<Span>("5")
   const row = rowOf(dates, day)
   const price = prices[row]

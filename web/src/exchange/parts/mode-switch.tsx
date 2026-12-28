@@ -8,7 +8,7 @@ const SECTIONS: { id: Section; name: string; about: string; href: string }[] = [
     about: "Trade here",
     href: pathTo(`/trade/${FIRST.dummy}`, "dummy"),
   },
-  { id: "past", name: "Historical", about: "2005 to 2026", href: "/past/EUR" },
+  { id: "past", name: "Historical", about: "2005 to 2026", href: "/past/JPY" },
   {
     id: "live",
     name: "Latest",

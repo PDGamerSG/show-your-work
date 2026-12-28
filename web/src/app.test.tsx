@@ -133,8 +133,8 @@ it("walks through seven section addresses by keyboard, then leaves focus in the 
       `${i + 1} of 7`
     )
   }
-  expect(button("Next").hasAttribute("disabled")).toBe(true)
-  expect(document.activeElement).toBe(button("Close"))
+  expect(within(tour).queryByRole("button", { name: "Next" })).toBeNull()
+  expect(document.activeElement).toBe(button("Finish"))
   await user.click(button("Back"))
   expect(location.hash).toBe("#peek")
   await user.keyboard("{Escape}")

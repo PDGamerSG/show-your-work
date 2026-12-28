@@ -50,19 +50,25 @@ export function Await<T>({
 }: {
   from: Loaded<T>
   what: string
-  /** One height, or one for a phone and one for a wider screen. */
-  height: number | [phone: number, wide: number]
+  /** One height, or one for a phone and one for a wider screen. A third is for a desktop. */
+  height: number | [phone: number, wide: number, desk?: number]
   children: (data: T) => ReactNode
 }) {
   if (from.status === "loading") {
-    const [phone, wide] = Array.isArray(height) ? height : [height, height]
+    const [phone, wide, desk = wide] = Array.isArray(height)
+      ? height
+      : [height, height]
     return (
       <div role="status">
         <span className="sr-only">Loading {what}</span>
         <Skeleton
-          className="h-(--phone) w-full sm:h-(--wide)"
+          className="h-(--phone) w-full sm:h-(--wide) xl:h-(--desk)"
           style={
-            { "--phone": `${phone}px`, "--wide": `${wide}px` } as CSSProperties
+            {
+              "--phone": `${phone}px`,
+              "--wide": `${wide}px`,
+              "--desk": `${desk}px`,
+            } as CSSProperties
           }
         />
       </div>

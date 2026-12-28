@@ -56,6 +56,22 @@ def test_shift_does_not_wrap_or_change_the_original():
     assert not delayed(votes, 4).vote.any()
 
 
+def assert_same(found, saved):
+    """Equal in every word and date. Another machine may differ in a number's last digits."""
+    if isinstance(saved, dict):
+        assert found.keys() == saved.keys()
+        for key in saved:
+            assert_same(found[key], saved[key])
+    elif isinstance(saved, list):
+        assert len(found) == len(saved)
+        for one, two in zip(found, saved, strict=True):
+            assert_same(one, two)
+    elif isinstance(saved, float):
+        assert found == pytest.approx(saved, abs=1e-12)
+    else:
+        assert found == saved
+
+
 @pytest.fixture(scope="module", params=["development", "final"])
 def replay(request):
     return replay_period(RULES, request.param)
@@ -67,7 +83,7 @@ def published(period, name):
 
 def test_crashes_use_actual_balances_and_the_selected_period(replay):
     data = crashes(replay, RULES)
-    assert {"label": LABEL, **data} == published(replay.period, "crashes")
+    assert_same({"label": LABEL, **data}, published(replay.period, "crashes"))
     events = {e["currency"]: e for e in data["events"]}
     assert [c for c in events if events[c]["on"]["held"]] == ["GBP"]
     pound = events["GBP"]
@@ -93,14 +109,14 @@ def test_crashes_use_actual_balances_and_the_selected_period(replay):
 
 def test_limits_reach_published_drawdown_and_check_the_exit(replay):
     data = limits(replay, RULES)
-    assert {"label": LABEL, **data} == published(replay.period, "limits")
+    assert_same({"label": LABEL, **data}, published(replay.period, "limits"))
     rows = {row["name"]: row for row in data["rows"]}
     summary = published(replay.period, "summary")
     stop = rows["Fall to a full stop"]
     assert stop["peak"] == pytest.approx(-summary["largest_drawdown"])
     assert stop["date"] == summary["drawdown_to"]
-    assert rows["Planned loss at the stop"]["peak"] == summary["planned_trade_loss"]
-    assert rows["Loss in the assumed jump"]["peak"] == summary["stress_trade_loss"]
+    assert rows["Planned loss at the stop"]["peak"] == pytest.approx(summary["planned_trade_loss"])
+    assert rows["Loss in the assumed jump"]["peak"] == pytest.approx(summary["stress_trade_loss"])
     net = rows["Net dollars"]
     if replay.period == "development":
         assert net["peak"] == pytest.approx(0.77971221)
@@ -130,9 +146,10 @@ def test_limits_reach_published_drawdown_and_check_the_exit(replay):
 
 def test_delays_start_at_the_exact_published_total(replay):
     data = late(replay, RULES)
-    assert {"label": LABEL, **data} == published(replay.period, "late")
+    assert_same({"label": LABEL, **data}, published(replay.period, "late"))
     steps = data["steps"]
-    assert steps[0]["total"] == published(replay.period, "summary")["total_return"]
+    total = published(replay.period, "summary")["total_return"]
+    assert steps[0]["total"] == pytest.approx(total, abs=1e-12)
     assert [(s["first"], s["last"]) for s in steps] == [
         *((i, i) for i in range(11)),
         (11, 20),

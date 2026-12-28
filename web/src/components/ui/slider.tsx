@@ -28,7 +28,7 @@ function Slider({
             data-slot="slider-thumb"
             getAriaLabel={() => label}
             getAriaValueText={() => valueText}
-            className="block size-5 shrink-0 rounded-full border-4 border-background bg-primary ring-2 ring-primary transition-[scale] duration-150 select-none hover:scale-115 active:scale-105 has-focus-visible:ring-ring motion-reduce:transition-none"
+            className="block size-6 shrink-0 rounded-full border-5 border-background bg-primary ring-2 ring-primary transition-[scale] duration-150 select-none hover:scale-115 active:scale-105 has-focus-visible:ring-ring motion-reduce:transition-none"
           />
         </SliderPrimitive.Track>
       </SliderPrimitive.Control>

@@ -15,6 +15,7 @@ import { LeavingOut } from "@/components/leaving-out"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
 import { FakesBeaten, Overview, Ticker } from "@/components/overview"
+import { OrderBook } from "@/components/order-book"
 import { Peeking } from "@/components/peeking"
 import { Results } from "@/components/results"
 import { Failed, Nothing } from "@/components/states"
@@ -126,6 +127,7 @@ function Book({ index }: { index: Index }) {
         <Classrooms />
       </>
     ),
+    book: <OrderBook />,
   }
   return (
     <>

@@ -71,7 +71,7 @@ it("always says where our settings came and that the years are used up", async (
   const { container } = await show()
   expect(await screen.findByText("475th of 729")).toBeTruthy()
   expect(screen.getByText("13th")).toBeTruthy()
-  expect(container.textContent).toContain("luck, not proof of skill")
+  expect(container.textContent).toContain("does not prove skill")
   expect(container.textContent).toContain("453 of the 729 mixes lost money")
   expect(container.textContent).toContain("never be used to choose settings")
   expect(container.textContent).toContain("Looked at after the final result")

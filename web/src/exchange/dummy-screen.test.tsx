@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { App } from "./app"
+import App from "./app"
 import { checkBooks } from "./lib/fake"
 import { currentAccount, startAgain } from "./lib/session"
 

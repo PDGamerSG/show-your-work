@@ -25,7 +25,7 @@ function headline(s: Summary) {
   )
 }
 
-/** The whole homepage: the result, one picture and the way into the dashboard. */
+/** The first screen: the result, one picture and the way into the dashboard. */
 export function FrontDoor({ periods }: { periods: Period[] }) {
   const key = `summaries/${periods.join()}`
   const data = useData(key, () => Promise.all(periods.map(load.summary)))
@@ -34,7 +34,7 @@ export function FrontDoor({ periods }: { periods: Period[] }) {
   const final = summaries.find((s) => s.period === "final")
   const result = final ?? summaries[0]
   return (
-    <div className="relative isolate flex grow flex-col overflow-hidden">
+    <div className="relative isolate flex min-h-[calc(100svh-var(--bar)-3.5rem)] flex-col overflow-hidden sm:max-h-[60rem]">
       <div className="hero-glow absolute inset-0 -z-10" />
       <div className="-z-10 max-sm:order-1 max-sm:h-56 sm:absolute sm:inset-0">
         {/* The practice years, so the picture gives no answer to the lineup away. */}

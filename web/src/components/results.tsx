@@ -14,6 +14,7 @@ import { Fold } from "@/components/fold"
 import { PassMark } from "@/components/marks"
 import { SameMoney } from "@/components/same-money"
 import { Part, Section } from "@/components/section"
+import { Soon } from "@/components/soon"
 import { Await, Nothing } from "@/components/states"
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
 import { load } from "@/lib/data"
@@ -121,33 +122,35 @@ export function Results({
         {(data) => <Numbers s={data} />}
       </Await>
 
-      <Await from={equity} what="the balance" height={[2004, 1594]}>
-        {(data) =>
-          data.dates.length === 0 ? (
-            <Nothing title="No balance on file">
-              There is nothing to draw for this period.
-            </Nothing>
-          ) : (
-            <>
-              <Balance equity={data} />
-              <SameMoney period={period} summary={s} />
-              <Drawdown equity={data} summary={s} />
-            </>
-          )
-        }
-      </Await>
+      <Soon>
+        <Await from={equity} what="the balance" height={[2004, 1594]}>
+          {(data) =>
+            data.dates.length === 0 ? (
+              <Nothing title="No balance on file">
+                There is nothing to draw for this period.
+              </Nothing>
+            ) : (
+              <>
+                <Balance equity={data} />
+                <SameMoney period={period} summary={s} />
+                <Drawdown equity={data} summary={s} />
+              </>
+            )
+          }
+        </Await>
 
-      <Envelope period={period} summary={s} />
+        <Envelope period={period} summary={s} />
 
-      <Months from={months} summary={s} />
+        <Months from={months} summary={s} />
 
-      {s && (
-        <>
-          <Costs s={s} />
-          <Losses s={s} />
-          <Claims s={s} />
-        </>
-      )}
+        {s && (
+          <>
+            <Costs s={s} />
+            <Losses s={s} />
+            <Claims s={s} />
+          </>
+        )}
+      </Soon>
     </Section>
   )
 }

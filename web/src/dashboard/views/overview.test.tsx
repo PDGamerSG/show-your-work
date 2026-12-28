@@ -408,7 +408,7 @@ it("sets the whole test apart, with a finding and a link for each part of the La
     expect(links).toContain(`#${id}`)
   for (const view of ["trades", "builder", "shock", "mix"])
     expect(links).toContain(`#/${view}?period=final`)
-  expect(links).toContain("../exchange/")
+  expect(links).toContain("#/exchange")
 })
 
 it("keeps the desk when the comparisons cannot be read", async () => {

@@ -264,7 +264,7 @@ export function Markets() {
               </div>
             </div>
           </div>
-          <div className="thin-scrollbar mt-4 overflow-x-auto">
+          <div className="mt-4 thin-scrollbar overflow-x-auto">
             <table className="market-table w-full table-auto">
               <caption className="sr-only">
                 Live markets. Select an asset to trade or a column heading to
@@ -491,7 +491,7 @@ function FeaturedMarkets({
   return (
     <section
       aria-label="Major markets"
-      className="thin-scrollbar grid auto-cols-[minmax(260px,1fr)] grid-flow-col gap-4 overflow-x-auto pb-1 sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible sm:pb-0"
+      className="grid thin-scrollbar auto-cols-[minmax(260px,1fr)] grid-flow-col gap-4 overflow-x-auto pb-1 sm:grid-flow-row sm:grid-cols-3 sm:overflow-visible sm:pb-0"
     >
       {featured.map((market, i) => {
         if (!market)

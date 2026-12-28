@@ -22,7 +22,7 @@ afterEach(() => {
 it("says what this is, and leads to the dashboard and the tour", async () => {
   render(<App />)
   await screen.findByText(/factors vote to BUY/)
-  const main = within(screen.getByRole("main"))
+  const main = within(screen.getByText(/factors vote to BUY/).closest("div")!)
   expect(
     main
       .getAllByRole("link")

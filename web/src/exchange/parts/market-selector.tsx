@@ -7,7 +7,7 @@ import {
   useState,
 } from "react"
 import { createPortal } from "react-dom"
-import { pathTo } from "@/exchange/lib/modes"
+import { addressOf, pathTo } from "@/exchange/lib/modes"
 import { pricesOf } from "@/exchange/lib/prices"
 import { formatPercent, formatPrice } from "@/exchange/lib/format"
 import type { Ticker } from "@/exchange/lib/rest"
@@ -105,7 +105,7 @@ export function MarketSelector({ market }: { market: string }) {
   const select = (symbol: string) => {
     setOpen(false)
     setQuery("")
-    window.location.hash = pathTo(`/trade/${symbol}`)
+    window.location.hash = addressOf(pathTo(`/trade/${symbol}`))
   }
 
   return (
@@ -145,7 +145,7 @@ export function MarketSelector({ market }: { market: string }) {
           <div
             ref={panelRef}
             style={{ top: anchor.top, left: anchor.left }}
-            className="animate-rise bg-elevated fixed z-[70] flex max-h-[70dvh] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-border shadow-2xl"
+            className="fixed z-[70] flex max-h-[70dvh] w-[min(22rem,calc(100vw-2rem))] animate-rise flex-col overflow-hidden rounded-xl border border-border bg-elevated shadow-2xl"
           >
             <div className="flex-none border-b border-border p-2">
               <input
@@ -159,7 +159,7 @@ export function MarketSelector({ market }: { market: string }) {
               />
             </div>
             <div
-              className="thin-scrollbar min-h-0 flex-1 overflow-y-auto"
+              className="min-h-0 flex-1 thin-scrollbar overflow-y-auto"
               role="listbox"
             >
               {!results && (

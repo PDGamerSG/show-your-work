@@ -242,16 +242,16 @@ function BookRatio({
   const bidShare = (bidVolume / total) * 100
   return (
     <div className="flex flex-none items-center gap-2 border-t border-border px-3 py-2">
-      <span className="text-up font-mono text-[10px] tabular-nums">
+      <span className="font-mono text-[10px] text-up tabular-nums">
         {bidShare.toFixed(0)}%
       </span>
-      <div className="bg-down/30 flex h-1 flex-1 overflow-hidden rounded-full">
+      <div className="flex h-1 flex-1 overflow-hidden rounded-full bg-down/30">
         <div
-          className="bg-up h-full transition-[width] duration-500"
+          className="h-full bg-up transition-[width] duration-500"
           style={{ width: `${bidShare}%` }}
         />
       </div>
-      <span className="text-down font-mono text-[10px] tabular-nums">
+      <span className="font-mono text-[10px] text-down tabular-nums">
         {(100 - bidShare).toFixed(0)}%
       </span>
     </div>

@@ -1,6 +1,5 @@
 import {
   Component,
-  lazy,
   Suspense,
   useEffect,
   useRef,
@@ -10,6 +9,7 @@ import {
 import { MenuIcon } from "lucide-react"
 import { MotionConfig } from "motion/react"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
+import { Loader } from "@/components/loader"
 import { SampleNote } from "@/components/sample-note"
 import { Failed, Nothing } from "@/components/states"
 import { Tour } from "@/components/tour"
@@ -20,18 +20,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet"
-import { Skeleton } from "@/components/ui/skeleton"
 import { useChapter, type Chapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
 import type { Index, Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 import { useDayLink } from "@/lib/use-day-link"
 import { cn } from "@/lib/utils"
+import { Chapters } from "./chapters"
 import { Brand, Menu } from "./menu"
 import { inYears, sectionHref, useRoute } from "./route"
 import type { View } from "./views"
-
-const Chapters = lazy(() => import("./chapters"))
 
 export function Dashboard() {
   const index = useData("index", load.index)
@@ -63,7 +61,7 @@ function Desk({ index }: { index: Index }) {
   const { open: chapter, step, visit, closeTour } = useChapter()
   const { period: years, setPeriod, choice, choose } = useDayLink(index)
   const view = chapter ? undefined : route.view
-  const period = view ? route.period : years
+  const period = view && !view.whole ? route.period : years
   const heading = useRef<HTMLHeadingElement>(null)
 
   // Once opened, the parts of the test stay, so that a visit to a tool loses no answers.
@@ -95,7 +93,10 @@ function Desk({ index }: { index: Index }) {
         href="#content"
         onClick={(event) => {
           event.preventDefault()
-          heading.current?.focus()
+          const first = view?.whole
+            ? document.querySelector<HTMLElement>("header a")
+            : heading.current
+          first?.focus()
         }}
         className="sr-only z-40 rounded-lg bg-foreground px-4 py-2 text-background focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
@@ -108,7 +109,21 @@ function Desk({ index }: { index: Index }) {
         {menu}
       </aside>
       <PhoneBar>{menu}</PhoneBar>
-      <main className="mx-auto min-h-svh max-w-[100rem] px-4 pt-6 sm:px-6 lg:pt-8">
+      {view?.whole && (
+        <Guard key={view.id}>
+          <Suspense fallback={<Loading what={view.name.toLowerCase()} />}>
+            <view.Screen
+              period={period}
+              params={route.params}
+              setParams={route.setParams}
+            />
+          </Suspense>
+        </Guard>
+      )}
+      <main
+        hidden={view?.whole}
+        className="mx-auto min-h-svh max-w-[100rem] px-4 pt-6 sm:px-6 lg:pt-8"
+      >
         <header
           id={page}
           className="mb-5 flex scroll-mt-10 flex-wrap items-center justify-between gap-x-6 gap-y-4 sm:min-h-12"
@@ -124,9 +139,9 @@ function Desk({ index }: { index: Index }) {
             <Years periods={index.periods} period={period} show={show} />
           )}
         </header>
-        {view && (
+        {view && !view.whole && (
           <Guard key={view.id}>
-            <Suspense fallback={<Loading what={view.name} />}>
+            <Suspense fallback={<Loading what={view.name.toLowerCase()} />}>
               <view.Screen
                 key={period}
                 period={period}
@@ -143,20 +158,18 @@ function Desk({ index }: { index: Index }) {
         )}
         {read && (
           <Guard key="chapters">
-            <Suspense fallback={chapter && <Loading what={chapter.name} />}>
-              <Chapters
-                open={chapter}
-                period={years}
-                other={index.periods.find((p) => p !== years)}
-                choice={choice}
-                choose={choose}
-                setPeriod={setPeriod}
-              />
-            </Suspense>
+            <Chapters
+              open={chapter}
+              period={years}
+              other={index.periods.find((p) => p !== years)}
+              choice={choice}
+              choose={choose}
+              setPeriod={setPeriod}
+            />
           </Guard>
         )}
       </main>
-      <Footer index={index} period={period} onPeriod={show} />
+      {!view?.whole && <Footer index={index} period={period} onPeriod={show} />}
       {step >= 0 && <Tour step={step} visit={visit} close={closeTour} />}
     </div>
   )
@@ -166,10 +179,7 @@ const titleOf = (view: View | undefined, chapter: Chapter | undefined) =>
   view ? view.what : chapter?.question
 
 const Loading = ({ what }: { what: string }) => (
-  <div role="status">
-    <span className="sr-only">Loading {what}</span>
-    <Skeleton className="h-[70svh] w-full" />
-  </div>
+  <Loader what={what} className="h-[70svh] w-full" />
 )
 
 /** On a phone the menu waits behind a button. */

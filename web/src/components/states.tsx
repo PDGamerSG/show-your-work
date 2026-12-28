@@ -1,5 +1,6 @@
 import { Component, type CSSProperties, type ReactNode } from "react"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Loader } from "@/components/loader"
 import { Button } from "@/components/ui/button"
 import {
   Empty,
@@ -7,7 +8,6 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Skeleton } from "@/components/ui/skeleton"
 import type { Loaded } from "@/lib/use-data"
 
 export function Nothing({
@@ -59,19 +59,17 @@ export function Await<T>({
       ? height
       : [height, height]
     return (
-      <div role="status">
-        <span className="sr-only">Loading {what}</span>
-        <Skeleton
-          className="h-(--phone) w-full sm:h-(--wide) xl:h-(--desk)"
-          style={
-            {
-              "--phone": `${phone}px`,
-              "--wide": `${wide}px`,
-              "--desk": `${desk}px`,
-            } as CSSProperties
-          }
-        />
-      </div>
+      <Loader
+        what={what}
+        className="h-(--phone) w-full rounded-lg bg-muted/30 sm:h-(--wide) xl:h-(--desk) [&>*]:max-h-full"
+        style={
+          {
+            "--phone": `${phone}px`,
+            "--wide": `${wide}px`,
+            "--desk": `${desk}px`,
+          } as CSSProperties
+        }
+      />
     )
   }
   if (from.status === "error")

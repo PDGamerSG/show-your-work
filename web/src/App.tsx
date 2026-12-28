@@ -2,21 +2,22 @@ import { MotionConfig } from "motion/react"
 import { Logo } from "@/components/contents"
 import { AI_LOG, REPORT, REPOSITORY, SUMMARY } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
+import { Features } from "@/components/home/features"
+import { Loader } from "@/components/loader"
 import { SampleNote } from "@/components/sample-note"
 import { Failed, Nothing } from "@/components/states"
 import { buttonVariants } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { load } from "@/lib/data"
 import { useData } from "@/lib/use-data"
 
-/** The homepage. It fills one screen, and everything else is in the dashboard. */
+/** The homepage: the result on the first screen, then what the dashboard can do. The work happens there. */
 export default function App() {
   const index = useData("index", load.index)
   return (
     <MotionConfig reducedMotion="user">
       {index.status === "ready" && index.data.sample && <SampleNote />}
       <div className="flex min-h-svh flex-col">
-        <header className="border-b border-border">
+        <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
           <div className="shell flex h-(--bar) items-center justify-between gap-4">
             <h1 className="flex items-center gap-2.5 text-lg">
               <Logo />
@@ -36,10 +37,7 @@ export default function App() {
         </header>
         <main className="flex grow flex-col">
           {index.status === "loading" && (
-            <div role="status" className="shell py-20">
-              <span className="sr-only">Loading</span>
-              <Skeleton className="h-96 w-full" />
-            </div>
+            <Loader what="the results" className="min-h-[70svh]" />
           )}
           {index.status === "error" && (
             <div className="shell py-20">
@@ -48,7 +46,10 @@ export default function App() {
           )}
           {index.status === "ready" &&
             (index.data.periods.length > 0 ? (
-              <FrontDoor periods={index.data.periods} />
+              <>
+                <FrontDoor periods={index.data.periods} />
+                <Features periods={index.data.periods} />
+              </>
             ) : (
               <div className="shell py-20">
                 <Nothing title="No results yet">

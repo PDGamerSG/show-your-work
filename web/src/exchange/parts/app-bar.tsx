@@ -1,6 +1,13 @@
 import { useState } from "react"
 import { MICRO } from "@/exchange/lib/market"
-import { FIRST, modeOf, pathTo, TRADING } from "@/exchange/lib/modes"
+import {
+  FIRST,
+  modeOf,
+  pathTo,
+  sectionOf,
+  TRADING,
+  type Section,
+} from "@/exchange/lib/modes"
 import { START_MONEY } from "@/exchange/lib/fake"
 import { addMoney, startAgain } from "@/exchange/lib/session"
 import { Link } from "./link"
@@ -11,22 +18,42 @@ const extra = `$${(START_MONEY / MICRO).toLocaleString("en-US")}`
 const quiet =
   "h-9 rounded-lg border border-border px-3 text-xs font-medium whitespace-nowrap transition-colors hover:bg-foreground/5"
 
+const ABOUT: Record<Section, [title: string, text: string]> = {
+  dummy: [
+    "Simulated prices, fake money.",
+    "Every price here is made up. Trade and see what happens. Not advice.",
+  ],
+  past: [
+    "Real past prices, one a day.",
+    "From the European Central Bank. These are the prices our test used.",
+  ],
+  live: [
+    "Live prices, to watch only.",
+    "From Backpack Exchange, which we are not part of. Our system and its test never use them. Fake trading on live prices can be added later.",
+  ],
+}
+
 export function AppBar({ path }: { path: string }) {
   const [asking, setAsking] = useState(false)
   const mode = modeOf(path)
-  const trades = TRADING[mode]
-  const links = [
-    {
-      label: "Markets",
-      href: pathTo("/markets", mode),
-      open: path.includes("/markets"),
-    },
-    {
-      label: trades ? "Trade" : "Watch",
-      href: pathTo(`/trade/${FIRST[mode]}`, mode),
-      open: path.includes("/trade"),
-    },
-  ]
+  const section = sectionOf(path)
+  const trades = section !== "past" && TRADING[mode]
+  // The historical section has one screen, with its currencies on it.
+  const links =
+    section === "past"
+      ? []
+      : [
+          {
+            label: "Markets",
+            href: pathTo("/markets", mode),
+            open: path.includes("/markets"),
+          },
+          {
+            label: trades ? "Trade" : "Watch",
+            href: pathTo(`/trade/${FIRST[mode]}`, mode),
+            open: path.includes("/trade"),
+          },
+        ]
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
       <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-3 sm:px-6">
@@ -108,25 +135,10 @@ export function AppBar({ path }: { path: string }) {
         </div>
       )}
       <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 border-t border-border bg-raised px-3 py-1.5">
-        <ModeSwitch open={mode} />
+        <ModeSwitch open={section} />
         <p className="max-w-2xl text-xs leading-4 text-muted-foreground max-sm:text-center">
-          {mode === "dummy" ? (
-            <>
-              <strong className="text-foreground">
-                Dummy prices, fake money.
-              </strong>{" "}
-              Every price here is made up. Trade and see what happens. Not
-              advice.
-            </>
-          ) : (
-            <>
-              <strong className="text-foreground">
-                Live prices, to watch only.
-              </strong>{" "}
-              From Backpack Exchange, which we are not part of. Our test never
-              uses them. Fake trading on live prices can be added later.
-            </>
-          )}
+          <strong className="text-foreground">{ABOUT[section][0]}</strong>{" "}
+          {ABOUT[section][1]}
         </p>
       </div>
     </header>

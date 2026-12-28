@@ -399,6 +399,14 @@ Written by `uv run afterwards teams`, after the final result. Every mix of the f
 ```
 There are 32 teams, from nobody to all five. All five give the published result. Seven teams never trade: nobody, each factor alone, and Carry with Storm. `votes_needed` is `enter_votes` in `rules.toml`.
 
+## `past_prices.json` (shared by both periods, in `web/public/data/`)
+Written by `uv run afterwards past_prices`. The real daily prices that the test used, for the historical section of the practice exchange.
+```json
+{"label": "Looked at after the final result. ...", "dates": ["2005-01-03"],
+ "no_decision": ["2016-12-30", "2026-12-24"], "prices": {"EUR": [1.3507]}}
+```
+`prices` holds US dollars for one unit, with six figures that count, one for each entry of `dates`. The test ended each period on a day in `no_decision`, so the page has no decision to link to.
+
 ## `peeking.json` (shared by both periods, in `web/public/data/`)
 Written by `uv run afterwards peeking`, after the final result. It takes about a minute on eight cores. The command stops with an error, and writes nothing, if an earlier decision or balance changed.
 ```json

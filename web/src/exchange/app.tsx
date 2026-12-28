@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from "react"
 import { isDummy } from "./lib/dummy"
-import { FIRST, modeOf, pathTo } from "./lib/modes"
+import { FIRST, modeOf, pathTo, sectionOf } from "./lib/modes"
 import { AppBar } from "./parts/app-bar"
 import { ArrowUpRight } from "./parts/icons"
 import { Link } from "./parts/link"
 import { Markets } from "./parts/markets"
+import { PastScreen } from "./parts/past-screen"
 import { TradeScreen } from "./parts/trade-screen"
 
 const follow = (tell: () => void) => {
@@ -17,7 +18,7 @@ export function App() {
   const path = useSyncExternalStore(follow, pathNow)
   const mode = modeOf(path)
   const asked = /\/trade\/([A-Za-z0-9]+_[A-Za-z0-9_]+)$/.exec(path)?.[1]
-  // An old link to a live market has no dummy version, so it opens the list of markets.
+  // An old link to a live market has no simulated version, so it opens the list of markets.
   const symbol = asked && (mode === "live" || isDummy(asked)) ? asked : null
   return (
     // The trading screen fills the window. The list of markets scrolls.
@@ -35,7 +36,9 @@ export function App() {
         Skip to the exchange
       </a>
       <AppBar path={path} />
-      {symbol ? (
+      {sectionOf(path) === "past" ? (
+        <PastScreen path={path} />
+      ) : symbol ? (
         <TradeScreen key={`${mode} ${symbol}`} symbol={symbol} />
       ) : (
         <MarketsPage key={mode} />
@@ -60,7 +63,7 @@ function MarketsPage() {
           <p className="mt-2 text-muted-foreground">
             {live
               ? "Live prices. Pick one to watch it."
-              : "Dummy prices. Pick a currency and trade it with fake money."}
+              : "Simulated prices. Pick a currency and trade it with fake money."}
           </p>
         </div>
         <Link

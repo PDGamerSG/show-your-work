@@ -150,6 +150,7 @@ src/afterwards/fire_drill.py  bigger bets, same loss limits: when each one fires
 src/afterwards/late.py     every vote moved later
 src/afterwards/leaving_out.py  the result without one currency, one year or a few trades
 src/afterwards/limits.py   how close each limit came
+src/afterwards/past_prices.py  the real daily prices, for the practice exchange
 src/afterwards/real_order.py  the largest euro order, for the page's order book
 src/afterwards/same_money.py  the same amount invested, without skill
 src/afterwards/waiting.py  how long each start day waited to be ahead

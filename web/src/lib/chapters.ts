@@ -21,6 +21,15 @@ export const HOME: Chapter = {
 export const CHAPTERS: Chapter[] = [
   HOME,
   {
+    id: "five",
+    name: "Factors",
+    question: "Does each factor earn its place?",
+    sections: [
+      ["factors", "The five factors"],
+      ["team", "Pick your team"],
+    ],
+  },
+  {
     id: "decisions",
     name: "Decisions",
     question: "How does it decide?",
@@ -53,15 +62,6 @@ export const CHAPTERS: Chapter[] = [
       ["fire-drill", "Bigger bets"],
       ["drills", "Drills"],
       ["waiting", "The wait"],
-    ],
-  },
-  {
-    id: "five",
-    name: "Factors",
-    question: "Does each factor earn its place?",
-    sections: [
-      ["factors", "The five factors"],
-      ["team", "Pick your team"],
     ],
   },
   {
@@ -102,6 +102,9 @@ export const chapterOf = (place: string): Chapter =>
   CHAPTERS.find(
     (c) => c.id === place || c.sections.some(([id]) => id === place)
   ) ?? CHAPTERS[0]
+
+/** Side stories. They stay closed until a reader opens them or follows a link to one. */
+export const FOLDED = ["drills", "waiting", "classrooms"]
 
 const READER_MOVES = ["wheel", "touchstart", "keydown", "pointerdown"]
 const SETTLED_MS = 4000

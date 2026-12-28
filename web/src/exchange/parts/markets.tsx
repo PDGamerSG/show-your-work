@@ -468,7 +468,7 @@ function Overview({ tickers, error }: { tickers?: Ticker[]; error: boolean }) {
             : tickers
               ? currentMode() === "live"
                 ? "Live market data"
-                : "Dummy data, made on this page"
+                : "Simulated on this page"
               : "Connecting to markets"}
         </span>
       </div>

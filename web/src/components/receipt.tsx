@@ -131,7 +131,7 @@ const Big = ({ children }: { children: React.ReactNode }) => (
 function Outcome({ result, total }: { result: Checked; total: number }) {
   const { matched, different, failed, change } = result
   return (
-    <div className="space-y-4 border-y border-foreground/30 py-5">
+    <div className="space-y-4 border-y border-border py-5">
       {change && <Changed change={change} />}
       <p className="flex items-start gap-2">
         <PassMark

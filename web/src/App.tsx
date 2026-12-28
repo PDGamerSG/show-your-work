@@ -150,6 +150,12 @@ function Book({ index }: { index: Index }) {
   return (
     <>
       <TopBar open={open}>
+        <a
+          href="dashboard/"
+          className="mr-4 text-foreground max-sm:hidden lg:mr-6"
+        >
+          Dashboard
+        </a>
         <span className="max-sm:hidden">Showing: {PERIOD_NAMES[period]}. </span>
         {other && (
           <button

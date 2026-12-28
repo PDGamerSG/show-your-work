@@ -31,6 +31,8 @@ def write(names: list[str]) -> None:
 
 
 def main() -> None:
+    if sys.argv[1:2] == ["rule"]:  # it has options of its own, such as --final
+        sys.exit(import_module("lab.kit").main(sys.argv[2:]))
     parser = argparse.ArgumentParser(
         prog="lab",
         description=__doc__,
@@ -43,8 +45,6 @@ def main() -> None:
     try:
         if names == ["doctor"]:
             sys.exit(import_module("lab.doctor").main())
-        if names[0] == "rule":
-            sys.exit(import_module("lab.kit").main(names[1:]))
         unknown = sorted(set(names) - set(FILES))
         if unknown:
             raise LookupError(f"no such file: {', '.join(unknown)}. Choose from {', '.join(FILES)}")

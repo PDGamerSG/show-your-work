@@ -90,9 +90,9 @@ export function FrontDoor({
               buttonVariants({ variant: "outline" }),
               "h-12 px-6 max-sm:w-full"
             )}
-            href="#lineup"
+            href="dashboard/"
           >
-            Spot the real one
+            Open the dashboard
           </a>
         </div>
       </div>

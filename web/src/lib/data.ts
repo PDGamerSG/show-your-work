@@ -27,6 +27,8 @@ import type {
   Period,
   SameMoney,
   Receipt,
+  Refused,
+  RefusedRun,
   Story,
   Summary,
   Teams,
@@ -218,6 +220,38 @@ const isLimit: Check = (v) => {
   )
 }
 
+const isRefusedRun: Check = (v) => {
+  if (!isObject(v)) return false
+  const r = v as RefusedRun
+  return (
+    Object.hasOwn(CURRENCY_NAMES, r.currency) &&
+    ["BUY", "SELL"].includes(r.side) &&
+    ["NO_ROOM", "COOLING_OFF"].includes(r.reason) &&
+    isDate(r.first) &&
+    isDate(r.last) &&
+    r.first <= r.last &&
+    Number.isInteger(r.days) &&
+    r.days > 0 &&
+    Number.isInteger(r.net_votes) &&
+    r.net_votes > 0 === (r.side === "BUY") &&
+    (r.next_20 === null || Number.isFinite(r.next_20))
+  )
+}
+
+/** Every refused order belongs to one run, so the days must add up to the counts. */
+const isRefused: Check = (v) => {
+  if (!labelled(v)) return false
+  const { ahead, no_room, cooling_off, cut_to_fit, runs } = v as Refused
+  if (ahead !== AHEAD || !listOf(isRefusedRun)(runs)) return false
+  const refused = (reason: RefusedRun["reason"]) =>
+    runs.reduce((n, run) => n + (run.reason === reason ? run.days : 0), 0)
+  return (
+    Number.isInteger(cut_to_fit) &&
+    refused("NO_ROOM") === no_room &&
+    refused("COOLING_OFF") === cooling_off
+  )
+}
+
 const isDelay: Check = (v) => {
   if (!isObject(v)) return false
   const s = v as Delay
@@ -257,7 +291,7 @@ const isSameMoney: Check = (v) =>
 
 /** Files that were added after the final test, by another command. */
 const ADDED_LATER =
-  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|receipt|same_money|teams|tuning|waiting|your_trade)\.json$/
+  /(backers|calls|crashes|fire_drill|late|leaving_out|limits|peeking|receipt|refused|same_money|teams|tuning|waiting|your_trade)\.json$/
 
 function missing(path: string) {
   const command = ADDED_LATER.test(path) ? "afterwards" : "showwork web"
@@ -439,6 +473,7 @@ export const load = {
     once<FireDrill>(`${p}/fire_drill.json`, isFireDrill),
   sameMoney: (p: Period) =>
     once<SameMoney>(`${p}/same_money.json`, isSameMoney),
+  refused: (p: Period) => once<Refused>(`${p}/refused.json`, isRefused),
   late: (p: Period) =>
     once<Late>(
       `${p}/late.json`,

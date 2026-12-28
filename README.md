@@ -32,6 +32,16 @@ In the words we fixed beforehand: **"We can't tell whether it makes money. The t
 
 **Second correction.** [Our promises](docs/PREREGISTRATION.md) say they were written "before any result was computed". That is true for this system only. Before we wrote the rules, a research agent tried another idea, trading dollar-yen inside the Tokyo day, on 2008 to 2017. It lost 1.4% and we dropped it. One of those years, 2017, is also in our final test. The file is frozen, so we correct it here.
 
+## One decision that lost money
+
+On 19 February 2020 the system decided to sell the Japanese yen. The trade opened the next day and hit its stop a week later. It lost $8,012, or 0.75% of the balance: the worst trade of the final test. The plan was 0.40%. We trade once a day, so a price can pass the stop before we can act.
+
+```bash
+uv run showwork explain 2020-02-19 JPY
+```
+
+[See the whole day](https://trademaster.pallabdas.me/#day), with the votes for all nine currencies.
+
 ## Features
 
 [The dashboard](https://trademaster.pallabdas.me/dashboard/) holds everything in one place. Its tools use past data only. The practice exchange sits beside them and is not part of the test.
@@ -82,6 +92,21 @@ flowchart TB
 A position closes when its net vote no longer leans its way, or at a stop five normal daily moves away. A trade plans to lose at most 0.5% of the balance at the stop. After a 6% fall the account trades at half size. After 12% it closes everything and waits. After 20% it stops for good.
 
 Every decision is saved with its votes, its reason, its size and what would have changed it.
+
+Storm is not a fifth opinion about prices. It only switches Carry off in a panic, so the system is four opinions and a switch.
+
+### The whole decision in 578 lines of Python
+
+Most of this repository is tests, checks and the website. The system that trades is one settings file and three Python files:
+
+| Read in this order | Lines | What it decides |
+| --- | --- | --- |
+| [`rules.toml`](rules.toml) | 94 | Every number: factors, sizes, limits, costs and the target |
+| [`factors.py`](src/showwork/factors.py) | 90 | How each factor votes |
+| [`risk.py`](src/showwork/risk.py) | 90 | The size of a trade, the stop and the loss limits |
+| [`engine.py`](src/showwork/engine.py) | 398 | One day at a time: fill, count the profit, vote, check the risk, write the orders |
+
+To change something, start with [Making a small change](docs/CHANGING_IT.md). It lists changes with the result to expect.
 
 The website is static. It reads the saved files, so it needs no server of its own. [The design notes](docs/DESIGN.md) explain each step, what we left out, and the code map.
 
@@ -147,6 +172,8 @@ Everything here is on the live page. The ones marked * were added after the fina
 | Why didn't you tune it until it made money? | [How to make the past look good](https://trademaster.pallabdas.me/#tuning)*: the best of 729 settings made 15.6% in practice, then lost 14.5% |
 | Did it see the future? | [Try to catch it peeking](https://trademaster.pallabdas.me/#peek)*: the future is scrambled at 226 dates. No earlier decision changed. Two planted cheats were caught every time |
 | Is it better than doing nothing clever? | [Results](https://trademaster.pallabdas.me/#results)*: with the same amount invested, we ended below three simple choices in practice and above all three in the final test |
+| Does each risk rule earn its place? | [One rule off](https://trademaster.pallabdas.me/#rules-off)*: each rule switched off in turn. The stop cost us money in both periods, but it kept the worst trade at 0.75% of the balance. Five of the eleven never changed an order in either period |
+| Was the test long enough to find anything? | [Could we notice?](https://trademaster.pallabdas.me/#noticing)*: yes for our target. A real 3.96% a year would be noticed almost every time. A real 1% a year would be noticed about 2 times in 10 |
 | Did the risk rules save you? | [Crashes and limits](https://trademaster.pallabdas.me/#risk)*: mostly not. We held nothing in four of five crashes, because of the votes |
 | Is it one lucky currency or year? | [Leaving one out](https://trademaster.pallabdas.me/#leaving-out)*: without any one currency it still made 9.8% to 12.9%. Its 9 best trades add up to the whole profit |
 | Is it ready for real money? | [Before real money](https://trademaster.pallabdas.me/#ready)*: no. 3 of 12 checks are met |

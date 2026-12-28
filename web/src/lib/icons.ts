@@ -27,6 +27,8 @@ import {
   ScaleIcon,
   ScanSearchIcon,
   ShieldAlertIcon,
+  TelescopeIcon,
+  ToggleLeftIcon,
   ShieldCheckIcon,
   ShuffleIcon,
   SirenIcon,
@@ -72,12 +74,14 @@ const ICONS: Record<string, LucideIcon> = {
   risks: ShieldAlertIcon,
   dollar: ScaleIcon,
   risk: TrendingDownIcon,
+  "rules-off": ToggleLeftIcon,
   "fire-drill": MaximizeIcon,
   drills: SirenIcon,
   waiting: HourglassIcon,
 
   checks: ShieldCheckIcon,
   peek: EyeOffIcon,
+  noticing: TelescopeIcon,
   classrooms: ShuffleIcon,
 
   lab: FlaskConicalIcon,

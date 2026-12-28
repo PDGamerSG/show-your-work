@@ -40,6 +40,7 @@ const FILES: Record<string, (p: Period) => string[]> = {
     ...["dollar", "crashes", "limits", "refused", "late", "waiting"].map(
       (f) => `${p}/${f}.json`
     ),
+    `${p}/rules_off.json`,
     `${p}/fire_drill.json`,
     ...["development", "final"].flatMap((x) => [
       `${x}/choosing.json`,
@@ -47,7 +48,13 @@ const FILES: Record<string, (p: Period) => string[]> = {
     ]),
     "drills.json",
   ],
-  checks: () => ["peeking.json", "receipt.json", "classroom.json"],
+  checks: () => [
+    "peeking.json",
+    "receipt.json",
+    "development/noticing.json",
+    "final/noticing.json",
+    "classroom.json",
+  ],
   lab: () =>
     ["textbook", "selling", "calendar", "desk", "news", "ready"].map(
       (f) => `lab/${f}.json`

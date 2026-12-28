@@ -115,6 +115,8 @@ export const ABOUT: Record<string, string> = {
   dollar:
     "Nine currencies can still be one bet on the dollar. This shows how much.",
   risk: "Famous crashes, how close we came to each limit, and the trades we refused.",
+  "rules-off":
+    "Switch off one risk rule at a time and see if it earned its place.",
   "fire-drill": "The same votes with bigger bets, to see each loss limit fire.",
   drills:
     "Failures that cost other people money, replayed with and without our controls.",
@@ -122,6 +124,8 @@ export const ABOUT: Record<string, string> = {
     "Pick a start day and see how long you would have waited to be ahead.",
 
   peek: "Scramble the future at any date and check that no earlier decision changes.",
+  noticing:
+    "How good a system must be before a test this long would notice.",
   classrooms: "The same luck test on three made-up school programmes.",
 
   textbook: "68 well-known trading rules, tested the way we tested ours.",

@@ -609,6 +609,60 @@ export interface FireDrill {
   sizes: DrillSize[]
 }
 
+export type RiskRule =
+  | "planned"
+  | "jump"
+  | "position"
+  | "exposure"
+  | "stop"
+  | "cooling"
+  | "daily"
+  | "monthly"
+  | "half"
+  | "pause"
+  | "retire"
+
+/** One replay, as shares. */
+export interface RulesRun {
+  total_return: number
+  largest_fall: number
+  worst_trade: number
+  trades: number
+}
+
+/** The replay with one rule switched off. */
+export interface RuleOff extends RulesRun {
+  rule: RiskRule
+  /** How many times the rule acted in our own system. */
+  acted: number
+  /** Every balance stayed the same without it. */
+  same: boolean
+}
+
+export interface RulesOff {
+  label: string
+  ours: RulesRun
+  rows: RuleOff[]
+}
+
+/** A yearly profit that we picked, and the share of redrawn periods whose test noticed it. */
+export interface Edge {
+  edge: number
+  noticed: number
+}
+
+export interface Noticing {
+  label: string
+  periods: number
+  draws: number
+  years: number
+  often: number
+  /** The smallest yearly profit that the test notices `often`. */
+  needed: number
+  target: Edge
+  rows: Edge[]
+}
+
 /** Dollars, before costs and financing. The range holds 95% of redrawn periods. */
 export interface ProfitPart {
   total: number

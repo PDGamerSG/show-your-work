@@ -210,6 +210,21 @@
         max(1.5rem, env(safe-area-inset-right, 0px));
     }
   }
+  /* Light behind the lines on the homepage. The left stays dark, for the words. */
+  .hero-glow {
+    mask-image: linear-gradient(#000 70%, transparent);
+    background:
+      radial-gradient(
+        60% 70% at 92% 45%,
+        color-mix(in srgb, var(--for) 17%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        55% 60% at 70% 95%,
+        color-mix(in srgb, var(--series) 13%, transparent),
+        transparent 70%
+      );
+  }
   /* Everything inside a panel that asks for the page's colour gets the panel's. */
   .panel {
     --background: var(--panel);

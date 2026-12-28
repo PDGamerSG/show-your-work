@@ -9,8 +9,17 @@ export interface Chapter {
   sections: [id: string, name: string][]
 }
 
+/** The first page. It leads to the chapters, and the bar at the top does not list it. */
+export const HOME: Chapter = {
+  id: "home",
+  name: "Home",
+  question: "What is this?",
+  sections: [],
+}
+
 /** The book in reading order. A section's id is also its address, for example #tuning. */
 export const CHAPTERS: Chapter[] = [
+  HOME,
   {
     id: "decisions",
     name: "Decisions",
@@ -75,7 +84,7 @@ export const CHAPTERS: Chapter[] = [
 /** "#day=2020-02-19-JPY&period=final" -> "day" */
 export const placeIn = (hash: string) => hash.slice(1).split(/[=&]/)[0]
 
-/** The chapter with this section in it. An unknown address opens the first one. */
+/** The chapter with this section in it. An unknown address opens the homepage. */
 export const chapterOf = (place: string): Chapter =>
   CHAPTERS.find(
     (c) => c.id === place || c.sections.some(([id]) => id === place)

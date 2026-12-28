@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { ArrowRightIcon } from "lucide-react"
-import { CHAPTERS, type Chapter } from "@/lib/chapters"
+import { CHAPTERS, HOME, type Chapter } from "@/lib/chapters"
 import { cn } from "@/lib/utils"
 
 /** The bar that stays at the top. On a phone only the chapters stay. */
@@ -14,16 +14,21 @@ export function TopBar({
   return (
     <div className="sticky -top-13 z-20 border-b border-border bg-background lg:top-0 print:hidden">
       <div className="shell grid grid-cols-[auto_1fr] items-center gap-x-3 sm:gap-x-10 lg:h-(--bar) lg:grid-cols-[auto_1fr_auto]">
-        <h1 className="flex h-13 items-center gap-2 text-lg whitespace-nowrap max-sm:text-base sm:gap-2.5 [@media(max-width:22rem)]:[&_svg]:hidden">
-          <Logo />
-          Show Your Work
+        <h1 className="text-lg whitespace-nowrap max-sm:text-base">
+          <a
+            href={`#${HOME.id}`}
+            className="flex h-13 w-fit items-center gap-2 no-underline! sm:gap-2.5 [@media(max-width:22rem)]:[&_svg]:hidden"
+          >
+            <Logo />
+            Show Your Work
+          </a>
         </h1>
         <div className="text-right text-sm leading-5 text-muted-foreground lg:order-last">
           {children}
         </div>
         <nav aria-label="Contents" className="max-lg:col-span-2">
           <ul className="flex max-lg:-mx-2 max-lg:justify-between max-[28rem]:-mx-1 sm:gap-1 max-lg:sm:justify-start">
-            {CHAPTERS.map((chapter) => (
+            {CHAPTERS.filter((c) => c !== HOME).map((chapter) => (
               <li key={chapter.id}>
                 <a
                   href={`#${chapter.id}`}
@@ -88,7 +93,7 @@ export function Contents({ open }: { open: Chapter }) {
 /** At the end of a chapter: where to read on. */
 export function NextChapter({ after }: { after: Chapter }) {
   const next = CHAPTERS[CHAPTERS.indexOf(after) + 1]
-  if (!next) return null
+  if (!next || after === HOME) return null
   return (
     <a
       href={`#${next.id}`}

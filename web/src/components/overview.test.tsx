@@ -7,7 +7,7 @@ import {
   within,
 } from "@testing-library/react"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { FakesBeaten, Overview, Ticker } from "@/components/overview"
+import { FakesBeaten, Overview } from "@/components/overview"
 import { forgetAll } from "@/lib/data"
 import { count, money, signedPercent } from "@/lib/format"
 import type { Equity, Factor, Period, Summary } from "@/lib/types"
@@ -76,10 +76,3 @@ it.each(periods)(
     })
   }
 )
-
-it("reads its line of numbers from the summary", async () => {
-  render(<Ticker period="final" />)
-  const s = read<Summary>("final/summary")
-  expect(await screen.findByText(`${s.months_hit} of ${s.months}`)).toBeTruthy()
-  expect(screen.getByText(count(s.trades))).toBeTruthy()
-})

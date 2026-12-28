@@ -10,11 +10,12 @@ import { Factors } from "@/components/factors"
 import { FireDrill } from "@/components/fire-drill"
 import { Footer, PERIOD_NAMES } from "@/components/footer"
 import { FrontDoor } from "@/components/front-door"
+import { Home } from "@/components/home/home"
 import { Risk } from "@/components/limits"
 import { LeavingOut } from "@/components/leaving-out"
 import { Lineup } from "@/components/lineup"
 import { Money } from "@/components/money"
-import { FakesBeaten, Overview, Ticker } from "@/components/overview"
+import { FakesBeaten } from "@/components/overview"
 import { OrderBook } from "@/components/order-book"
 import { Peeking } from "@/components/peeking"
 import { Results } from "@/components/results"
@@ -26,7 +27,7 @@ import { Tuning } from "@/components/tuning"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Waiting } from "@/components/waiting"
 import { YourOwnTrade } from "@/components/your-trade"
-import { useChapter } from "@/lib/chapters"
+import { HOME, useChapter } from "@/lib/chapters"
 import { load } from "@/lib/data"
 import { useDayLink } from "@/lib/use-day-link"
 import type { Index } from "@/lib/types"
@@ -84,6 +85,7 @@ function Book({ index }: { index: Index }) {
   }
   const other = index.periods.find((p) => p !== period)
   const chapters: Record<string, ReactNode> = {
+    [HOME.id]: <Home period={period} />,
     decisions: (
       <>
         <Lineup period={period} />
@@ -143,25 +145,21 @@ function Book({ index }: { index: Index }) {
           </button>
         )}
       </TopBar>
-      <header id={open.id} className="shell scroll-mt-28 pt-8 lg:pt-10">
-        {open.id === "decisions" ? (
-          <>
-            <div className="grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-              <FrontDoor periods={index.periods} onTour={() => visit(0)} />
-              <Overview period={period} />
-            </div>
-            <Ticker period={period} />
-            <FakesBeaten period={period} />
-          </>
-        ) : (
+      {open === HOME ? (
+        <header id={HOME.id} className="scroll-mt-28">
+          <FrontDoor periods={index.periods} onTour={() => visit(0)} />
+        </header>
+      ) : (
+        <header id={open.id} className="shell scroll-mt-28 pt-8 lg:pt-10">
           <p className="text-[2rem] leading-[1.1] font-semibold tracking-[-0.03em] sm:text-5xl">
             {open.question}
           </p>
-        )}
-        <div className="mt-6">
-          <Contents open={open} />
-        </div>
-      </header>
+          <div className="mt-6">
+            <Contents open={open} />
+          </div>
+          {open.id === "five" && <FakesBeaten period={period} />}
+        </header>
+      )}
       <main className="shell">
         {Object.entries(chapters).map(([id, sections]) => (
           // A closed chapter keeps its answers, and reads no data until it is opened.

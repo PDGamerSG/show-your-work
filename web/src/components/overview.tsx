@@ -13,7 +13,7 @@ import { VerdictMark } from "@/components/marks"
 import { Await } from "@/components/states"
 import { ChartContainer, ChartTooltip } from "@/components/ui/chart"
 import { load } from "@/lib/data"
-import { count, date, money, percent, signedPercent } from "@/lib/format"
+import { count, date, money, signedPercent } from "@/lib/format"
 import { verdictKind } from "@/lib/lineup"
 import {
   change,
@@ -23,7 +23,7 @@ import {
   yearTicks,
   type Comparison,
 } from "@/lib/results"
-import type { Equity, Factor, Num, Period, Summary } from "@/lib/types"
+import type { Equity, Factor, Num, Period } from "@/lib/types"
 import { useData } from "@/lib/use-data"
 import { cn } from "@/lib/utils"
 
@@ -243,41 +243,6 @@ function Markets({
     </ul>
   )
 }
-
-/** The numbers a trader asks for first, in one line. */
-export function Ticker({ period }: { period: Period }) {
-  const data = useData(`summary/${period}`, () => load.summary(period))
-  const s = data.status === "ready" ? data.data : null
-  const facts: [string, string][] = [
-    ["A year", signedPercent(s?.yearly_return)],
-    ["Largest fall", percent(s?.largest_drawdown)],
-    ["Trades", count(s?.trades)],
-    ["Trades that made money", percent(s?.win_rate, 0)],
-    ["Sharpe ratio", sharpe(s)],
-    ["Costs paid", money(s?.costs)],
-    ["Months at target", s ? `${s.months_hit} of ${s.months}` : ""],
-  ]
-  if (data.status === "error") return null
-  return (
-    <dl
-      aria-label={`${PERIOD_NAMES[period]} in numbers`}
-      className="panel mt-4 grid grid-cols-2 gap-x-6 gap-y-4 px-4 py-4 sm:grid-cols-4 sm:px-6 lg:mt-5 lg:flex lg:justify-between"
-    >
-      {facts.map(([name, value], i) => (
-        <div
-          key={name}
-          className={cn(i === facts.length - 1 && "max-lg:hidden")}
-        >
-          <dt className="text-sm text-muted-foreground">{name}</dt>
-          <dd className="mt-0.5 min-h-6 font-semibold">{s ? value : ""}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-const sharpe = (s: Summary | null) =>
-  usable(s?.sharpe) ? s.sharpe.toFixed(2).replace("-", "−") : "not available"
 
 /** Each factor against its fakes, drawn as depth, the way an order book shows size. */
 export function FakesBeaten({ period }: { period: Period }) {
